@@ -1,5 +1,5 @@
 /* RUN 12:1 service worker: app shell cache-first, data network-first. Bump VERSION on every release. */
-const VERSION = 'run121-v1.0.0';
+const VERSION = 'run121-v1.0.1';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'data/program.json', 'data/athlete.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -3,7 +3,7 @@
    Personal check-ins and settings live only in this phone's localStorage. */
 (() => {
 'use strict';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAY = 864e5, WEEK = 7 * DAY;
@@ -338,8 +338,8 @@ async function boot(first) {
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded) return; reloaded = true; try { sessionStorage.setItem('run121.updated', '1'); } catch (e) {} location.reload(); });
+  let reloaded = false; const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || !hadController) return; reloaded = true; try { sessionStorage.setItem('run121.updated', '1'); } catch (e) {} location.reload(); });
 }
 boot(true).then(() => { try { if (sessionStorage.getItem('run121.updated')) { sessionStorage.removeItem('run121.updated'); toast('Updated to the latest version.'); } } catch (e) {} });
 })();
