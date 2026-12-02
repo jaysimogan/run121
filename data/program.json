@@ -1,5 +1,5 @@
 {
- "version": "2026-12-02",
+ "version": "2026-12-02b",
  "name": "RUN 12:1 · 10K in 15 weeks",
  "defaults": {
   "raceName": "10K",
@@ -632,8 +632,8 @@
  "gear": {
   "Easy": [
    [
-    "Chest-strap HR monitor (more accurate than wrist when sweaty)",
-    "https://shopee.ph/search?keyword=garmin%20hrm"
+    "Chest-strap HR: Garmin HRM 200, ₱4,790 at Altitude.ph",
+    "https://altitude.ph/products/garmin-hrm-200-heart-rate-monitor-m-xl"
    ],
    [
     "Free metronome app at 158 bpm (App Store: search 'metronome'). The watch has none.",
@@ -642,8 +642,8 @@
   ],
   "Recovery": [
    [
-    "Chest-strap HR monitor",
-    "https://shopee.ph/search?keyword=garmin%20hrm"
+    "Chest-strap HR: Garmin HRM 200",
+    "https://altitude.ph/products/garmin-hrm-200-heart-rate-monitor-m-xl"
    ]
   ],
   "Long": [
@@ -652,8 +652,8 @@
     "https://shopee.ph/search?keyword=handheld%20running%20water%20bottle"
    ],
    [
-    "Electrolyte tablets",
-    "https://shopee.ph/search?keyword=electrolyte%20tablets"
+    "Electrolyte tablets: Nuun Sport (1 tab per 500 ml)",
+    "https://shopee.ph/search?keyword=nuun%20sport"
    ],
    [
     "Light running cap",
@@ -672,17 +672,19 @@
   ],
   "Quality": [
    [
-    "Chest-strap HR monitor (accurate interval HR)",
-    "https://shopee.ph/search?keyword=garmin%20hrm"
+    "Chest-strap HR: Garmin HRM 200 (accurate interval HR)",
+    "https://altitude.ph/products/garmin-hrm-200-heart-rate-monitor-m-xl"
    ]
   ]
  },
- "gearNote": "Shop search links, not endorsements. Buy only what your Decision #5 answer approves.",
+ "gearNote": "Decision #5: HR strap, bottle, electrolytes, metronome now; band and cap optional. Full list with prices: Playbook › Gear.",
  "discipline": [
   "Easy days easy. Hard days hard. Ego stays home.",
-  "Discipline equals freedom. (Jocko Willink)",
+  "Discipline equals freedom. — Jocko Willink",
+  "Only the disciplined ones in life are free. If you are undisciplined, you are a slave to your moods and your passions. — Eliud Kipchoge",
   "Nobody is coming. Lace up.",
   "The 5 AM you builds the race-day you.",
+  "No human is limited. — Eliud Kipchoge",
   "Slow is a skill. Master it.",
   "Feelings vote. Discipline decides.",
   "One more honest kilometre beats ten fast lies.",
@@ -709,5 +711,137 @@
    "Proverbs 16:3"
   ]
  ],
- "declarationNote": "Faith declaration (replaces law of attraction until you answer Decision #1)."
+ "declarationNote": "Faith declaration (Decision #1: B).",
+ "exerciseLinks": [
+  [
+   "5–8 min: brisk walk",
+   "Dynamic warm-up for runners (Gymshark guide)",
+   "https://www.gymshark.com/blog/article/running-warm-ups"
+  ],
+  [
+   "warm-up: 10 min easy + a-skips",
+   "A-skip drill: how to (Marathon Handbook)",
+   "https://marathonhandbook.com/a-skips/"
+  ],
+  [
+   "bulgarian split squat",
+   "Bulgarian split squat: how to (Experience Life)",
+   "https://experiencelife.lifetime.life/article/break-it-down-how-to-do-the-bulgarian-split-squat/"
+  ],
+  [
+   "split squat",
+   "Split squat: how to (ACE)",
+   "https://www.acefitness.org/resources/everyone/blog/7646/10-exercises-for-defined-glutes/"
+  ],
+  [
+   "single-leg rdl",
+   "Single-leg Romanian deadlift (ACE)",
+   "https://www.acefitness.org/resources/everyone/exercise-library/329/single-leg-romanian-deadlift/"
+  ],
+  [
+   "single-leg bridge",
+   "Single-leg glute bridge (ACE)",
+   "https://www.acefitness.org/resources/everyone/exercise-library/145/glute-bridge-single-leg-progression/"
+  ],
+  [
+   "glute bridge",
+   "Glute bridge (ACE)",
+   "https://www.acefitness.org/resources/everyone/exercise-library/49/glute-bridge/"
+  ],
+  [
+   "hip thrust",
+   "Glute bridge base move (ACE); hip thrust = shoulders on a sofa or bench",
+   "https://www.acefitness.org/resources/everyone/exercise-library/49/glute-bridge/"
+  ],
+  [
+   "calf raise",
+   "Eccentric calf raises for runners (Kinetic Revolution)",
+   "https://kinetic-revolution.com/eccentric-calf-raises"
+  ],
+  [
+   "side-lying hip abduction",
+   "Side-lying hip abduction (ACE)",
+   "https://www.acefitness.org/resources/everyone/exercise-library/38/side-lying-hip-abduction/"
+  ],
+  [
+   "side plank",
+   "Side plank / side bridge (ACE)",
+   "https://www.acefitness.org/resources/pros/expert-articles/5038/train-this-not-that-the-core-edition/"
+  ],
+  [
+   "plank",
+   "Front plank: how to (ACE Kick Start)",
+   "https://www.acefitness.org/resources/everyone/blog/6594/ace-s-kick-start-workout-a-week-by-week-3-month-exercise-program/"
+  ],
+  [
+   "reverse lunge",
+   "Reverse lunge (ACE)",
+   "https://www.acefitness.org/resources/pros/expert-articles/5028/6-lower-body-exercises-to-do-instead-of-squats/"
+  ],
+  [
+   "step-up",
+   "Step-up (ACE)",
+   "https://www.acefitness.org/resources/everyone/exercise-library/28/step-up/"
+  ],
+  [
+   "pogo",
+   "Pogo hops: how to (Brooks Running)",
+   "https://www.brooksrunning.com/en_gb/blog/training-workouts/plyometric-exercises.html"
+  ],
+  [
+   "a-skips",
+   "A-skip drill: how to (Marathon Handbook)",
+   "https://marathonhandbook.com/a-skips/"
+  ],
+  [
+   "squat",
+   "Bodyweight squat (ACE)",
+   "https://www.acefitness.org/resources/everyone/exercise-library/135/bodyweight-squat/"
+  ],
+  [
+   "strides",
+   "How to do strides (RunnersConnect)",
+   "https://runnersconnect.net/how-to-do-strides/"
+  ],
+  [
+   "170–180 bpm",
+   "4x4 intervals video (NTNU CERG)",
+   "https://www.ntnu.edu/cerg/advice"
+  ],
+  [
+   "160–170 bpm",
+   "4x4 intervals video (NTNU CERG)",
+   "https://www.ntnu.edu/cerg/advice"
+  ],
+  [
+   "walk when the watch buzzes",
+   "Run-walk method (RunnersConnect)",
+   "https://runnersconnect.net/galloway-run-walk-run/"
+  ],
+  [
+   "sweat test",
+   "Sweat-rate test (Utah State Univ. hydration guide)",
+   "https://extension.usu.edu/nutrition/research/maintaining-hydration-a-guide-for-endurance-runners"
+  ],
+  [
+   "electrolyte",
+   "Hydration guide (Utah State Univ.)",
+   "https://extension.usu.edu/nutrition/research/maintaining-hydration-a-guide-for-endurance-runners"
+  ],
+  [
+   "metronome",
+   "Why +5% cadence helps (Heiderscheit 2011)",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC3022995"
+  ],
+  [
+   "goal pace",
+   "Pacing a 10K (Runna)",
+   "https://www.runna.com/blog/pacing-a-10k"
+  ],
+  [
+   "time trial",
+   "Pacing a 10K (Runna)",
+   "https://www.runna.com/blog/pacing-a-10k"
+  ]
+ ]
 }

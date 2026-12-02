@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T09:30:00+08:00",
+ "updated": "2026-12-02T11:45:00+08:00",
  "source": "Garmin watch via Strava (watch recordings only)",
  "kpi": {
   "runKmWeek": 5.0,
@@ -248,7 +248,7 @@
  ],
  "readiness": null,
  "readinessHistory": [],
- "readinessSource": "Waiting for Garmin key (Decision #2). Log manually only if needed.",
+ "readinessSource": "Private Garmin sync: paste your sync link once in More › Garmin sync. Until then, log manually only if needed.",
  "setup": [
   [
    "Max HR 189 + zones (Garmin and Strava)",
@@ -256,12 +256,7 @@
    "Claude"
   ],
   [
-   "Sleep window 10 PM–4:50 AM, alarm 4:50 Mon–Sat",
-   "Done",
-   "Claude"
-  ],
-  [
-   "Abnormal HR alerts, Pulse Ox in sleep",
+   "Sleep window, 4:50 AM alarm, HR alerts, Pulse Ox",
    "Done",
    "Claude"
   ],
@@ -276,44 +271,49 @@
    "Claude"
   ],
   [
-   "Garmin + Strava December challenges",
+   "Garmin Personal API key (active to 1 Dec 2027)",
    "Done",
    "Claude"
   ],
   [
-   "Run HR alert at 145, Auto Lap 1 km, Auto Pause",
-   "Jay · 2 min",
-   "On the watch: Run › Settings › Alerts / Laps / Auto Pause. Or Garmin Connect app › Device › Activities & Apps › Run."
+   "Auto Lap 1 km (verified from per-km laps)",
+   "Done",
+   "Claude"
   ],
   [
-   "Metronome app at 158 bpm on phone",
+   "Garmin sync script + private app link",
+   "In progress",
+   "Claude installs; you paste the key in Script properties and approve."
+  ],
+  [
+   "Replace the Garmin key (it was pasted in a sheet)",
+   "Jay · 3 min",
+   "Garmin Connect web › Personal API Key › Delete › Create Key › paste ONLY into Apps Script › Script properties."
+  ],
+  [
+   "Run HR alert at 145",
    "Jay · 1 min",
-   "The Venu 2 Plus manual lists no metronome."
+   "Watch: Run › Settings › Alerts › Heart Rate › Custom › High 145."
+  ],
+  [
+   "Metronome app at 158 bpm",
+   "Jay · 1 min",
+   "Watch has no metronome. App Store: search 'metronome'."
   ],
   [
    "Wear the watch to bed every night",
-   "Jay · daily",
-   "Sleep Score and Body Battery need it."
+   "Jay · nightly",
+   "Monitor tab checks this automatically."
   ],
   [
-   "Garmin Personal API key (auto readiness)",
-   "Jay · 3 min",
-   "Garmin Connect web › Personal API Key › Create Key. Keep it private. Then tell Claude 'key saved'."
-  ],
-  [
-   "Stop recording runs on the Strava phone app",
-   "Jay · habit",
-   "The watch already sends them."
-  ],
-  [
-   "Add running shoes in Strava",
-   "Jay · tell Claude the model",
-   "Claude adds them."
-  ],
-  [
-   "App on Home Screen (Chrome or Safari)",
+   "App on Home Screen (Chrome)",
    "Jay · 1 min",
-   "Share › Add to Home Screen."
+   "Chrome › Share icon in address bar › Add to Home Screen."
+  ],
+  [
+   "Running shoes in Strava",
+   "Jay · tell model",
+   "Claude adds them."
   ]
  ],
  "learn": [
@@ -355,13 +355,13 @@
  ],
  "prompts": [
   [
-   "Answer the Decisions tab (11 questions)",
-   "Drive › RUN 12:1 – Claude + ChatGPT › Playbook › Decisions",
-   ""
+   "Replace your Garmin API key",
+   "It was pasted in the Decisions sheet. Delete + create a new one, paste only in Apps Script.",
+   "https://connect.garmin.com/app/settings/personalApiToken"
   ],
   [
-   "Book a check-up before intervals start 30 Dec",
-   "Decision #10",
+   "Book your check-up before intervals start 30 Dec",
+   "Decision #10. Share the results via ChatGPT's health folder.",
    ""
   ]
  ],

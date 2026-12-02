@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -16,6 +16,12 @@ let store = {};
 try { store = JSON.parse(localStorage.getItem('run121') || '{}') || {}; } catch (e) { store = {}; }
 store.log = store.log || {}; store.settings = store.settings || {};
 const save = () => { try { localStorage.setItem('run121', JSON.stringify(store)); } catch (e) {} };
+function setSyncLink(raw) {
+  try { const v = decodeURIComponent(String(raw).replace(/^.*#sync=/, '')); const [url, token] = v.split('|');
+    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url) || !token) return false;
+    store.settings.sync = {url, token}; save(); return true; } catch (e) { return false; }
+}
+if (location.hash.startsWith('#sync=')) { setSyncLink(location.hash); history.replaceState(null, '', location.pathname); }
 
 /* ---------- dates (device local) ---------- */
 const ymd = d => d.toLocaleDateString('en-CA');
@@ -27,7 +33,7 @@ const round5 = x => Math.round(x * 2) / 2;
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
 const doy = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / DAY);
 
-let P = null, A = null, S = null, viewWk = null, selDay = dow;
+let P = null, A = null, S = null, G = null, viewWk = null, selDay = dow;
 let hrDraw = null, hrObs = null;
 
 function settings() {
@@ -41,6 +47,19 @@ async function getJSON(url, cacheKey) {
   catch (e) { try { return JSON.parse(localStorage.getItem(cacheKey) || 'null'); } catch (_) { return null; } }
 }
 const chip = (l, cls) => { const u = safeUrl(l[1]); return u ? `<a class="chip ${cls || ''}" href="${esc(u)}" target="_blank" rel="noopener"><i>${cls === 'gear' ? 'Gear' : 'Learn'}</i>${esc(l[0])}</a>` : `<span class="chip ${cls || ''}"><i>${cls === 'gear' ? 'Gear' : 'Tip'}</i>${esc(l[0])}</span>`; };
+
+function howTo(text) {
+  const t = String(text).toLowerCase();
+  const hit = (P.exerciseLinks || []).find(x => t.includes(x[0].toLowerCase()));
+  return hit && safeUrl(hit[2]) ? ` <a class="how" href="${esc(hit[2])}" target="_blank" rel="noopener" title="${esc(hit[1])}">▶ How to</a>` : '';
+}
+const stepLi = x => '<li>' + esc(x) + howTo(x) + '</li>';
+async function getGarmin() {
+  const s = store.settings.sync; if (!s || !s.url) return null;
+  try { const r = await fetch(s.url + (s.url.includes('?') ? '&' : '?') + 't=' + encodeURIComponent(s.token), {cache: 'no-store'});
+    const j = await r.json(); if (j.error) throw 0; try { localStorage.setItem('run121.garmin', JSON.stringify(j)); } catch (e) {} return j; }
+  catch (e) { try { return JSON.parse(localStorage.getItem('run121.garmin') || 'null'); } catch (_) { return null; } }
+}
 
 /* ---------- plan engine ---------- */
 function weekInfo(wkOverride) {
@@ -90,14 +109,14 @@ const fixNames = ids => ids.map(id => (P.weaknesses.find(x => x.id === id) || {}
 
 /* ---------- readiness (Garmin first, manual fallback) ---------- */
 function readinessToday() {
-  const g = A?.readiness;
+  const g = G?.today || A?.readiness;
   if (g && g.date === todayKey) return {...g, src: 'Garmin'};
   const L = store.log[todayKey];
   if (L && (L.sleep || L.bb || L.rhr)) return {...L, src: 'manual'};
   return null;
 }
 function history() {
-  const h = (A?.readinessHistory || []).map(r => ({...r}));
+  const h = (G?.history || A?.readinessHistory || []).map(r => ({...r, src: 'Garmin'}));
   const have = new Set(h.map(r => r.date));
   Object.keys(store.log).forEach(k => { if (!have.has(k)) { const l = store.log[k]; h.push({date: k, sleep: l.sleep, sscore: l.sscore, bb: l.bb, rhr: l.rhr, src: 'manual'}); } });
   return h.sort((a, b) => a.date < b.date ? 1 : -1);
@@ -148,12 +167,12 @@ function renderToday(wi) {
   $('oTitle').textContent = ses.title; $('oBody').textContent = (ses.coach ? 'Coach change: ' : '') + ses.body;
   const k = A?.kpi || {};
   $('target').innerHTML = `This week: <b>${esc(k.runKmWeek ?? 0)} of ${wi.w.km} km</b> · run HR <b style="color:${k.avgRunHR > S.easyCap ? 'var(--red)' : '#fff'}">${esc(k.avgRunHR ?? '—')}</b> vs cap ${S.easyCap}`;
-  $('oSteps').innerHTML = ses.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '<li><b>Fixes:</b> ' + esc(fixNames(ses.fixes)) + '</li>';
+  $('oSteps').innerHTML = ses.steps.map(stepLi).join('') + '<li><b>Fixes:</b> ' + esc(fixNames(ses.fixes)) + '</li>';
   $('oLinks').innerHTML = (P.sessionLinks?.[ses.tag] || []).map(l => chip(l)).join('') + (P.gear?.[ses.tag] || []).map(l => chip(l, 'gear')).join('');
   $('revBar').style.width = Math.round(wi.wk / wi.n * 100) + '%';
   const R = readinessToday(), avg = rhrAvg(todayKey);
   $('ready').innerHTML = R
-    ? `<div class="ready"><div><b>${esc(R.sleep ?? '—')}</b><small>sleep h</small></div><div><b>${esc(R.sscore ?? '—')}</b><small>sleep score</small></div><div><b>${esc(R.bb ?? '—')}</b><small>Body Battery</small></div><div><b>${esc(R.rhr ?? '—')}</b><small>rest HR${avg ? ' (7d ' + Math.round(avg) + ')' : ''}</small></div></div><p class="note" style="margin:8px 0 0">Source: ${R.src === 'Garmin' ? 'Garmin, synced automatically' : 'your manual log'}.</p>`
+    ? `<div class="ready"><div><b>${esc(R.sleep ?? '—')}</b><small>sleep h</small></div><div><b>${esc(R.sscore ?? '—')}</b><small>sleep score</small></div><div><b>${esc(R.bb ?? '—')}</b><small>Body Battery</small></div><div><b>${esc(R.rhr ?? '—')}</b><small>rest HR${avg ? ' (7d ' + Math.round(avg) + ')' : ''}</small></div></div><p class="note" style="margin:8px 0 0">Source: ${R.src === 'Garmin' ? 'Garmin, private sync' + (G?.updated ? ' · ' + new Date(G.updated).toLocaleTimeString('en-GB', {hour: 'numeric', minute: '2-digit'}) : '') : 'your manual log'}.</p>`
     : `<p style="margin:0">No Garmin readiness for today yet.</p><p class="note" style="margin:4px 0 0">${esc(A?.readinessSource || 'Auto-sync starts once the Garmin key is connected.')}</p>`;
   $('flags').innerHTML = (clear ? [['clear', 'CLEAR', R ? 'No flags. Execute.' : 'Waiting for readiness data. Run the plan as written.']] : f)
     .map(x => `<div class="flag ${clear ? 'ok' : ''}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('');
@@ -194,14 +213,14 @@ function renderWeek() {
   const gear = P.gear?.[s.tag] || [];
   $('dayDetail').innerHTML = `<div class="when">${esc(when)}</div><h3>${esc(DOWL[selDay] + ': ' + s.title)}</h3><p>${s.coach ? '<b style="color:var(--red)">Coach change:</b> ' : ''}${esc(s.body)}</p>
     ${dt <= today ? `<div class="act">${acts.length ? acts.map(a => `<b>${esc(a[1])} ${Number(a[2]).toFixed(2)} km</b> · ${esc(a[3])}${a[4] ? ' · HR <b style="color:' + (a[4] > S.easyCap ? 'var(--red)' : '#fff') + '">' + esc(a[4]) + '</b>' : ''}`).join('<br>') : 'No watch activity recorded' + (dt < today ? '.' : ' yet.')}${R ? `<br>Readiness: sleep ${esc(R.sleep ?? '—')} h · BB ${esc(R.bb ?? '—')} · RHR ${esc(R.rhr ?? '—')}` : ''}</div>` : ''}
-    <h4>How</h4><ul>${s.steps.map(x => '<li>' + esc(x) + '</li>').join('')}</ul>
+    <h4>How</h4><ul>${s.steps.map(stepLi).join('')}</ul>
     <h4>Fixes</h4><p class="note" style="margin:0">${esc(fixNames(s.fixes))}</p>
     <h4>Learn and gear</h4><div class="links">${(P.sessionLinks?.[s.tag] || []).map(l => chip(l)).join('')}${gear.map(l => chip(l, 'gear')).join('')}</div>
     ${gear.length ? `<p class="note">${esc(P.gearNote || '')}</p>` : ''}`;
   $('easyRule').innerHTML = `<b>${esc(ph.name)}:</b> ${esc(ph.easyRule)}<p class="note" style="margin:6px 0 0">Easy cap ${S.easyCap} · recovery cap ${S.recoveryCap} · max ${S.maxHR}. Progress shows as faster pace at the same heart rate, never as a higher cap.</p>`;
   $('strHead').textContent = 'Strength circuit · ' + ph.strength + ' · Mon + Thu';
-  $('strList').innerHTML = (P.strength[ph.strength] || []).map(c => `<li>${esc(c[0])}<span>${esc(c[1])}</span></li>`).join('');
-  $('warmup').textContent = 'Warm-up before every run: ' + P.warmup;
+  $('strList').innerHTML = (P.strength[ph.strength] || []).map(c => `<li><div>${esc(c[0])}${howTo(c[0])}</div><span>${esc(c[1])}</span></li>`).join('');
+  $('warmup').innerHTML = 'Warm-up before every run: ' + esc(P.warmup) + howTo(P.warmup);
   $('plan').innerHTML = P.weeks.map((w, i) => `<tr class="${i + 1 === wi.wk ? 'cur' : ''}" data-wk="${i + 1}"><td>${w.wk}</td><td>${fmtShort(new Date(wi.start.getTime() + i * WEEK))}</td><td class="n">${w.km}</td><td class="n">${esc(w.long)}</td><td>${esc(w.wed)}</td></tr>`).join('');
 }
 
@@ -270,6 +289,7 @@ function renderMore() {
   $('sMax').value = S.maxHR; $('sRest').value = S.restHR; $('sCap').value = S.easyCap; $('sRec').value = S.recoveryCap; $('sUrl').value = S.dataUrl;
   const hrr = S.maxHR - S.restHR;
   $('capHint').textContent = 'Guide: easy cap ≈ 60–70% of heart-rate reserve = ' + Math.round(S.restHR + hrr * .6) + '–' + Math.round(S.restHR + hrr * .7) + ' bpm.';
+  $('syncStat').textContent = store.settings.sync ? (G ? 'Connected · last data ' + (G.today?.date || 'none yet') : 'Link saved · waiting for first data') : 'Not connected';
   $('ver').textContent = 'Version ' + APP_VERSION + ' · plan ' + (P.version || '');
   $('credit').textContent = P.credit || '';
 }
@@ -299,6 +319,7 @@ function bind() {
   $('bImport').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader();
     r.onload = () => { try { const j = JSON.parse(r.result); if (j.app !== 'run121' || !j.data) throw 0; store = j.data; store.log = store.log || {}; store.settings = store.settings || {}; save(); $('bMsg').textContent = 'Restored.'; boot(false); } catch (_) { $('bMsg').textContent = 'Not a RUN 12:1 backup.'; } };
     r.readAsText(f); });
+  $('bSync').addEventListener('click', async () => { if (setSyncLink($('sSync').value.trim())) { $('sSync').value = ''; $('syncStat').textContent = 'Saved. Syncing…'; await boot(false); } else { $('syncStat').textContent = 'That is not a RUN 12:1 sync link.'; } });
   $('bUpdate').addEventListener('click', async () => { $('uMsg').textContent = 'Checking…'; try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch (e) {} await boot(false); $('uMsg').textContent = 'Up to date · plan ' + (P.version || '') + '.'; });
 }
 function showTab(t) {
@@ -315,6 +336,7 @@ async function boot(first) {
   if (!P) { $('oTitle').textContent = 'Open once online to load your plan.'; return; }
   S = settings();
   A = S.dataUrl ? await getJSON(S.dataUrl, 'run121.athlete') : null;
+  G = await getGarmin();
   renderAll();
   if (first) { bind(); let t = 'today'; try { t = sessionStorage.getItem('run121.tab') || 'today'; } catch (e) {} if (!document.getElementById('t-' + t)) t = 'today'; showTab(t); }
 }
