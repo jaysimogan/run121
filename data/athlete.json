@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T11:45:00+08:00",
+ "updated": "2026-12-02T18:30:00+08:00",
  "source": "Garmin watch via Strava (watch recordings only)",
  "kpi": {
   "runKmWeek": 5.0,
@@ -12,20 +12,35 @@
    "Run",
    5.01,
    "7:05 /km",
-   167
+   167,
+   150,
+   2128,
+   27.7,
+   136,
+   "2026-12-01"
   ],
   [
    "28 Nov",
    "Run",
    5.0,
    "6:43 /km",
-   169
+   169,
+   156,
+   2018,
+   25.2,
+   139,
+   "2026-11-28"
   ],
   [
    "28 Nov",
    "Walk",
    6.54,
    "12:44 /km",
+   "",
+   115,
+   4999,
+   25.1,
+   39,
    ""
   ],
   [
@@ -33,6 +48,11 @@
    "Walk",
    1.25,
    "12:31 /km",
+   "",
+   "",
+   939,
+   27.1,
+   "",
    ""
   ],
   [
@@ -40,6 +60,11 @@
    "Walk",
    6.57,
    "12:35 /km",
+   "",
+   "",
+   4961,
+   32.0,
+   "",
    ""
   ],
   [
@@ -47,6 +72,11 @@
    "Ride",
    12.85,
    "19.4 km/h",
+   "",
+   "",
+   2387,
+   30.5,
+   "",
    ""
   ],
   [
@@ -54,13 +84,23 @@
    "Run",
    5.0,
    "7:54 /km",
-   167
+   167,
+   146,
+   2374,
+   32.7,
+   160,
+   "2026-11-24"
   ],
   [
    "22 Nov",
    "Walk",
    10.05,
    "11:56 /km",
+   "",
+   114,
+   7198,
+   29.5,
+   45,
    ""
   ],
   [
@@ -68,6 +108,11 @@
    "Walk",
    3.13,
    "12:25 /km",
+   "",
+   113,
+   2332,
+   29.9,
+   15,
    ""
   ]
  ],
@@ -189,7 +234,10 @@
    "status": "Optional",
    "note": "Virtual 21.1 km total, 12–20 Dec. ¥1,500.",
    "url": "https://tmf-virtualrun.jp/en/event/0000000130",
-   "action": true
+   "action": true,
+   "mode": "Virtual",
+   "qual": true,
+   "why": "21.1 km total over 9 days, any pace. Plan weeks 2–3 already give you 13–14 km a week."
   },
   {
    "date": "2027-01-24",
@@ -198,7 +246,10 @@
    "status": "Not registered",
    "note": "5K time test or easy 10K rehearsal.",
    "url": "https://raceroster.com/events/2027/141802/the-great-up-run-2027",
-   "action": true
+   "action": true,
+   "mode": "On-site",
+   "qual": true,
+   "why": "5K and 10K open to all. Your 5K 34:16 fits; run the 5K as a time test."
   },
   {
    "date": "2027-01-25",
@@ -207,7 +258,10 @@
    "status": "Register now",
    "note": "¥6,000. First come, 1,000 slots.",
    "url": "https://runjapan.jp/entry/runtes/smp/competitiondetail.do?raceId=E339710&div=1",
-   "action": true
+   "action": true,
+   "mode": "On-site",
+   "qual": true,
+   "why": "40-min cut-off. Your best 5K is 34:16, a 5:44 buffer."
   },
   {
    "date": "2027-02-07",
@@ -216,7 +270,10 @@
    "status": "Not registered",
    "note": "Rehearsal. HR under 150 to km 5.",
    "url": "https://raceroster.com/events/2027/141363/armynavy-run-2027",
-   "action": true
+   "action": true,
+   "mode": "On-site",
+   "qual": true,
+   "why": "10K open to all. It falls in plan week 10: by then your long run is 9.5 km."
   },
   {
    "date": "2027-02-08",
@@ -225,7 +282,10 @@
    "status": "Not registered",
    "note": "42.2 km total by 7 Mar.",
    "url": "https://runentry.onetokyo.org/en/event/schedule/01kgetzyv9sypyhj0qxr652g8r",
-   "action": true
+   "action": true,
+   "mode": "Virtual",
+   "qual": true,
+   "why": "42.2 km total in 28 days. Plan weeks 11–14 give you about 80 km, so it completes itself."
   },
   {
    "date": "2027-03-14",
@@ -234,7 +294,10 @@
    "status": "Locked",
    "note": "65–70 min, even splits.",
    "url": "",
-   "action": false
+   "action": false,
+   "mode": "On-site",
+   "qual": true,
+   "why": "Your goal race. Plan built for 65–70 min."
   },
   {
    "date": "2027-04-18",
@@ -243,12 +306,15 @@
    "status": "Not registered",
    "note": "10:30 JST start, 40-min cut-off.",
    "url": "https://runjapan.jp/entry/runtes/smp/competitiondetail.do?raceId=E339710&div=1",
-   "action": true
+   "action": true,
+   "mode": "On-site",
+   "qual": true,
+   "why": "40-min cut-off. Your best 5K is 34:16, a 5:44 buffer. Heat in April Japan ~15°C helps."
   }
  ],
  "readiness": null,
  "readinessHistory": [],
- "readinessSource": "Private Garmin sync: paste your sync link once in More › Garmin sync. Until then, log manually only if needed.",
+ "readinessSource": "Garmin sleep, Body Battery and resting HR arrive here every morning once the private sync is switched on (More › Garmin sync).",
  "setup": [
   [
    "Max HR 189 + zones (Garmin and Strava)",
@@ -282,8 +348,8 @@
   ],
   [
    "Garmin sync script + private app link",
-   "In progress",
-   "Claude installs; you paste the key in Script properties and approve."
+   "Jay · 5 min once",
+   "Script is installed. Only you can paste a key and tap Allow on Google. Then it runs itself twice a day."
   ],
   [
    "Replace the Garmin key (it was pasted in a sheet)",
@@ -321,36 +387,64 @@
    "What's a good VO2 max for your age",
    "https://www.runningstate.com/whats-a-good-vo2-max-for-your-age/",
    "Running State",
-   "14 Sep 2026",
-   "Your 35 = top of 'Average' for men 40–49 on this chart; Garmin's stricter table says 'Poor' below 38.5. Target 38–40."
-  ],
-  [
-   "Average 5K time by age and sex",
-   "https://www.runningstate.com/average-5k-time-by-age-and-sex/",
-   "Running State",
-   "23 Nov 2026",
-   "Benchmark your 34:16."
-  ],
-  [
-   "What happens if you run just 10 minutes a day",
-   "https://www.runningstate.com/what-happens-to-your-body-if-you-run-just-10-minutes-a-day/",
-   "Running State",
-   "23 Nov 2026",
-   "Why consistency beats hero days."
+   "Running",
+   "Your 35 = top of 'Average' for men 40–49; Garmin says 'Poor' below 38.5. Target 38–40."
   ],
   [
    "Tips for running a half marathon without stopping",
    "https://www.runningstate.com/tips-for-running-a-half-marathon-without-stopping/",
    "Running State",
-   "—",
-   "Saved 1 Dec. Strength, heat, low-HR long runs."
+   "Running",
+   "Strength, low-HR long runs, heat and taper basics."
   ],
   [
-   "Running State: all new articles (RSS)",
-   "https://www.runningstate.com/feed/",
-   "Running State",
-   "weekly",
-   "Coach scans every Sunday and adds what fits your goals."
+   "Why discipline beats motivation (podcast)",
+   "https://www.buzzsprout.com/2384415/episodes/18994281-12-months-to-marathon-episode-90-why-discipline-always-beats-motivation",
+   "12 Months to Marathon",
+   "Running",
+   "Show up on the days you don't feel like it."
+  ],
+  [
+   "The Morning Shakeout (weekly)",
+   "https://themorningshakeout.substack.com",
+   "Mario Fraioli",
+   "Running",
+   "A coach's weekly notes on training and mindset."
+  ],
+  [
+   "Training and nutrition",
+   "https://www.cyclingweekly.com/fitness",
+   "Cycling Weekly",
+   "Cycling",
+   "Fresh rides, fuelling and training tips. Updated daily."
+  ],
+  [
+   "Joe Friel: science-based training for older athletes",
+   "https://www.buzzsprout.com/813266/episodes/15427344-episode-205-joe-friel-on-science-based-training-for-older-athletes-part-2",
+   "Time-Crunched Cyclist",
+   "Cycling",
+   "Intensity and recovery for riders 40+."
+  ],
+  [
+   "Habits of successful athletes",
+   "https://www.trainerroad.com/blog/habits-and-traits-of-successful-athletes-with-usacs-jim-miller-ask-a-cycling-coach-344/",
+   "TrainerRoad",
+   "Cycling",
+   "Consistency habits that carry over to running."
+  ],
+  [
+   "Walking for health",
+   "https://www.health.harvard.edu/exercise-and-fitness/walking-for-health",
+   "Harvard Health",
+   "Walking",
+   "Free, low-risk cardio. Your family walks count."
+  ],
+  [
+   "Walking",
+   "https://nutritionsource.hsph.harvard.edu/walking/",
+   "Harvard Nutrition Source",
+   "Walking",
+   "What the research says about daily steps and pace."
   ]
  ],
  "prompts": [
@@ -379,6 +473,134 @@
     "Calf raises 2 × 15 to keep the habit.",
     "Lights out 9:30 PM. Watch on your wrist tonight."
    ]
+  }
+ },
+ "runs": {
+  "2026-12-01": {
+   "d": "1 Dec",
+   "when": "5:32 PM",
+   "km": 5.01,
+   "time": 2128,
+   "pace": "7:05",
+   "hr": 167,
+   "max": 189,
+   "cad": 150,
+   "re": 136,
+   "temp": 28,
+   "feels": 27.7,
+   "hum": 74,
+   "laps": [
+    [
+     372,
+     156,
+     155
+    ],
+    [
+     482,
+     150,
+     139
+    ],
+    [
+     417,
+     170,
+     146
+    ],
+    [
+     419,
+     180,
+     159
+    ],
+    [
+     433,
+     180,
+     154
+    ]
+   ],
+   "read": "Started 6:12, then a walk break in km 2. HR climbed to 180 by km 4 and stayed there: too hard for an easy day. Cadence 150 vs 158 goal."
+  },
+  "2026-11-28": {
+   "d": "28 Nov",
+   "when": "6:11 AM",
+   "km": 5.0,
+   "time": 2018,
+   "pace": "6:43",
+   "hr": 169,
+   "max": 186,
+   "cad": 156,
+   "re": 139,
+   "temp": 23.6,
+   "feels": 25.2,
+   "hum": 92,
+   "laps": [
+    [
+     339,
+     152,
+     160
+    ],
+    [
+     381,
+     166,
+     154
+    ],
+    [
+     424,
+     172,
+     156
+    ],
+    [
+     451,
+     175,
+     154
+    ],
+    [
+     460,
+     176,
+     159
+    ]
+   ],
+   "read": "Fastest 5K (34:16) but km 1 at 5:39 was 2:01 faster than km 5. Classic fast start, big fade. HR over cap from km 2."
+  },
+  "2026-11-24": {
+   "d": "24 Nov",
+   "when": "4:34 PM",
+   "km": 5.0,
+   "time": 2374,
+   "pace": "7:54",
+   "hr": 167,
+   "max": 182,
+   "cad": 146,
+   "re": 160,
+   "temp": 31.5,
+   "feels": 32.7,
+   "hum": 63,
+   "laps": [
+    [
+     395,
+     159,
+     156
+    ],
+    [
+     460,
+     170,
+     145
+    ],
+    [
+     498,
+     166,
+     142
+    ],
+    [
+     527,
+     166,
+     140
+    ],
+    [
+     518,
+     172,
+     148
+    ]
+   ],
+   "read": "4:34 PM at feels-like 33°C. Pace dropped 2:12/km from km 1 to km 4 at the same HR: the heat cost about 16%. Run at 5 AM."
   }
  }
 }

@@ -24,11 +24,7 @@
 
   <!-- TODAY -->
   <section class="tab" id="t-today" aria-label="Today">
-    <div class="remind" aria-label="Today's reminders">
-      <div class="rm verse"><span class="k">Word</span><p id="vText"></p><cite id="vRef"></cite></div>
-      <div class="rm"><span class="k">Discipline</span><p id="qText"></p></div>
-      <div class="rm"><span class="k" id="dLbl">Declaration</span><p id="dText"></p><cite id="dRef"></cite></div>
-    </div>
+    <button type="button" class="wordrib" id="wordRib"><i>WORD</i><span id="ribText">Today's verse</span><b>›</b></button>
 
     <div class="alerts" id="alerts"></div>
 
@@ -47,6 +43,9 @@
     <div class="flags" id="flags" style="margin-top:8px"></div>
     <div class="card heat" id="heat"></div>
 
+    <h2>Hydration · today</h2>
+    <div class="card" id="water"></div>
+
     <details class="manual" id="manual">
       <summary>Log manually (only if Garmin sync fails)</summary>
       <form class="panel" id="ci">
@@ -63,41 +62,64 @@
     </details>
   </section>
 
+  <!-- WORD -->
+  <section class="tab" id="t-word" aria-label="Word, discipline and declaration" hidden>
+    <div class="remind">
+      <div class="rm verse"><span class="k">Word</span><p id="vText"></p><cite id="vRef"></cite></div>
+      <div class="rm"><span class="k">Discipline</span><p id="qText"></p></div>
+      <div class="rm"><span class="k" id="dLbl">Declaration</span><p id="dText"></p><cite id="dRef"></cite></div>
+    </div>
+    <h2>Audio for the run · plays with the screen off</h2>
+    <div class="audio" id="audio"></div>
+    <p class="note">Start the podcast first, then start the run on your watch. Strava records from the watch, so audio never interrupts it.</p>
+  </section>
+
   <!-- WEEK -->
   <section class="tab" id="t-week" aria-label="Week" hidden>
+    <div class="seg" role="tablist" id="wSeg"><button data-w="plan" aria-selected="true">Game plan</button><button data-w="str" aria-selected="false">Strength &amp; drills</button><button data-w="all" aria-selected="false">15 weeks</button></div>
+    <div class="wpane" id="w-plan">
     <div class="wknav"><button class="ghost sm" id="wPrev" aria-label="Previous week">‹</button><h2 id="wkHead">This week</h2><button class="ghost sm" id="wNext" aria-label="Next week">›</button></div>
     <div class="week" id="week" role="tablist"></div>
     <div class="dayd" id="dayDetail" aria-live="polite"></div>
 
     <h2>Easy-run rule this phase</h2>
     <div class="card" id="easyRule"></div>
+    </div>
+    <div class="wpane" id="w-str" hidden>
     <h2 id="strHead">Strength circuit</h2>
-    <div class="card"><ul class="list" id="strList"></ul><p class="note" id="warmup"></p></div>
+    <div class="card"><ul class="list" id="strList"></ul></div>
+    <h2>Warm-up and drills · before every run</h2>
+    <div class="card"><ul class="list" id="drillList"></ul></div>
+    <p class="note">Tap ▶ How to for a coach's video or guide. Strength days: Monday and Thursday.</p>
+    </div>
+    <div class="wpane" id="w-all" hidden>
     <h2>15-week plan</h2>
     <div class="card scroll"><table>
       <thead><tr><th>Wk</th><th>Starts</th><th class="n">Run km</th><th class="n">Long</th><th>Wednesday</th></tr></thead>
       <tbody id="plan"></tbody></table></div>
-    <p class="note">Tap a week row to open it. Weekly km never jumps over 10% versus the higher of the last 2 weeks.</p>
+    <p class="note">Tap a week row to open its game plan. Weekly km never jumps over 10% versus the higher of the last 2 weeks.</p>
+    </div>
   </section>
 
   <!-- FIX -->
   <section class="tab" id="t-fix" aria-label="Weakness fixes" hidden>
     <h2>Weakness fixes</h2>
-    <p class="note" style="margin-top:-4px">Every weak number has a fix, a goal, a check date and expert sources. The fixes are built into your week.</p>
+    <p class="note" style="margin-top:-4px">Priority order: Reds first, then Ambers, then Greens. Every fix has a goal, a check date and expert sources, and is built into your week.</p>
     <div class="fixes" id="fixes"></div>
   </section>
 
   <!-- DATA -->
   <section class="tab" id="t-data" aria-label="Data" hidden>
-    <h2>Watch data</h2>
+    <div class="live"><span id="liveDot" class="dot"></span><span id="liveTxt">Loading…</span><button type="button" class="ghost sm2" id="bRefresh">Refresh</button></div>
+    <h2>Watch data · tap anything</h2>
     <div class="kpis">
       <div class="card kpi"><div class="big" id="kKm">—</div><small id="kKmL">run km this wk</small></div>
-      <div class="card kpi"><div class="big" id="k5k">—</div><small>best 5K</small></div>
+      <button type="button" class="card kpi tap" id="k5kB"><div class="big" id="k5k">—</div><small>best 5K ›</small></button>
       <div class="card kpi"><div class="big" id="kHR">—</div><small id="kHRL">avg run HR</small></div>
     </div>
     <h2>Heart rate per km</h2>
     <div class="card">
-      <div class="note" style="margin-bottom:6px">Last 3 runs. Red dashed line: your easy cap.</div>
+      <div class="note" style="margin-bottom:6px">Last 3 runs. Red dashed line: your easy cap. Tap a run below the chart.</div>
       <div class="fig"><svg id="hrSvg" role="img" aria-label="Heart rate per kilometre for the last three runs"></svg></div>
       <div class="legend" id="hrLeg"></div>
     </div>
@@ -107,7 +129,7 @@
     </div>
     <h2>Activities</h2>
     <div class="card scroll"><table>
-      <thead><tr><th>Date</th><th>Type</th><th class="n">km</th><th class="n">Pace / speed</th><th class="n">Avg HR</th></tr></thead>
+      <thead><tr><th>Date</th><th>Type</th><th class="n">km</th><th class="n">Pace / speed</th><th class="n">Avg HR</th><th></th></tr></thead>
       <tbody id="acts"></tbody></table></div>
     <p class="note" id="dataNote"></p>
     <h2>Readiness trend · 14 days</h2>
@@ -119,23 +141,25 @@
   <!-- RACES -->
   <section class="tab" id="t-races" aria-label="Races and challenges" hidden>
     <h2>Races and challenges</h2>
+    <div class="filt" id="evFilt"><button data-f="all" aria-pressed="true">All</button><button data-f="On-site" aria-pressed="false">On-site</button><button data-f="Virtual" aria-pressed="false">Virtual</button></div>
     <div class="events" id="events"></div>
-    <p class="note">Every pick is checked by your coach for date, fee, cut-off and fit with the plan. You register and pay yourself.</p>
+    <p class="note">Only races you qualify for are listed: each one is checked against your current 5K, your plan week and its cut-off. You register and pay yourself.</p>
   </section>
 
   <!-- MORE -->
   <section class="tab" id="t-more" aria-label="More" hidden>
-    <h2>Learn · fresh from trusted sources</h2>
+    <h2>News and know-how · trusted sources</h2>
+    <div class="filt" id="lnFilt"><button data-f="all" aria-pressed="true">All</button><button data-f="Running" aria-pressed="false">Running</button><button data-f="Cycling" aria-pressed="false">Cycling</button><button data-f="Walking" aria-pressed="false">Walking</button></div>
     <div class="learn" id="learn"></div>
 
     <h2>Garmin sync · private</h2>
     <div class="card">
-      <p class="note" style="margin-top:0">Your sleep, Body Battery and resting HR come from your own Google Sheet, not the public app. Paste the link from Playbook › Monitor › row 33 once.</p>
+      <p class="note" style="margin-top:0">This is the pipe that brings your <b>sleep, Body Battery and resting HR</b> from Garmin into this app every morning, automatically. It runs from your own Google Sheet, so your health numbers never sit on the public web. One tap per device, once: open the link in Playbook › Monitor › row 33, or paste it here.</p>
       <div class="row" style="margin-top:6px"><input id="sSync" type="url" autocomplete="off" spellcheck="false" placeholder="Paste sync link"><button type="button" id="bSync">Connect</button></div>
       <p class="note" id="syncStat" style="margin-bottom:0"></p>
     </div>
 
-    <h2>Setup · run by your coach</h2>
+    <h2>Setup</h2>
     <div class="card"><ul class="list setup" id="setup"></ul></div>
 
     <h2>App</h2>
@@ -171,12 +195,14 @@
 
 <nav class="tabs" aria-label="Sections">
   <button data-t="today" aria-current="page"><i>●</i>Today</button>
+  <button data-t="word"><i>✝</i>Word</button>
   <button data-t="week"><i>▦</i>Week</button>
   <button data-t="fix"><i>✚</i>Fix</button>
   <button data-t="data"><i>◢</i>Data</button>
   <button data-t="races"><i>⚑</i>Races</button>
   <button data-t="more"><i>☰</i>More</button>
 </nav>
+<dialog class="sheet" id="sheet"><div id="sheetBody"></div><form method="dialog"><button class="ghost" style="width:100%;justify-content:center;margin-top:14px">Close</button></form></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="app.js"></script>
 </body></html>

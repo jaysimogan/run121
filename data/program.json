@@ -1,5 +1,5 @@
 {
- "version": "2026-12-02b",
+ "version": "2026-12-02c",
  "name": "RUN 12:1 · 10K in 15 weeks",
  "defaults": {
   "raceName": "10K",
@@ -714,6 +714,21 @@
  "declarationNote": "Faith declaration (Decision #1: B).",
  "exerciseLinks": [
   [
+   "brisk walk",
+   "Dynamic warm-up for runners (Gymshark guide)",
+   "https://www.gymshark.com/blog/article/running-warm-ups"
+  ],
+  [
+   "leg swings",
+   "Dynamic warm-up for runners (Gymshark guide)",
+   "https://www.gymshark.com/blog/article/running-warm-ups"
+  ],
+  [
+   "walking lunges",
+   "Dynamic warm-up for runners (Gymshark guide)",
+   "https://www.gymshark.com/blog/article/running-warm-ups"
+  ],
+  [
    "5–8 min: brisk walk",
    "Dynamic warm-up for runners (Gymshark guide)",
    "https://www.gymshark.com/blog/article/running-warm-ups"
@@ -842,6 +857,113 @@
    "time trial",
    "Pacing a 10K (Runna)",
    "https://www.runna.com/blog/pacing-a-10k"
+  ]
+ ],
+ "audio": [
+  [
+   "Motivation Daily · Motiversity",
+   "Apple Podcasts",
+   "https://podcasts.apple.com/us/podcast/id1581058922",
+   "Primary. Free, plays with the screen off while Strava/Garmin records."
+  ],
+  [
+   "Morning Motivation · Motiversity",
+   "Apple Podcasts",
+   "https://podcasts.apple.com/us/podcast/id1885869028",
+   "Short morning episodes for 5 AM runs."
+  ],
+  [
+   "Coach Pain · motivation",
+   "Apple Podcasts",
+   "https://podcasts.apple.com/us/podcast/id1713209009",
+   "Drill-sergeant energy for intervals."
+  ],
+  [
+   "Your Daily Bible Verse",
+   "Apple Podcasts",
+   "https://apple.co/465EQ9Y",
+   "A few minutes of Scripture for the walk-out."
+  ],
+  [
+   "Morning Motivation · Motiversity",
+   "Spotify",
+   "https://open.spotify.com/show/3G51YhDF7ftLmzLVekSePG",
+   "Backup if you use Spotify."
+  ],
+  [
+   "Coach Pain",
+   "Spotify",
+   "https://open.spotify.com/show/4ocGPZEaqnelaZuuPDPujl",
+   "Backup if you use Spotify."
+  ],
+  [
+   "Motiversity",
+   "YouTube",
+   "https://www.youtube.com/motiversity",
+   "Option only. Video apps can pause in the background; use for strength days indoors."
+  ]
+ ],
+ "hydration": {
+  "baseMl": 2000,
+  "glassMl": 250,
+  "slots": [
+   "7:00",
+   "10:00",
+   "13:00",
+   "16:00",
+   "19:00"
+  ],
+  "perHourMl": [
+   400,
+   800
+  ],
+  "hotFeels": 28,
+  "preRun": "300–500 ml on waking, at least 30 min before the run.",
+  "after": "Drink about 1.5 L for every 1 kg lost (weigh before and after a long run).",
+  "note": "EFSA sets 2.5 L total water a day for men, at mild temperature; about 80% comes from drinks. Philippine heat raises that. During exercise ACSM advises 0.4–0.8 L per hour. Pale-yellow urine = on track.",
+  "src": [
+   [
+    "EFSA: 2.5 L a day for men",
+    "https://www.efsa.europa.eu/en/press/news/nda100326"
+   ],
+   [
+    "ACSM 2007: exercise and fluid replacement",
+    "https://pubmed.ncbi.nlm.nih.gov/17277604/"
+   ]
+  ]
+ },
+ "drills": [
+  [
+   "Brisk walk",
+   "5–8 min"
+  ],
+  [
+   "Leg swings",
+   "10 each leg"
+  ],
+  [
+   "Walking lunges",
+   "8 each leg"
+  ],
+  [
+   "Calf raises",
+   "15"
+  ],
+  [
+   "Glute bridges",
+   "10"
+  ],
+  [
+   "A-skips",
+   "2 × 20 m"
+  ],
+  [
+   "Strides (week 4+, after easy runs)",
+   "4–6 × 20 s"
+  ],
+  [
+   "No static stretching before runs. Stretch after.",
+   ""
   ]
  ]
 }

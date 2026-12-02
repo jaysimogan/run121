@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -14,7 +14,7 @@ const DOWL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Satur
 /* ---------- storage ---------- */
 let store = {};
 try { store = JSON.parse(localStorage.getItem('run121') || '{}') || {}; } catch (e) { store = {}; }
-store.log = store.log || {}; store.settings = store.settings || {};
+store.log = store.log || {}; store.settings = store.settings || {}; store.water = store.water || {};
 const save = () => { try { localStorage.setItem('run121', JSON.stringify(store)); } catch (e) {} };
 function setSyncLink(raw) {
   try { const v = decodeURIComponent(String(raw).replace(/^.*#sync=/, '')); const [url, token] = v.split('|');
@@ -33,7 +33,7 @@ const round5 = x => Math.round(x * 2) / 2;
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
 const doy = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / DAY);
 
-let P = null, A = null, S = null, G = null, viewWk = null, selDay = dow;
+let P = null, A = null, S = null, G = null, viewWk = null, selDay = dow, wPane = 'plan', evF = 'all', lnF = 'all', feelsNext = null;
 let hrDraw = null, hrObs = null;
 
 function settings() {
@@ -152,7 +152,7 @@ function renderToday(wi) {
   const f = flags(wi, ses), clear = !f.length;
   const vk = clear ? ([1, 4].includes(dow) ? 'steady' : 'clear') : f[0][0];
   const v = P.verses[vk] || P.verses.clear;
-  $('vText').textContent = v[0]; $('vRef').textContent = v[1] + ' NLT · ' + v[2];
+  $('vText').textContent = v[0]; $('vRef').textContent = v[1] + ' NLT · ' + v[2]; $('ribText').textContent = v[1] + ' · ' + v[0];
   const Q = P.discipline || []; $('qText').textContent = Q.length ? Q[doy % Q.length] : '';
   const D = P.declarations || [], dd = D.length ? D[doy % D.length] : ['', ''];
   $('dLbl').textContent = 'Faith declaration';
@@ -176,7 +176,7 @@ function renderToday(wi) {
     : `<p style="margin:0">No Garmin readiness for today yet.</p><p class="note" style="margin:4px 0 0">${esc(A?.readinessSource || 'Auto-sync starts once the Garmin key is connected.')}</p>`;
   $('flags').innerHTML = (clear ? [['clear', 'CLEAR', R ? 'No flags. Execute.' : 'Waiting for readiness data. Run the plan as written.']] : f)
     .map(x => `<div class="flag ${clear ? 'ok' : ''}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('');
-  renderHeat();
+  renderHeat(); renderWater(ses);
 }
 async function renderHeat() {
   const el = $('heat');
@@ -192,8 +192,31 @@ async function renderHeat() {
     const i = j.hourly.time.indexOf(ymd(target) + 'T05:00'); if (i < 0) throw 0;
     const t = j.hourly.temperature_2m[i], h = j.hourly.relative_humidity_2m[i], fl = j.hourly.apparent_temperature[i];
     const verdict = fl >= 32 ? 'Danger zone. Easy only, shorten, carry water.' : fl >= 28 ? 'Hot. Pace by heart rate, not watch pace. Drink before.' : 'Good running weather. Execute.';
+    feelsNext = fl; renderWater();
     el.innerHTML = `<b>${now.getHours() >= 7 ? 'Tomorrow' : 'Today'} 5 AM:</b> ${Math.round(t)}°C, humidity ${h}%, feels like ${Math.round(fl)}°C. <span class="note">${esc(verdict)}</span><p class="note" style="margin:4px 0 0">Forecast: Open-Meteo.</p>`;
   } catch (e) { el.innerHTML = '<p class="note" style="margin:0">Heat forecast unavailable offline.</p>'; }
+}
+
+/* ---------- HYDRATION ---------- */
+const sesMins = s => ({Strength: 40, Quality: 45, Easy: 40, Recovery: 30, Long: 75, Taper: 35, RACE: 75})[s.tag] || 0;
+let lastSes = null;
+function renderWater(ses) {
+  const H = P.hydration; if (!H) return; ses = ses || lastSes; lastSes = ses; if (!ses) return;
+  const mins = ses.tag === 'Long' ? Math.round(dist(weekInfo().w).long * 8.5) : sesMins(ses);
+  const hot = feelsNext != null && feelsNext >= H.hotFeels;
+  const extra = Math.round(mins / 60 * H.perHourMl[hot ? 1 : 0] / 50) * 50;
+  const goal = H.baseMl + extra, had = store.water[todayKey] || 0, left = Math.max(0, goal - had);
+  const now = new Date(), hm = now.getHours() * 60 + now.getMinutes();
+  const next = H.slots.filter(t => { const [h, m] = t.split(':').map(Number); return h * 60 + m > hm; });
+  const per = next.length ? Math.round(left / next.length / 50) * 50 : left;
+  $('water').className = 'card water';
+  $('water').innerHTML = `<div class="big">${(had / 1000).toFixed(2)} <small>of ${(goal / 1000).toFixed(1)} L</small></div>
+    <div class="wbar"><i style="width:${Math.min(100, Math.round(had / goal * 100))}%"></i></div>
+    <p class="note" style="margin:0">Base ${(H.baseMl / 1000).toFixed(1)} L + ${extra} ml for today's ${esc(ses.tag.toLowerCase())} session${mins ? ' (' + mins + ' min' + (hot ? ', hot morning' : '') + ')' : ''}.</p>
+    <div class="row" style="margin-top:10px"><button type="button" data-w="250">+ Glass 250</button><button type="button" data-w="500">+ Bottle 500</button><button type="button" class="ghost" data-w="-250">Undo</button></div>
+    <ul>${left ? `<li><b>Next: ${next.length ? next[0] : 'now'}</b> · drink about ${per} ml${next.length > 1 ? ', then the same at ' + next.slice(1).join(', ') : ''}.</li>` : '<li><b>Goal reached.</b> Sip to thirst for the rest of the day.</li>'}
+      ${mins ? `<li>Before: ${esc(H.preRun)}</li>${mins >= 60 ? '<li>During: carry 400–600 ml with electrolyte.</li>' : ''}<li>After: ${esc(H.after)}</li>` : ''}</ul>
+    <p class="note" style="margin:8px 0 0">${esc(H.note)} Reminders ring from your Google Calendar at ${H.slots.join(', ')}. ${(H.src || []).filter(x => safeUrl(x[1])).map(x => `<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p>`;
 }
 
 /* ---------- WEEK ---------- */
@@ -220,16 +243,20 @@ function renderWeek() {
   $('easyRule').innerHTML = `<b>${esc(ph.name)}:</b> ${esc(ph.easyRule)}<p class="note" style="margin:6px 0 0">Easy cap ${S.easyCap} · recovery cap ${S.recoveryCap} · max ${S.maxHR}. Progress shows as faster pace at the same heart rate, never as a higher cap.</p>`;
   $('strHead').textContent = 'Strength circuit · ' + ph.strength + ' · Mon + Thu';
   $('strList').innerHTML = (P.strength[ph.strength] || []).map(c => `<li><div>${esc(c[0])}${howTo(c[0])}</div><span>${esc(c[1])}</span></li>`).join('');
-  $('warmup').innerHTML = 'Warm-up before every run: ' + esc(P.warmup) + howTo(P.warmup);
+  $('drillList').innerHTML = (P.drills || []).map(d => `<li><div>${esc(d[0])}${howTo(d[0])}</div><span>${esc(d[1])}</span></li>`).join('');
+  document.querySelectorAll('#wSeg button').forEach(b => b.setAttribute('aria-selected', b.dataset.w === wPane));
+  ['plan', 'str', 'all'].forEach(k => { $('w-' + k).hidden = k !== wPane; });
   $('plan').innerHTML = P.weeks.map((w, i) => `<tr class="${i + 1 === wi.wk ? 'cur' : ''}" data-wk="${i + 1}"><td>${w.wk}</td><td>${fmtShort(new Date(wi.start.getTime() + i * WEEK))}</td><td class="n">${w.km}</td><td class="n">${esc(w.long)}</td><td>${esc(w.wed)}</td></tr>`).join('');
 }
 
 /* ---------- FIX ---------- */
 function renderFix() {
-  $('fixes').innerHTML = P.weaknesses.map(w => {
+  const rank = {Red: 0, Amber: 1, Green: 2, Fixed: 3};
+  const order = P.weaknesses.slice().sort((a, b) => (rank[(A?.weakness || {})[a.id]?.status] ?? 4) - (rank[(A?.weakness || {})[b.id]?.status] ?? 4));
+  $('fixes').innerHTML = order.map((w, i) => {
     const a = (A?.weakness || {})[w.id] || {}, st = a.status || '—';
     const ck = parseDay(w.check), d = Math.round((ck - today) / DAY);
-    return `<div class="fix ${esc(st)}"><div class="h"><b>${esc(w.name)}</b><span class="pill ${esc(st)}">${esc(st)}</span></div>
+    return `<div class="fix ${esc(st)}"><div class="h"><b>${i + 1}. ${esc(w.name)}</b><span class="pill ${esc(st)}">${esc(st)}</span></div>
       <dl><dt>Now</dt><dd>${esc(a.latest || '—')}</dd><dt>Goal</dt><dd>${esc(w.goal)}</dd><dt>Fix</dt><dd>${esc(w.fix)}</dd><dt>Check</dt><dd>${fmtShort(ck)}${d >= 0 ? ' · ' + d + ' days' : ' · due'}</dd></dl>
       <div class="lk">${(w.links || []).filter(l => safeUrl(l[1])).map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener"><i>${esc(l[2] || 'Read')}</i>${esc(l[0])}</a>`).join('')}</div></div>`;
   }).join('');
@@ -243,15 +270,18 @@ function renderData() {
   $('kKm').textContent = k.runKmWeek ?? '—'; $('kKmL').textContent = 'run km this wk (plan ' + wi.w.km + ')';
   $('k5k').textContent = k.best5k ?? '—';
   $('kHR').textContent = k.avgRunHR ?? '—'; $('kHR').style.color = k.avgRunHR > S.easyCap ? 'var(--red)' : ''; $('kHRL').textContent = 'avg run HR (cap ' + S.easyCap + ')';
-  $('acts').innerHTML = (A.activities || []).map(a => `<tr><td>${esc(a[0])}</td><td>${esc(a[1])}</td><td class="n">${Number(a[2]).toFixed(2)}</td><td class="n">${esc(a[3])}</td><td class="n" style="${a[4] > S.easyCap ? 'color:var(--red)' : ''}">${esc(a[4])}</td></tr>`).join('');
+  $('acts').innerHTML = (A.activities || []).map((a, i) => `<tr data-i="${i}"><td>${esc(a[0])}</td><td>${esc(a[1])}</td><td class="n">${Number(a[2]).toFixed(2)}</td><td class="n">${esc(a[3])}</td><td class="n" style="${a[4] > S.easyCap ? 'color:var(--red)' : ''}">${esc(a[4])}</td><td class="go">›</td></tr>`).join('');
+  const g = G?.today, upd2 = G?.updated ? new Date(G.updated) : null;
+  $('liveDot').className = 'dot ' + (g && g.date === todayKey ? 'on' : store.settings.sync ? 'wait' : '');
+  $('liveTxt').textContent = g && g.date === todayKey ? 'Live · Garmin readiness synced ' + upd2.toLocaleTimeString('en-GB', {hour: 'numeric', minute: '2-digit'}) : store.settings.sync ? 'Garmin link saved · waiting for first sync' : 'Runs: updated by your coach · Garmin readiness: not connected yet';
   const upd = A.updated ? new Date(A.updated) : null;
   $('dataNote').textContent = (A.source || 'Coach data') + (upd ? ' · updated ' + upd.toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}) : '') + '.';
   const F = A.fiveK || [];
-  if (F.length) { const mx = Math.max(...F.map(f => f[1])); $('fiveK').innerHTML = F.map(f => `<div class="hbar"><span>${esc(f[0])}</span><div class="tr"><i style="width:${Math.round(f[1] / mx * 100)}%"></i></div><span>${mmss(f[1])}</span></div>`).join('') + '<div class="note">Shorter bar = faster.</div>'; }
+  if (F.length) { const mx = Math.max(...F.map(f => f[1])); $('fiveK').innerHTML = F.map(f => `<div class="hbar" data-run="${esc(runKey(f[0]))}"><span>${esc(f[0])}</span><div class="tr"><i style="width:${Math.round(f[1] / mx * 100)}%"></i></div><span>${mmss(f[1])}</span></div>`).join('') + '<div class="note">Shorter bar = faster.</div>'; }
   const SP = A.splits?.laps || [];
   if (SP.length) { $('splitT').textContent = 'Pace per km, ' + (A.splits.d || 'last run'); const mx = Math.max(...SP.map(s => s[1])); $('splits').innerHTML = SP.map(s => `<div class="hbar"><span>km ${s[0]}</span><div class="tr"><i class="${s[2] > S.easyCap ? 'hot' : ''}" style="width:${Math.round(s[1] / mx * 100)}%"></i></div><span>${mmss(s[1])}</span></div>`).join('') + '<div class="note">Red = heart rate over your easy cap.</div>'; }
   const R = A.runsHR || [], cols = ['#555', '#9a9a9a', '#D40000'].slice(-R.length);
-  $('hrLeg').innerHTML = R.map((r, i) => `<span><i style="background:${cols[i]}"></i>${esc(r.d)}</span>`).join('') + '<span><i style="background:var(--red);height:1px"></i>Easy cap</span>';
+  $('hrLeg').innerHTML = R.map((r, i) => `<button type="button" data-run="${esc(runKey(r.d.split(' ·')[0]))}"><i style="background:${cols[i]}"></i>${esc(r.d)} ›</button>`).join('') + '<span><i style="background:var(--red);height:1px"></i>Easy cap</span>';
   const hs = $('hrSvg');
   hrDraw = () => {
     const W = hs.clientWidth, H = hs.clientHeight; if (!W || !H || !R.length) return;
@@ -271,19 +301,46 @@ function renderData() {
   $('hist').innerHTML = h.length ? h.map(r => `<tr><td>${fmtShort(parseDay(r.date))}${r.src === 'manual' ? ' ✎' : ''}</td><td class="n">${esc(r.sleep ?? '—')}</td><td class="n">${esc(r.sscore ?? '—')}</td><td class="n">${esc(r.bb ?? '—')}</td><td class="n">${esc(r.rhr ?? '—')}</td></tr>`).join('') : '<tr><td colspan="5" class="note">Fills automatically once Garmin is connected.</td></tr>';
 }
 
+const runKey = d => Object.keys(A?.runs || {}).find(k => A.runs[k].d === d) || '';
+function openSheet(html) { $('sheetBody').innerHTML = html; const d = $('sheet'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+function showRun(k) {
+  const r = (A?.runs || {})[k]; if (!r) return;
+  const mx = Math.max(...r.laps.map(l => l[0])), best = Math.min(...r.laps.map(l => l[0]));
+  openSheet(`<div class="when">${esc(r.d)} · ${esc(r.when)} · feels like ${Math.round(r.feels)}°C</div><h3>Run ${r.km.toFixed(2)} km in ${mmss(r.time)}</h3>
+    <div class="sg"><div><b>${esc(r.pace)}</b><small>avg /km</small></div><div><b style="color:${r.hr > S.easyCap ? 'var(--red)' : '#fff'}">${r.hr}</b><small>avg HR (max ${r.max})</small></div><div><b style="color:${r.cad < 155 ? 'var(--red)' : '#fff'}">${r.cad}</b><small>cadence</small></div><div><b>${esc(r.re ?? '—')}</b><small>effort</small></div></div>
+    <div class="lap"><span class="h">km</span><span class="h">pace</span><span class="h"></span><span class="h">HR</span><span class="h">spm</span></div>
+    ${r.laps.map((l, i) => `<div class="lap"><span>km ${i + 1}</span><div class="tr"><i class="${l[1] > S.easyCap ? 'hot' : ''}" style="width:${Math.round(l[0] / mx * 100)}%"></i></div><span>${mmss(l[0])}</span><span style="color:${l[1] > S.easyCap ? 'var(--red)' : '#fff'}">${l[1]}</span><span>${l[2]}</span></div>`).join('')}
+    <p class="note">Red bar = HR over your easy cap ${S.easyCap}. Fade km 1 → slowest: ${mmss(mx - r.laps[0][0])} (goal under 0:20).</p>
+    <div class="read"><b>Coach read:</b> ${esc(r.read)}</div>`);
+}
+function showAct(i) {
+  const a = (A?.activities || [])[i]; if (!a) return;
+  if (a[9] && A.runs?.[a[9]]) return showRun(a[9]);
+  openSheet(`<div class="when">${esc(a[0])} · ${esc(a[1])}${a[7] ? ' · feels like ' + Math.round(a[7]) + '°C' : ''}</div><h3>${esc(a[1])} ${Number(a[2]).toFixed(2)} km</h3>
+    <div class="sg"><div><b>${esc(String(a[3]).split(' ')[0])}</b><small>${a[1] === 'Ride' ? 'km/h' : 'avg /km'}</small></div><div><b>${a[6] ? mmss(a[6]) : '—'}</b><small>moving time</small></div><div><b>${esc(a[5] || '—')}</b><small>${a[1] === 'Ride' ? 'cadence' : 'steps/min'}</small></div><div><b>${esc(a[8] || '—')}</b><small>effort</small></div></div>
+    <div class="read"><b>Coach read:</b> ${a[1] === 'Walk' ? 'Walking counts as easy aerobic time and active recovery. Keep it brisk: about 115+ steps/min.' : 'Cross-training builds your engine with no pounding. Keep rides easy on run weeks.'}</div>`);
+}
+
 /* ---------- RACES ---------- */
 function renderRaces() {
-  const ev = (A?.events || []).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+  const ev = (A?.events || []).filter(e => e.qual !== false && (evF === 'all' || e.mode === evF)).sort((a, b) => a.date < b.date ? -1 : 1);
+  document.querySelectorAll('#evFilt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === evF));
   $('events').innerHTML = ev.length ? ev.map(e => {
     const d = parseDay(e.date), dd = Math.round((d - today) / DAY), u = safeUrl(e.url);
     return `<div class="ev ${dd < 0 ? 'past' : ''} ${e.action && dd >= 0 ? 'act' : ''}"><div class="dt"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-GB', {month: 'short'})} ${String(d.getFullYear()).slice(2)}</span></div>
-      <div><div class="nm">${esc(e.name)}</div><div class="st">${esc(e.type)} · ${esc(e.status)}${dd >= 0 ? ' · ' + dd + ' days' : ''}</div><p>${esc(e.note)}</p>${u ? `<a class="chip go" href="${esc(u)}" target="_blank" rel="noopener"><i>Site</i>Open official page</a>` : ''}</div></div>`;
+      <div><div class="nm">${esc(e.name)}</div><div class="st">${e.mode ? `<span class="mode ${esc(e.mode)}">${esc(e.mode)}</span>` : ''}${esc(e.type)} · ${esc(e.status)}${dd >= 0 ? ' · ' + dd + ' days' : ''}</div><p>${esc(e.note)}</p>${e.why ? `<div class="q"><b>QUALIFIED</b>${esc(e.why)}</div>` : ''}${u ? `<a class="chip go" href="${esc(u)}" target="_blank" rel="noopener"><i>Site</i>Open official page</a>` : ''}</div></div>`;
   }).join('') : '<p class="note">No races loaded yet.</p>';
+}
+
+/* ---------- WORD ---------- */
+function renderWord() {
+  $('audio').innerHTML = (P.audio || []).filter(a => safeUrl(a[2])).map((a, i) => `<a class="au ${a[1] === 'Apple Podcasts' ? 'pri' : ''}" href="${esc(a[2])}" target="_blank" rel="noopener"><span class="src">${esc(a[1] === 'Apple Podcasts' ? 'Podcasts' : a[1])}</span><div><b>${esc(a[0])}</b><small>${esc(a[3])}</small></div></a>`).join('');
 }
 
 /* ---------- MORE ---------- */
 function renderMore() {
-  $('learn').innerHTML = (A?.learn || []).filter(l => safeUrl(l[1])).map(l => `<a class="ln" href="${esc(l[1])}" target="_blank" rel="noopener"><span>${esc(l[2])} · ${esc(l[3])}</span><b>${esc(l[0])}</b><p>${esc(l[4])}</p></a>`).join('') || '<p class="note">Your coach adds articles every Sunday.</p>';
+  document.querySelectorAll('#lnFilt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === lnF));
+  $('learn').innerHTML = (A?.learn || []).filter(l => safeUrl(l[1]) && (lnF === 'all' || l[3] === lnF)).map(l => `<a class="ln" href="${esc(l[1])}" target="_blank" rel="noopener"><span>${esc(l[3])} <em>· ${esc(l[2])}</em></span><b>${esc(l[0])}</b><p>${esc(l[4])}</p></a>`).join('') || '<p class="note">Your coach adds articles every Sunday.</p>';
   $('setup').innerHTML = (A?.setup || []).map(s => `<li><div>${esc(s[0])}<em>${esc(s[2] === 'Claude' ? 'Done by your coach' : s[2])}</em></div><span class="st ${s[1] === 'Done' ? 'done' : 'jay'}">${esc(s[1])}</span></li>`).join('');
   $('sName').value = S.name; $('sRace').value = S.raceName; $('sRaceDate').value = S.raceDate; $('sStart').value = S.startMonday;
   $('sMax').value = S.maxHR; $('sRest').value = S.restHR; $('sCap').value = S.easyCap; $('sRec').value = S.recoveryCap; $('sUrl').value = S.dataUrl;
@@ -305,7 +362,19 @@ function bind() {
   $('week').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; selDay = +b.dataset.d; renderWeek(); });
   $('wPrev').addEventListener('click', () => { viewWk = Math.max(1, weekInfo(viewWk).wk - 1); selDay = 1; renderWeek(); });
   $('wNext').addEventListener('click', () => { viewWk = Math.min(P.weeks.length, weekInfo(viewWk).wk + 1); selDay = 1; renderWeek(); });
-  $('plan').addEventListener('click', e => { const r = e.target.closest('[data-wk]'); if (!r) return; viewWk = +r.dataset.wk; selDay = 1; renderWeek(); window.scrollTo({top: 0, behavior: 'smooth'}); });
+  $('plan').addEventListener('click', e => { const r = e.target.closest('[data-wk]'); if (!r) return; viewWk = +r.dataset.wk; selDay = 1; wPane = 'plan'; renderWeek(); window.scrollTo({top: 0, behavior: 'smooth'}); });
+  $('wSeg').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; wPane = b.dataset.w; renderWeek(); });
+  $('wordRib').addEventListener('click', () => showTab('word'));
+  $('water').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; store.water[todayKey] = Math.max(0, (store.water[todayKey] || 0) + +b.dataset.w);
+    Object.keys(store.water).filter(k => k < ymd(new Date(today - 30 * DAY))).forEach(k => delete store.water[k]); save(); renderWater(); });
+  $('acts').addEventListener('click', e => { const r = e.target.closest('[data-i]'); if (r) showAct(+r.dataset.i); });
+  $('hrLeg').addEventListener('click', e => { const b = e.target.closest('[data-run]'); if (b) showRun(b.dataset.run); });
+  $('fiveK').addEventListener('click', e => { const b = e.target.closest('[data-run]'); if (b) showRun(b.dataset.run); });
+  $('k5kB').addEventListener('click', () => { const F = A?.fiveK || []; if (F.length) { const b = F.reduce((x, y) => y[1] < x[1] ? y : x); showRun(runKey(b[0])); } });
+  $('bRefresh').addEventListener('click', async () => { $('liveTxt').textContent = 'Refreshing…'; await boot(false); renderData(); });
+  $('evFilt').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; evF = b.dataset.f; renderRaces(); });
+  $('lnFilt').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; lnF = b.dataset.f; renderMore(); });
+  $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) $('sheet').close(); });
   $('setForm').addEventListener('submit', e => { e.preventDefault();
     store.settings = {...store.settings, name: $('sName').value.trim(), raceName: $('sRace').value.trim(), raceDate: $('sRaceDate').value, startMonday: $('sStart').value, maxHR: +$('sMax').value, restHR: +$('sRest').value, easyCap: +$('sCap').value, recoveryCap: +$('sRec').value, dataUrl: $('sUrl').value.trim()};
     save(); $('sSaved').textContent = 'Saved.'; boot(false); });
@@ -330,7 +399,7 @@ function showTab(t) {
   window.scrollTo(0, 0);
 }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; setTimeout(() => { t.hidden = true; }, 3500); }
-function renderAll() { const wi = weekInfo(); renderToday(wi); renderWeek(); renderFix(); renderRaces(); renderMore(); if (!$('t-data').hidden) renderData(); }
+function renderAll() { const wi = weekInfo(); renderToday(wi); renderWord(); renderWeek(); renderFix(); renderRaces(); renderMore(); if (!$('t-data').hidden) renderData(); }
 async function boot(first) {
   P = await getJSON('data/program.json', 'run121.program');
   if (!P) { $('oTitle').textContent = 'Open once online to load your plan.'; return; }
