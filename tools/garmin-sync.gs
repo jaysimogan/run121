@@ -6,16 +6,19 @@
  * ONE-TIME SETUP (owner only):
  *  1. Project Settings (gear icon) › Script properties › Add: GARMIN_API_KEY = your Personal API key.
  *     Never paste the key anywhere else (no chat, no sheet cells, no code).
- *  2. Run setup() once and approve the permissions.
- *  3. Deploy › New deployment › Web app › Execute as: Me · Who has access: Anyone › Deploy.
- *  4. Run writeSyncLink() — it writes your private app sync link into the Monitor tab.
+ *  2. Run backfill30() — fills the last 30 days. (setup() and the Web app deployment are already done.)
+ * Also syncs water you log on the watch or in Garmin Connect (Water ml, goal, sweat loss).
  * The app only receives the 14-day readiness numbers, and only with the secret token.
  */
 const TZ = 'Asia/Manila';
 const TAB = 'Garmin Daily';
+const SHEET = '1Hw4_H8tAuvHaBurknbkCFAcaerQg6p33dvm7aOM1284'; // RUN 12:1 Playbook (not secret)
+const book_ = () => SpreadsheetApp.openById(props_().getProperty('SHEET_ID') || SHEET);
 const BASE = 'https://personal.connectapi.garmin.com';
+const EXEC = 'PASTE_YOUR_WEB_APP_EXEC_URL'; // set in the live script only
 const HEAD = ['Date', 'Sleep h', 'Sleep score', 'Deep h', 'REM h', 'Awake min', 'BB at wake', 'BB high', 'BB low',
-  'Resting HR', 'RHR 7d avg', 'Avg stress', 'Steps', 'Moderate min', 'Vigorous min', 'VO2 max', 'SpO2 sleep avg', 'Synced at', 'Status'];
+  'Resting HR', 'RHR 7d avg', 'Avg stress', 'Steps', 'Moderate min', 'Vigorous min', 'VO2 max', 'SpO2 sleep avg', 'Synced at', 'Status',
+  'Water ml', 'Water goal ml', 'Sweat loss ml'];
 
 function props_() { return PropertiesService.getScriptProperties(); }
 
@@ -58,20 +61,24 @@ function fetchDay_(d) {
     const g = Array.isArray(v) && v[0] && v[0].generic;
     if (g) vo2 = g.vo2MaxPreciseValue || g.vo2MaxValue || '';
   } catch (e) { /* VO2 max only appears on days it changes */ }
+  let hy = {};
+  try { hy = get_('/usersummary-service/usersummary/hydration/daily/' + d) || {}; } catch (e) { /* hydration not logged */ }
   const score = sl.sleepScores && sl.sleepScores.overall ? sl.sleepScores.overall.value : '';
   return [d, r1_((sl.sleepTimeSeconds || 0) / 3600) || '', score, r1_((sl.deepSleepSeconds || 0) / 3600) || '', r1_((sl.remSleepSeconds || 0) / 3600) || '',
     sl.awakeSleepSeconds != null ? Math.round(sl.awakeSleepSeconds / 60) : '',
     us.bodyBatteryAtWakeTime ?? '', us.bodyBatteryHighestValue ?? '', us.bodyBatteryLowestValue ?? '',
     us.restingHeartRate ?? '', us.lastSevenDaysAvgRestingHeartRate ?? '', us.averageStressLevel ?? '',
     us.totalSteps ?? '', us.moderateIntensityMinutes ?? '', us.vigorousIntensityMinutes ?? '', r1_(vo2), r1_(sl.averageSpO2Value),
-    Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), 'OK'];
+    Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), 'OK',
+    hy.valueInML != null ? Math.round(hy.valueInML) : '', hy.goalInML != null ? Math.round(hy.goalInML) : '', hy.sweatLossInML != null ? Math.round(hy.sweatLossInML) : ''];
 }
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(props_().getProperty('SHEET_ID'));
+  const ss = book_();
   let sh = ss.getSheetByName(TAB);
   if (!sh) sh = ss.insertSheet(TAB);
-  if (sh.getRange(1, 1).getValue() !== 'Date') { sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  if (sh.getMaxColumns() < HEAD.length) sh.insertColumnsAfter(sh.getMaxColumns(), HEAD.length - sh.getMaxColumns());
+  if (sh.getRange(1, HEAD.length).getValue() !== HEAD[HEAD.length - 1]) { sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); }
   return sh;
 }
 
@@ -90,7 +97,7 @@ function syncDays_(days) {
   for (let k = days - 1; k >= 0; k--) {
     const d = ymd_(new Date(now.getTime() - k * 864e5));
     try { upsert_(fetchDay_(d)); }
-    catch (e) { upsert_([d].concat(new Array(HEAD.length - 3).fill('')).concat([Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), 'ERROR: ' + String(e.message).slice(0, 180)])); }
+    catch (e) { upsert_([d].concat(new Array(16).fill('')).concat([Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), 'ERROR: ' + String(e.message).slice(0, 180), '', '', ''])); }
   }
   const sh = sheet_();
   if (sh.getLastRow() > 2) sh.getRange(2, 1, sh.getLastRow() - 1, HEAD.length).sort({column: 1, ascending: false});
@@ -103,22 +110,24 @@ function dailySync() { syncDays_(2); }
 function backfill30() { syncDays_(30); }
 
 function setup() {
-  props_().setProperty('SHEET_ID', SpreadsheetApp.getActiveSpreadsheet().getId());
+  props_().setProperty('SHEET_ID', SHEET);
   if (!props_().getProperty('APP_TOKEN')) props_().setProperty('APP_TOKEN', Utilities.getUuid());
   ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'dailySync') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('dailySync').timeBased().atHour(5).nearMinute(30).everyDays(1).inTimezone(TZ).create();
   ScriptApp.newTrigger('dailySync').timeBased().atHour(21).nearMinute(0).everyDays(1).inTimezone(TZ).create();
   sheet_();
+  writeSyncLink();
+  if (!props_().getProperty('GARMIN_API_KEY')) { Logger.log('Triggers ready. Last step: add GARMIN_API_KEY in Project Settings › Script properties, then run backfill30().'); return; }
   syncDays_(14);
-  Logger.log('Setup done. Next: Deploy › New deployment › Web app (Execute as Me, Anyone), then run writeSyncLink().');
+  Logger.log('Setup done. Garmin Daily is filling.');
 }
 
 /** Private link for the RUN 12:1 app: paste it in the app › More › Garmin sync. */
 function writeSyncLink() {
-  const url = ScriptApp.getService().getUrl();
-  if (!url) throw new Error('Deploy as a Web app first.');
+  // The editor reports the /dev test URL; the phone needs the public /exec deployment URL.
+  const url = EXEC;
   const link = 'https://jaysimogan.github.io/run121/#sync=' + encodeURIComponent(url + '|' + props_().getProperty('APP_TOKEN'));
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = book_();
   const mon = ss.getSheetByName('Monitor');
   if (mon) mon.getRange('B33').setValue(link);
   Logger.log('Sync link written to Monitor!B33');
@@ -128,11 +137,12 @@ function writeSyncLink() {
 function doGet(e) {
   const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
   if (!e || !e.parameter || e.parameter.t !== props_().getProperty('APP_TOKEN')) return out({error: 'unauthorized'});
-  const sh = SpreadsheetApp.openById(props_().getProperty('SHEET_ID')).getSheetByName(TAB);
+  const sh = book_().getSheetByName(TAB);
   const n = sh.getLastRow();
-  const rows = n > 1 ? sh.getRange(2, 1, Math.min(n - 1, 40), HEAD.length).getDisplayValues() : [];
+  const rows = n > 1 ? sh.getRange(2, 1, Math.min(n - 1, 40), Math.min(HEAD.length, sh.getLastColumn())).getDisplayValues() : [];
   const num = v => v === '' ? null : Number(v);
   const hist = rows.filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && r[18] === 'OK').slice(0, 14)
-    .map(r => ({date: r[0], sleep: num(r[1]), sscore: num(r[2]), bb: num(r[6]), rhr: num(r[9]), rhr7: num(r[10]), stress: num(r[11]), vig: num(r[14]), vo2: num(r[15])}));
+    .map(r => ({date: r[0], sleep: num(r[1]), sscore: num(r[2]), bb: num(r[6]), rhr: num(r[9]), rhr7: num(r[10]), stress: num(r[11]), vig: num(r[14]), vo2: num(r[15]),
+      water: num(r[19] ?? ''), wgoal: num(r[20] ?? ''), sweat: num(r[21] ?? '')}));
   return out({updated: Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm:ssXXX"), today: hist[0] || null, history: hist});
 }

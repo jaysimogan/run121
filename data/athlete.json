@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T18:30:00+08:00",
+ "updated": "2026-12-03T07:45:00+08:00",
  "source": "Garmin watch via Strava (watch recordings only)",
  "kpi": {
   "runKmWeek": 5.0,
@@ -7,6 +7,18 @@
   "avgRunHR": 168
  },
  "activities": [
+  [
+   "2 Dec",
+   "Walk",
+   5.01,
+   "11:47 /km",
+   "",
+   116,
+   3545,
+   30.7,
+   9,
+   ""
+  ],
   [
    "1 Dec",
    "Run",
@@ -101,18 +113,6 @@
    7198,
    29.5,
    45,
-   ""
-  ],
-  [
-   "21 Nov",
-   "Walk",
-   3.13,
-   "12:25 /km",
-   "",
-   113,
-   2332,
-   29.9,
-   15,
    ""
   ]
  ],
@@ -384,6 +384,13 @@
  ],
  "learn": [
   [
+   "Running State · latest articles",
+   "https://www.runningstate.com/",
+   "Running State (Jay's pick)",
+   "Running",
+   "Jay's chosen source. New tips on training, recovery and health for runners."
+  ],
+  [
    "What's a good VO2 max for your age",
    "https://www.runningstate.com/whats-a-good-vo2-max-for-your-age/",
    "Running State",
@@ -449,13 +456,13 @@
  ],
  "prompts": [
   [
-   "Replace your Garmin API key",
-   "It was pasted in the Decisions sheet. Delete + create a new one, paste only in Apps Script.",
-   "https://connect.garmin.com/app/settings/personalApiToken"
+   "Last Garmin step: add your key to the sync script (1 min)",
+   "Apps Script › Project Settings › Script properties › GARMIN_API_KEY. Use a NEW key; delete the old one first.",
+   "https://script.google.com/home/projects/1ZOQr9q456rCJCE-LqyxMfVg3y6ck8MsmVYewg5_bSKBM3fUEY42nQm7M/settings"
   ],
   [
-   "Book your check-up before intervals start 30 Dec",
-   "Decision #10. Share the results via ChatGPT's health folder.",
+   "Doctor's OK before hard intervals (30 Dec)",
+   "Get your doctor's go-ahead for hard intervals. Until then, Wednesdays stay moderate.",
    ""
   ]
  ],

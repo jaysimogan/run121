@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -205,18 +205,21 @@ function renderWater(ses) {
   const mins = ses.tag === 'Long' ? Math.round(dist(weekInfo().w).long * 8.5) : sesMins(ses);
   const hot = feelsNext != null && feelsNext >= H.hotFeels;
   const extra = Math.round(mins / 60 * H.perHourMl[hot ? 1 : 0] / 50) * 50;
-  const goal = H.baseMl + extra, had = store.water[todayKey] || 0, left = Math.max(0, goal - had);
+  const gw = G?.today && G.today.date === todayKey ? G.today : null;
+  const goal = H.baseMl + extra, local = store.water[todayKey] || 0, had = Math.max(local, gw?.water || 0);
+  const left = Math.max(0, goal - had), cup = H.glassMl || 250, tb = ml => Math.round(ml / cup * 2) / 2;
   const now = new Date(), hm = now.getHours() * 60 + now.getMinutes();
   const next = H.slots.filter(t => { const [h, m] = t.split(':').map(Number); return h * 60 + m > hm; });
-  const per = next.length ? Math.round(left / next.length / 50) * 50 : left;
+  const per = next.length ? left / next.length : left;
   $('water').className = 'card water';
-  $('water').innerHTML = `<div class="big">${(had / 1000).toFixed(2)} <small>of ${(goal / 1000).toFixed(1)} L</small></div>
+  $('water').innerHTML = `<div class="big">${tb(had)} <small>of ${tb(goal)} ${esc(H.glassName || 'glass')}s · ${(had / 1000).toFixed(1)} / ${(goal / 1000).toFixed(1)} L</small></div>
     <div class="wbar"><i style="width:${Math.min(100, Math.round(had / goal * 100))}%"></i></div>
-    <p class="note" style="margin:0">Base ${(H.baseMl / 1000).toFixed(1)} L + ${extra} ml for today's ${esc(ses.tag.toLowerCase())} session${mins ? ' (' + mins + ' min' + (hot ? ', hot morning' : '') + ')' : ''}.</p>
-    <div class="row" style="margin-top:10px"><button type="button" data-w="250">+ Glass 250</button><button type="button" data-w="500">+ Bottle 500</button><button type="button" class="ghost" data-w="-250">Undo</button></div>
-    <ul>${left ? `<li><b>Next: ${next.length ? next[0] : 'now'}</b> · drink about ${per} ml${next.length > 1 ? ', then the same at ' + next.slice(1).join(', ') : ''}.</li>` : '<li><b>Goal reached.</b> Sip to thirst for the rest of the day.</li>'}
+    <p class="note" style="margin:0">1 ${esc(H.glassName || 'glass')} = ${cup} ml. Base ${(H.baseMl / 1000).toFixed(1)} L + ${extra} ml for today's ${esc(ses.tag.toLowerCase())} session${mins ? ' (' + mins + ' min' + (hot ? ', hot morning' : '') + ')' : ''}.${gw?.water != null ? ' Synced from your Garmin water log.' : ''}${gw?.sweat ? ' Garmin sweat loss today: ' + gw.sweat + ' ml.' : ''}</p>
+    <div class="row" style="margin-top:10px"><button type="button" data-w="${cup}">+1 ${esc(H.glassName || 'glass')}</button><button type="button" data-w="${Math.round(cup / 2)}">+½</button><button type="button" class="ghost" data-w="-${Math.round(cup / 2)}">Undo ½</button></div>
+    <ul>${left ? `<li><b>Next: ${next.length ? next[0] : 'now'}</b> · about ${tb(per) || '½'} ${esc(H.glassName || 'glass')}${next.length > 1 ? ', then at ' + next.slice(1).join(', ') : ''}.</li>` : '<li><b>Goal reached.</b> Sip to thirst for the rest of the day.</li>'}
+      <li>${esc(H.slotPlan || '')}</li>
       ${mins ? `<li>Before: ${esc(H.preRun)}</li>${mins >= 60 ? '<li>During: carry 400–600 ml with electrolyte.</li>' : ''}<li>After: ${esc(H.after)}</li>` : ''}</ul>
-    <p class="note" style="margin:8px 0 0">${esc(H.note)} Reminders ring from your Google Calendar at ${H.slots.join(', ')}. ${(H.src || []).filter(x => safeUrl(x[1])).map(x => `<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p>`;
+    <p class="note" style="margin:8px 0 0">Best: log each ${esc(H.glassName || 'glass')} on your watch (Hydration glance). It syncs here through your private Garmin link. ${esc(H.note)} ${(H.src || []).filter(x => safeUrl(x[1])).map(x => `<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p>`;
 }
 
 /* ---------- WEEK ---------- */

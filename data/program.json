@@ -905,7 +905,7 @@
  ],
  "hydration": {
   "baseMl": 2000,
-  "glassMl": 250,
+  "glassMl": 473,
   "slots": [
    "7:00",
    "10:00",
@@ -918,7 +918,7 @@
    800
   ],
   "hotFeels": 28,
-  "preRun": "300–500 ml on waking, at least 30 min before the run.",
+  "preRun": "½ to 1 tumbler on waking, at least 30 min before the run.",
   "after": "Drink about 1.5 L for every 1 kg lost (weigh before and after a long run).",
   "note": "EFSA sets 2.5 L total water a day for men, at mild temperature; about 80% comes from drinks. Philippine heat raises that. During exercise ACSM advises 0.4–0.8 L per hour. Pale-yellow urine = on track.",
   "src": [
@@ -930,7 +930,9 @@
     "ACSM 2007: exercise and fluid replacement",
     "https://pubmed.ncbi.nlm.nih.gov/17277604/"
    ]
-  ]
+  ],
+  "glassName": "tumbler",
+  "slotPlan": "1 tumbler at 7 AM, 10 AM, 1 PM and 4 PM; ½ tumbler at 7 PM (keeps sleep unbroken). Training day: +1 tumbler within an hour after the session."
  },
  "drills": [
   [
