@@ -24,58 +24,66 @@
 
   <!-- TODAY -->
   <section class="tab" id="t-today" aria-label="Today">
+    <div class="remind" aria-label="Today's reminders">
+      <div class="rm verse"><span class="k">Word</span><p id="vText"></p><cite id="vRef"></cite></div>
+      <div class="rm"><span class="k">Discipline</span><p id="qText"></p></div>
+      <div class="rm"><span class="k" id="dLbl">Declaration</span><p id="dText"></p><cite id="dRef"></cite></div>
+    </div>
+
+    <div class="alerts" id="alerts"></div>
+
     <div class="mission">
       <div class="lbl" id="lbl">TODAY</div>
       <div class="order" id="oTitle">Loading…</div>
       <div class="det" id="oBody"></div>
+      <div class="target" id="target"></div>
       <ul class="steps" id="oSteps"></ul>
+      <div class="links" id="oLinks"></div>
       <div class="rev" aria-hidden="true"><i id="revBar"></i></div>
-      <p class="verse"><span id="vText"></span><cite id="vRef"></cite></p>
-      <div class="why" id="vWhy"></div>
     </div>
 
-    <h2>Morning readiness check</h2>
-    <form class="panel" id="ci">
-      <div class="grid">
-        <div><label for="sleep">Sleep, hours</label><input id="sleep" type="number" step="0.1" min="0" max="14" inputmode="decimal" placeholder="7.0"></div>
-        <div><label for="bb">Body Battery at wake</label><input id="bb" type="number" min="0" max="100" inputmode="numeric" placeholder="70"></div>
-        <div><label for="rhr">Resting HR</label><input id="rhr" type="number" min="30" max="120" inputmode="numeric" placeholder="58"></div>
-        <div><label for="sscore">Sleep Score (optional)</label><input id="sscore" type="number" min="0" max="100" inputmode="numeric" placeholder="75"></div>
-        <div><label for="sore">Legs</label><select id="sore"><option value="">Fresh</option><option value="1">Sore / heavy</option></select></div>
-        <div><label for="done">Today's session</label><select id="done"><option value="">Not yet</option><option value="y">Done</option><option value="n">Missed</option><option value="r">Rest day</option></select></div>
-        <div><label for="bed">Lights out last night</label><input id="bed" type="time" value="21:30"></div>
-        <div><label for="avghr">Run avg HR (if ran)</label><input id="avghr" type="number" min="60" max="210" inputmode="numeric" placeholder="142"></div>
-      </div>
-      <div class="row"><button type="submit">Log</button><button type="button" class="ghost" id="clr">Clear today</button><span class="note" id="saved"></span></div>
-    </form>
+    <h2>Readiness · from Garmin</h2>
+    <div class="card" id="ready"></div>
+    <div class="flags" id="flags" style="margin-top:8px"></div>
+    <div class="card heat" id="heat"></div>
 
-    <h2>Flags</h2>
-    <div class="flags" id="flags"></div>
+    <details class="manual" id="manual">
+      <summary>Log manually (only if Garmin sync fails)</summary>
+      <form class="panel" id="ci">
+        <div class="grid">
+          <div><label for="sleep">Sleep, hours</label><input id="sleep" type="number" step="0.1" min="0" max="14" inputmode="decimal" placeholder="7.0"></div>
+          <div><label for="bb">Body Battery at wake</label><input id="bb" type="number" min="0" max="100" inputmode="numeric" placeholder="70"></div>
+          <div><label for="rhr">Resting HR</label><input id="rhr" type="number" min="30" max="120" inputmode="numeric" placeholder="58"></div>
+          <div><label for="sscore">Sleep Score</label><input id="sscore" type="number" min="0" max="100" inputmode="numeric" placeholder="75"></div>
+          <div><label for="sore">Legs</label><select id="sore"><option value="">Fresh</option><option value="1">Sore / heavy</option></select></div>
+          <div><label for="done">Today's session</label><select id="done"><option value="">Not yet</option><option value="y">Done</option><option value="n">Missed</option><option value="r">Rest day</option></select></div>
+        </div>
+        <div class="row"><button type="submit">Log</button><button type="button" class="ghost" id="clr">Clear today</button><span class="note" id="saved"></span></div>
+      </form>
+    </details>
   </section>
 
   <!-- WEEK -->
-  <section class="tab" id="t-week" aria-label="This week" hidden>
-    <h2 id="wkHead">This week</h2>
-    <div class="week" id="week"></div>
-    <div class="days" id="dayList"></div>
+  <section class="tab" id="t-week" aria-label="Week" hidden>
+    <div class="wknav"><button class="ghost sm" id="wPrev" aria-label="Previous week">‹</button><h2 id="wkHead">This week</h2><button class="ghost sm" id="wNext" aria-label="Next week">›</button></div>
+    <div class="week" id="week" role="tablist"></div>
+    <div class="dayd" id="dayDetail" aria-live="polite"></div>
 
     <h2>Easy-run rule this phase</h2>
     <div class="card" id="easyRule"></div>
-
     <h2 id="strHead">Strength circuit</h2>
     <div class="card"><ul class="list" id="strList"></ul><p class="note" id="warmup"></p></div>
-
     <h2>15-week plan</h2>
     <div class="card scroll"><table>
       <thead><tr><th>Wk</th><th>Starts</th><th class="n">Run km</th><th class="n">Long</th><th>Wednesday</th></tr></thead>
       <tbody id="plan"></tbody></table></div>
-    <p class="note">Weekly km never jumps over 10% versus the higher of the last 2 weeks. Every 4th week drops back.</p>
+    <p class="note">Tap a week row to open it. Weekly km never jumps over 10% versus the higher of the last 2 weeks.</p>
   </section>
 
   <!-- FIX -->
   <section class="tab" id="t-fix" aria-label="Weakness fixes" hidden>
     <h2>Weakness fixes</h2>
-    <p class="note" style="margin-top:-4px">Every weak number gets a fix, a goal and a check date. Fixes are already inside your weekly plan.</p>
+    <p class="note" style="margin-top:-4px">Every weak number has a fix, a goal, a check date and expert sources. The fixes are built into your week.</p>
     <div class="fixes" id="fixes"></div>
   </section>
 
@@ -102,9 +110,9 @@
       <thead><tr><th>Date</th><th>Type</th><th class="n">km</th><th class="n">Pace / speed</th><th class="n">Avg HR</th></tr></thead>
       <tbody id="acts"></tbody></table></div>
     <p class="note" id="dataNote"></p>
-    <h2>Your check-in history</h2>
+    <h2>Readiness trend · 14 days</h2>
     <div class="card scroll"><table>
-      <thead><tr><th>Date</th><th class="n">Sleep</th><th class="n">BB</th><th class="n">RHR</th><th>Session</th></tr></thead>
+      <thead><tr><th>Date</th><th class="n">Sleep</th><th class="n">Score</th><th class="n">BB</th><th class="n">RHR</th></tr></thead>
       <tbody id="hist"></tbody></table></div>
   </section>
 
@@ -112,48 +120,44 @@
   <section class="tab" id="t-races" aria-label="Races and challenges" hidden>
     <h2>Races and challenges</h2>
     <div class="events" id="events"></div>
-    <p class="note">Every race is chosen by your coach after checking date, fee, cut-off and fit with the plan. Register and pay yourself.</p>
+    <p class="note">Every pick is checked by your coach for date, fee, cut-off and fit with the plan. You register and pay yourself.</p>
   </section>
 
-  <!-- SETTINGS -->
-  <section class="tab" id="t-set" aria-label="Settings" hidden>
-    <h2>Your race</h2>
-    <form class="panel" id="setForm">
-      <div class="grid">
-        <div><label for="sName">Your name (stays on this phone)</label><input id="sName" type="text" autocomplete="off" placeholder="Optional"></div>
-        <div><label for="sRace">Race name</label><input id="sRace" type="text"></div>
-        <div><label for="sRaceDate">Race date</label><input id="sRaceDate" type="date"></div>
-        <div><label for="sStart">Plan start (a Monday)</label><input id="sStart" type="date"></div>
-        <div><label for="sMax">Max heart rate</label><input id="sMax" type="number" min="120" max="230" inputmode="numeric"></div>
-        <div><label for="sRest">Resting heart rate</label><input id="sRest" type="number" min="30" max="110" inputmode="numeric"></div>
-        <div><label for="sCap">Easy-run cap</label><input id="sCap" type="number" min="100" max="190" inputmode="numeric"></div>
-        <div><label for="sRec">Recovery-run cap</label><input id="sRec" type="number" min="100" max="190" inputmode="numeric"></div>
-      </div>
-      <p class="note" id="capHint"></p>
-      <div class="row"><button type="submit">Save</button><button type="button" class="ghost" id="sReset">Use coach defaults</button><span class="note" id="sSaved"></span></div>
-    </form>
+  <!-- MORE -->
+  <section class="tab" id="t-more" aria-label="More" hidden>
+    <h2>Learn · fresh from trusted sources</h2>
+    <div class="learn" id="learn"></div>
 
-    <h2>Data and backup</h2>
-    <div class="panel">
-      <label for="sUrl">Coach data file</label>
-      <input id="sUrl" type="text" autocomplete="off" spellcheck="false">
-      <p class="note">Leave as is. Your coach updates this file every Sunday. Clear it to use the app with check-ins only.</p>
-      <div class="row">
-        <button type="button" id="bExport">Back up my logs</button>
-        <label class="btn ghost" for="bImport">Restore backup</label><input id="bImport" type="file" accept="application/json" hidden>
-        <span class="note" id="bMsg"></span>
-      </div>
-      <p class="note">Your check-ins never leave this phone. Back up before changing phones.</p>
-    </div>
+    <h2>Setup · run by your coach</h2>
+    <div class="card"><ul class="list setup" id="setup"></ul></div>
 
-    <h2>Setup checklist</h2>
-    <div class="panel" id="setup"></div>
-
-    <h2>About</h2>
+    <h2>App</h2>
     <div class="card">
-      <p class="note" style="margin:0">Works offline. Add to Home Screen: Safari › Share › Add to Home Screen. <span id="ver"></span></p>
+      <p class="note" style="margin:0">Works offline. Install: in <b>Chrome</b> tap the Share icon in the address bar › Add to Home Screen (Safari: Share › Add to Home Screen). <span id="ver"></span></p>
       <div class="row"><button type="button" class="ghost" id="bUpdate">Check for updates</button><span class="note" id="uMsg"></span></div>
+      <div class="row"><button type="button" class="ghost" id="bExport">Back up this phone's logs</button>
+        <label class="btn ghost" for="bImport">Restore</label><input id="bImport" type="file" accept="application/json" hidden><span class="note" id="bMsg"></span></div>
     </div>
+
+    <details class="manual">
+      <summary>Advanced: settings for other runners</summary>
+      <form class="panel" id="setForm">
+        <p class="note" style="margin-top:0">Your coach sets these for you. Change them only if you are a new runner using this app.</p>
+        <div class="grid">
+          <div><label for="sName">Name (stays on this phone)</label><input id="sName" type="text" autocomplete="off" placeholder="Optional"></div>
+          <div><label for="sRace">Race name</label><input id="sRace" type="text"></div>
+          <div><label for="sRaceDate">Race date</label><input id="sRaceDate" type="date"></div>
+          <div><label for="sStart">Plan start (a Monday)</label><input id="sStart" type="date"></div>
+          <div><label for="sMax">Max heart rate</label><input id="sMax" type="number" min="120" max="230" inputmode="numeric"></div>
+          <div><label for="sRest">Resting heart rate</label><input id="sRest" type="number" min="30" max="110" inputmode="numeric"></div>
+          <div><label for="sCap">Easy-run cap</label><input id="sCap" type="number" min="100" max="190" inputmode="numeric"></div>
+          <div><label for="sRec">Recovery-run cap</label><input id="sRec" type="number" min="100" max="190" inputmode="numeric"></div>
+          <div style="grid-column:1/-1"><label for="sUrl">Coach data file</label><input id="sUrl" type="text" autocomplete="off" spellcheck="false"></div>
+        </div>
+        <p class="note" id="capHint"></p>
+        <div class="row"><button type="submit">Save</button><button type="button" class="ghost" id="sReset">Coach defaults</button><span class="note" id="sSaved"></span></div>
+      </form>
+    </details>
     <footer id="credit"></footer>
   </section>
 </div>
@@ -164,7 +168,7 @@
   <button data-t="fix"><i>✚</i>Fix</button>
   <button data-t="data"><i>◢</i>Data</button>
   <button data-t="races"><i>⚑</i>Races</button>
-  <button data-t="set"><i>⚙</i>Setup</button>
+  <button data-t="more"><i>☰</i>More</button>
 </nav>
 <div class="toast" id="toast" role="status" hidden></div>
 <script src="app.js"></script>

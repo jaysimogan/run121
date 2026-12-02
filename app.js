@@ -1,134 +1,124 @@
 /* RUN 12:1 — standalone app. No server, no account, no AI needed to run.
-   Data: data/program.json (the plan) + data/athlete.json (coach-updated numbers, anonymous).
-   Personal check-ins and settings live only in this phone's localStorage. */
+   data/program.json = the plan (coach-edited). data/athlete.json = anonymous numbers (coach-updated weekly; Garmin readiness daily once connected).
+   Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.1.0';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
 const DAY = 864e5, WEEK = 7 * DAY;
 const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DOWL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- storage ---------- */
 let store = {};
 try { store = JSON.parse(localStorage.getItem('run121') || '{}') || {}; } catch (e) { store = {}; }
-store.log = store.log || {}; store.setup = store.setup || {}; store.settings = store.settings || {};
+store.log = store.log || {}; store.settings = store.settings || {};
 const save = () => { try { localStorage.setItem('run121', JSON.stringify(store)); } catch (e) {} };
 
-/* ---------- dates (device local time) ---------- */
+/* ---------- dates (device local) ---------- */
 const ymd = d => d.toLocaleDateString('en-CA');
 const parseDay = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 const today = new Date(); today.setHours(0, 0, 0, 0);
-const todayKey = ymd(today);
-const dow = today.getDay();
+const todayKey = ymd(today), dow = today.getDay();
 const fmtShort = d => d.toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
 const round5 = x => Math.round(x * 2) / 2;
 const mmss = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+const doy = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / DAY);
 
-let P = null, A = null, S = null; // program, athlete, settings
+let P = null, A = null, S = null, viewWk = null, selDay = dow;
 let hrDraw = null, hrObs = null;
 
 function settings() {
   const d = P.defaults, s = store.settings;
-  return {
-    name: s.name || '', raceName: s.raceName || d.raceName, raceDate: s.raceDate || d.raceDate,
-    startMonday: s.startMonday || d.startMonday, maxHR: +s.maxHR || d.maxHR, restHR: +s.restHR || d.restHR,
-    easyCap: +s.easyCap || d.easyCap, recoveryCap: +s.recoveryCap || d.recoveryCap, goalPace: d.goalPace,
-    dataUrl: s.dataUrl ?? 'data/athlete.json'
-  };
+  return {name: s.name || '', raceName: s.raceName || d.raceName, raceDate: s.raceDate || d.raceDate, startMonday: s.startMonday || d.startMonday,
+    maxHR: +s.maxHR || d.maxHR, restHR: +s.restHR || d.restHR, easyCap: +s.easyCap || d.easyCap, recoveryCap: +s.recoveryCap || d.recoveryCap,
+    goalPace: d.goalPace, dataUrl: s.dataUrl ?? 'data/athlete.json', geo: s.geo || null};
 }
-
-/* ---------- load data (network first, cached fallback) ---------- */
 async function getJSON(url, cacheKey) {
-  try {
-    const r = await fetch(url, {cache: 'no-cache'});
-    if (!r.ok) throw new Error(r.status);
-    const j = await r.json();
-    try { localStorage.setItem(cacheKey, JSON.stringify(j)); } catch (e) {}
-    return j;
-  } catch (e) {
-    try { return JSON.parse(localStorage.getItem(cacheKey) || 'null'); } catch (_) { return null; }
-  }
+  try { const r = await fetch(url, {cache: 'no-cache'}); if (!r.ok) throw 0; const j = await r.json(); try { localStorage.setItem(cacheKey, JSON.stringify(j)); } catch (e) {} return j; }
+  catch (e) { try { return JSON.parse(localStorage.getItem(cacheKey) || 'null'); } catch (_) { return null; } }
 }
+const chip = (l, cls) => { const u = safeUrl(l[1]); return u ? `<a class="chip ${cls || ''}" href="${esc(u)}" target="_blank" rel="noopener"><i>${cls === 'gear' ? 'Gear' : 'Learn'}</i>${esc(l[0])}</a>` : `<span class="chip ${cls || ''}"><i>${cls === 'gear' ? 'Gear' : 'Tip'}</i>${esc(l[0])}</span>`; };
 
 /* ---------- plan engine ---------- */
-function weekInfo() {
-  const start = parseDay(S.startMonday);
+function weekInfo(wkOverride) {
+  const start = parseDay(S.startMonday), n = P.weeks.length;
   const raw = Math.floor((today - start) / WEEK) + 1;
-  const n = P.weeks.length;
-  const wk = Math.min(n, Math.max(1, raw));
-  return {wk, raw, n, start, w: P.weeks[wk - 1], before: raw < 1, after: today > parseDay(S.raceDate)};
+  const wk = Math.min(n, Math.max(1, wkOverride || raw));
+  return {wk, raw, n, start, w: P.weeks[wk - 1], before: raw < 1};
 }
 function dist(w) {
-  const isRace = typeof w.long !== 'number';
-  if (isRace) return {tue: 2.5, wed: 2.5, fri: 0, long: 10};
+  if (typeof w.long !== 'number') return {tue: 2.5, wed: 2.5, fri: 0, long: 10};
   const r = Math.max(0, w.km - w.long);
   const wed = round5(Math.max(3, r * 0.4)), tue = round5(Math.max(2, r * 0.33));
-  const fri = round5(Math.max(1.5, r - wed - tue));
-  return {tue, wed, fri, long: w.long};
+  return {tue, wed, fri: round5(Math.max(1.5, r - wed - tue)), long: w.long};
 }
 function session(wk, d) {
   const w = P.weeks[wk - 1], ph = P.phases[w.phase], k = dist(w), raceWk = typeof w.long !== 'number';
   const circuit = P.strength[ph.strength] || [];
-  const str = (lbl) => ({
-    tag: 'Strength', title: lbl + '. 30–40 min.', fixes: ['str'],
-    body: ph.strength + '. No run today. Log it on the watch as Strength.',
-    steps: [P.warmup, ...circuit.map(c => c[0] + ': ' + c[1]), 'Calves first. Never skip them.']
-  });
+  const cad = w.cad.replace('Metronome', 'Phone metronome');
+  const str = lbl => ({tag: 'Strength', title: lbl + '. 30–40 min.', fixes: ['str'], body: ph.strength + '. No run today. Log it on the watch as Strength.',
+    steps: [P.warmup, ...circuit.map(c => c[0] + ': ' + c[1]), 'Calves first. Never skip them.']});
   switch (d) {
     case 1: return str('Strength A');
     case 4: return str('Strength B');
-    case 2: return {
-      tag: 'Easy', title: 'Easy run ' + k.tue + ' km', fixes: ['easy', 'cad', 'heat'],
-      body: 'Heart rate ≤ ' + S.easyCap + '. ' + ph.easyRule,
-      steps: ['Water 300–500 ml on waking. Out the door 5:00–6:00 AM.', '5–10 min brisk walk first. Km 1 is the slowest km.', 'Cadence: ' + w.cad + '.', wk >= 4 ? 'Finish: 4–6 × 20 s strides, walk back between.' : 'No strides yet. Just quick, light feet.']
-    };
-    case 3: return {
-      tag: 'Quality', title: raceWk ? 'Taper run' : 'Intervals', fixes: ['vo2', 'vig', 'fade'],
-      body: w.wed + '. About ' + k.wed + ' km total.',
-      steps: ['Warm-up: 10 min easy + A-skips.', 'Main: ' + w.wed + '.', 'Cool-down: 10 min easy jog or walk.', 'Stop at once for chest pain, dizziness or palpitations.']
-    };
-    case 5: return raceWk
-      ? {tag: 'Rest', title: 'Rest or 20 min walk', fixes: ['sleep'], body: 'Race in 2 days. Legs up. Hydrate.', steps: ['Lights out 9:15 PM.']}
-      : {tag: 'Recovery', title: 'Recovery run ' + k.fri + ' km', fixes: ['easy', 'cad'],
-         body: 'Very easy. Heart rate ≤ ' + S.recoveryCap + '. Walk whenever it climbs.',
-         steps: ['Km 1 slowest.', 'Cadence: ' + w.cad + '.', 'Done when you feel better than when you started.']};
+    case 2: return {tag: 'Easy', title: 'Easy run ' + k.tue + ' km', fixes: ['easy', 'cad', 'heat'], body: 'Heart rate ≤ ' + S.easyCap + '. ' + ph.easyRule,
+      steps: ['Water 300–500 ml on waking. Out the door 5:00–6:00 AM.', '5–10 min brisk walk first. Km 1 is the slowest km.', 'Cadence: ' + cad + '.', wk >= 4 ? 'Finish: 4–6 × 20 s strides, walk back between.' : 'No strides yet. Just quick, light feet.']};
+    case 3: return {tag: raceWk ? 'Taper' : 'Quality', title: raceWk ? 'Taper run' : 'Intervals', fixes: ['vo2', 'vig', 'fade'], body: w.wed + '. About ' + k.wed + ' km total.',
+      steps: ['Warm-up: 10 min easy + A-skips.', 'Main: ' + w.wed + '.', 'Cool-down: 10 min easy jog or walk.', 'Stop at once for chest pain, dizziness or palpitations.']};
+    case 5: return raceWk ? {tag: 'Rest', title: 'Rest or 20 min walk', fixes: ['sleep'], body: 'Race in 2 days. Legs up. Hydrate.', steps: ['Lights out 9:15 PM.']}
+      : {tag: 'Recovery', title: 'Recovery run ' + k.fri + ' km', fixes: ['easy', 'cad'], body: 'Very easy. Heart rate ≤ ' + S.recoveryCap + '. Walk whenever it climbs.', steps: ['Km 1 slowest.', 'Cadence: ' + cad + '.', 'Done when you feel better than when you started.']};
     case 6: {
-      if (raceWk) return {tag: 'Rest', title: 'Rest. Lay out your kit.', fixes: ['sleep'], body: w.sat, steps: ['Bib, shoes, watch charged, gels or water plan.', 'Lights out 9 PM.']};
-      const long = k.long, mins = Math.round(long * 8.5);
-      return {
-        tag: 'Long', title: 'Long run ' + long + ' km', fixes: ['easy', 'fade', 'heat'],
-        body: w.sat + '. About ' + mins + ' min.',
-        steps: ['Out by 5:00 AM. First third ≤ ' + S.easyCap + '.', w.sat + '.', mins > 60 ? 'Over 60 min: carry water with a pinch of salt or electrolyte (0.5–0.7 g sodium per litre).' : 'Water before and after.', (wk === 2 || wk === 10) ? 'Sweat test: weigh before and after, note water drunk.' : 'Finish easy. Stretch calves after.']
-      };
+      if (raceWk) return {tag: 'Rest', title: 'Rest. Lay out your kit.', fixes: ['sleep'], body: w.sat, steps: ['Bib, shoes, watch charged, water plan.', 'Lights out 9 PM.']};
+      const mins = Math.round(k.long * 8.5);
+      return {tag: 'Long', title: 'Long run ' + k.long + ' km', fixes: ['easy', 'fade', 'heat'], body: w.sat + '. About ' + mins + ' min.',
+        steps: ['Out by 5:00 AM. First third ≤ ' + S.easyCap + '.', w.sat + '.', mins > 60 ? 'Over 60 min: carry water with electrolyte (0.5–0.7 g sodium per litre).' : 'Water before and after.', (wk === 2 || wk === 10) ? 'Sweat test: weigh before and after, note water drunk.' : 'Finish easy. Calf raises after.']};
     }
     default: return raceWk
       ? {tag: 'RACE', title: 'RACE DAY: ' + S.raceName, fixes: ['fade'], body: 'Km 1–2 at 7:00–7:10. Then goal pace ' + S.goalPace + '/km. HR ≤ 170 to km 5. Then empty the tank.', steps: ['Wake 3:30 AM. Eat what you tested.', 'Warm up 10 min walk + 4 strides.', 'Second half within 2% of the first.', 'Hebrews 12:1. Run your race.']}
       : {tag: 'Rest', title: 'Rest. Church and family.', fixes: ['sleep'], body: 'Optional easy walk or ride with family, heart rate under 130.', steps: ['Weekly review: open the Fix tab.', 'Wear the watch to bed tonight.']};
   }
 }
+function sessionOn(wk, d, date) {
+  const o = (A?.overrides || {})[ymd(date)];
+  const base = session(wk, d);
+  return o ? {...base, ...o, steps: o.steps || base.steps, fixes: o.fixes || base.fixes, coach: true} : base;
+}
+const fixNames = ids => ids.map(id => (P.weaknesses.find(x => x.id === id) || {}).name).filter(Boolean).join(' · ');
 
-/* ---------- readiness + flags ---------- */
-function rhrAvg(excludeKey) {
-  const v = Object.keys(store.log).filter(k => k !== excludeKey && k < excludeKey).sort().slice(-7).map(k => store.log[k].rhr).filter(x => x > 0);
+/* ---------- readiness (Garmin first, manual fallback) ---------- */
+function readinessToday() {
+  const g = A?.readiness;
+  if (g && g.date === todayKey) return {...g, src: 'Garmin'};
+  const L = store.log[todayKey];
+  if (L && (L.sleep || L.bb || L.rhr)) return {...L, src: 'manual'};
+  return null;
+}
+function history() {
+  const h = (A?.readinessHistory || []).map(r => ({...r}));
+  const have = new Set(h.map(r => r.date));
+  Object.keys(store.log).forEach(k => { if (!have.has(k)) { const l = store.log[k]; h.push({date: k, sleep: l.sleep, sscore: l.sscore, bb: l.bb, rhr: l.rhr, src: 'manual'}); } });
+  return h.sort((a, b) => a.date < b.date ? 1 : -1);
+}
+function rhrAvg(beforeKey) {
+  const v = history().filter(r => r.date < beforeKey && r.rhr > 0).slice(0, 7).map(r => r.rhr);
   return v.length >= 3 ? v.reduce((a, b) => a + b, 0) / v.length : null;
 }
 function flags(wi, ses) {
-  const L = store.log[todayKey] || {}, f = [];
+  const R = readinessToday() || {}, f = [];
   const avg = rhrAvg(todayKey);
-  const yKey = ymd(new Date(today - DAY)), Y = store.log[yKey] || {}, yAvg = rhrAvg(yKey);
-  const rhrUp = avg && L.rhr >= avg + 5, rhrRest = avg && yAvg && L.rhr >= avg + 7 && Y.rhr >= yAvg + 7;
-  const signs = [L.bb > 0 && L.bb < 50, (L.sleep > 0 && L.sleep < 6) || (L.sscore > 0 && L.sscore < 60), !!rhrUp, !!L.sore];
-  const nSigns = signs.filter(Boolean).length;
-  if ((L.bb > 0 && L.bb < 40) || rhrRest) f.push(['battery', 'REST TODAY', (L.bb > 0 && L.bb < 40 ? 'Body Battery ' + L.bb + '. ' : '') + (rhrRest ? 'Resting HR up 2 days running. ' : '') + 'Walk only. Recovery is training.']);
-  else if (nSigns >= 2) f.push(['battery', 'EASY ONLY', nSigns + ' warning signs. ' + (['Quality', 'Long'].includes(ses.tag) ? 'Swap today for an easy run ≤ ' + S.easyCap + '.' : 'Keep it very easy.')]);
-  if (L.sleep > 0 && L.sleep < 6) f.push(['sleep', 'SLEEP RED', 'Only ' + L.sleep + ' h. Nap 20 min if you can. Lights out 9:15 PM.']);
-  else if (L.sleep > 0 && L.sleep < 7) f.push(['sleep', 'SLEEP', 'Only ' + L.sleep + ' h. Goal is 7+. Lights out 9:15–9:30 PM before run days.']);
-  if (L.bed) { const [h, m] = L.bed.split(':').map(Number); if (h > 21 && !(h === 22 && m === 0) || h < 4) f.push(['sleep', 'LATE NIGHT', 'Lights out at ' + L.bed + '. Phone down by 9 PM.']); }
-  if (rhrUp && !rhrRest) f.push(['battery', 'RESTING HR UP', L.rhr + ' vs your 7-day ' + Math.round(avg) + '. Watch for illness or fatigue.']);
+  const yKey = ymd(new Date(today - DAY)), Y = history().find(r => r.date === yKey) || {}, yAvg = rhrAvg(yKey);
+  const rhrUp = avg && R.rhr >= avg + 5, rhrRest = avg && yAvg && R.rhr >= avg + 7 && Y.rhr >= yAvg + 7;
+  const signs = [R.bb > 0 && R.bb < 50, (R.sleep > 0 && R.sleep < 6) || (R.sscore > 0 && R.sscore < 60), !!rhrUp, !!R.sore].filter(Boolean).length;
+  if ((R.bb > 0 && R.bb < 40) || rhrRest) f.push(['battery', 'REST TODAY', (R.bb > 0 && R.bb < 40 ? 'Body Battery ' + R.bb + '. ' : '') + (rhrRest ? 'Resting HR up 2 days running. ' : '') + 'Walk only. Recovery is training.']);
+  else if (signs >= 2) f.push(['battery', 'EASY ONLY', signs + ' warning signs. ' + (['Quality', 'Long'].includes(ses.tag) ? 'Swap today for an easy run ≤ ' + S.easyCap + '.' : 'Keep it very easy.')]);
+  if (R.sleep > 0 && R.sleep < 6) f.push(['sleep', 'SLEEP RED', 'Only ' + R.sleep + ' h. Nap 20 min if you can. Lights out 9:15 PM.']);
+  else if (R.sleep > 0 && R.sleep < 7) f.push(['sleep', 'SLEEP', 'Only ' + R.sleep + ' h. Goal is 7+. Lights out 9:15–9:30 PM before run days.']);
+  if (rhrUp && !rhrRest) f.push(['battery', 'RESTING HR UP', R.rhr + ' vs your 7-day ' + Math.round(avg) + '. Watch for illness or fatigue.']);
   const last = Object.keys(store.log).sort().slice(-2).map(k => store.log[k].done);
   if (last.length === 2 && last.every(x => x === 'n')) f.push(['missed', 'MISSED TWICE', 'Never miss three. Next session is locked.']);
-  if (L.avghr > 0 && ['Easy', 'Recovery'].includes(ses.tag) && L.avghr > (ses.tag === 'Recovery' ? S.recoveryCap : S.easyCap)) f.push(['volume', 'TOO HARD TODAY', 'Average ' + L.avghr + ' on an easy day. Walk more next time.']);
   const runHR = (A?.activities || []).filter(a => a[1] === 'Run' && a[4]).slice(0, 3).map(a => +a[4]);
   if (runHR.length) { const m = runHR.reduce((s, v) => s + v, 0) / runHR.length; if (m > S.easyCap) f.push(['volume', 'TOO HARD', 'Last ' + runHR.length + ' runs averaged ' + Math.round(m) + ' bpm. Easy cap is ' + S.easyCap + '.']); }
   const K = P.weeks.map(w => w.km), i = wi.wk - 1;
@@ -136,84 +126,107 @@ function flags(wi, ses) {
   return f;
 }
 
-/* ---------- render: today ---------- */
+/* ---------- TODAY ---------- */
 function renderToday(wi) {
-  const ses = session(wi.wk, dow);
-  const race = parseDay(S.raceDate);
-  const dleft = Math.max(0, Math.round((race - today) / DAY));
-  $('days').textContent = dleft; $('cdLbl').textContent = 'days to ' + S.raceName;
-  $('revBar').style.width = Math.round(wi.wk / wi.n * 100) + '%';
-  const ph = P.phases[wi.w.phase];
-  $('lbl').textContent = (wi.before ? 'STARTS ' + fmtShort(wi.start) + ' · ' : '') + (wi.after ? 'RACE DONE · ' : '') + 'WEEK ' + wi.wk + ' OF ' + wi.n + ' · ' + ph.name.toUpperCase() + (S.name ? ' · ' + S.name.toUpperCase() : '');
-  $('oTitle').textContent = ses.title;
-  $('oBody').textContent = ses.body;
-  $('oSteps').innerHTML = ses.steps.map(s => '<li>' + esc(s) + '</li>').join('') +
-    '<li><b>Fixes:</b> ' + esc(ses.fixes.map(id => (P.weaknesses.find(x => x.id === id) || {}).name).filter(Boolean).join(' · ')) + '</li>';
-  const f = flags(wi, ses), L = store.log[todayKey] || {};
-  const clear = !f.length;
-  const shown = clear ? [['clear', 'CLEAR', L.sleep ? 'No flags. Execute.' : 'Log your morning check to run the readiness scan.']] : f;
-  $('flags').innerHTML = shown.map(x => `<div class="flag ${clear ? 'ok' : ''}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('');
+  const ses = sessionOn(wi.wk, dow, today), race = parseDay(S.raceDate);
+  $('days').textContent = Math.max(0, Math.round((race - today) / DAY)); $('cdLbl').textContent = 'days to ' + S.raceName;
+  const f = flags(wi, ses), clear = !f.length;
   const vk = clear ? ([1, 4].includes(dow) ? 'steady' : 'clear') : f[0][0];
   const v = P.verses[vk] || P.verses.clear;
-  $('vText').textContent = v[0]; $('vRef').textContent = v[1] + ' NLT'; $('vWhy').textContent = v[2];
+  $('vText').textContent = v[0]; $('vRef').textContent = v[1] + ' NLT · ' + v[2];
+  const Q = P.discipline || []; $('qText').textContent = Q.length ? Q[doy % Q.length] : '';
+  const D = P.declarations || [], dd = D.length ? D[doy % D.length] : ['', ''];
+  $('dLbl').textContent = 'Faith declaration';
+  $('dText').textContent = dd[0] + ' I run my ' + S.raceName + ' in 65–70 minutes on ' + fmtShort(race) + ', even splits.';
+  $('dRef').textContent = dd[1] + ' NLT';
+  const al = [];
+  (A?.events || []).forEach(e => { const d = Math.round((parseDay(e.date) - today) / DAY); if (e.action && d >= 0 && d <= 21) al.push([e.name, (d === 0 ? 'Today' : d + ' days') + ' · ' + e.status + ' · ' + e.note, e.url]); });
+  (A?.prompts || []).forEach(p => al.push([p[0], p[1], p[2]]));
+  $('alerts').innerHTML = al.map(a => `<div class="al"><div><b>${esc(a[0])}</b><span>${esc(a[1])}</span></div>${safeUrl(a[2]) ? `<a href="${esc(a[2])}" target="_blank" rel="noopener">Open</a>` : ''}</div>`).join('');
+  const ph = P.phases[wi.w.phase];
+  $('lbl').textContent = (wi.before ? 'STARTS ' + fmtShort(wi.start) + ' · ' : '') + 'WEEK ' + wi.wk + ' OF ' + wi.n + ' · ' + ph.name.toUpperCase() + (S.name ? ' · ' + S.name.toUpperCase() : '');
+  $('oTitle').textContent = ses.title; $('oBody').textContent = (ses.coach ? 'Coach change: ' : '') + ses.body;
+  const k = A?.kpi || {};
+  $('target').innerHTML = `This week: <b>${esc(k.runKmWeek ?? 0)} of ${wi.w.km} km</b> · run HR <b style="color:${k.avgRunHR > S.easyCap ? 'var(--red)' : '#fff'}">${esc(k.avgRunHR ?? '—')}</b> vs cap ${S.easyCap}`;
+  $('oSteps').innerHTML = ses.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '<li><b>Fixes:</b> ' + esc(fixNames(ses.fixes)) + '</li>';
+  $('oLinks').innerHTML = (P.sessionLinks?.[ses.tag] || []).map(l => chip(l)).join('') + (P.gear?.[ses.tag] || []).map(l => chip(l, 'gear')).join('');
+  $('revBar').style.width = Math.round(wi.wk / wi.n * 100) + '%';
+  const R = readinessToday(), avg = rhrAvg(todayKey);
+  $('ready').innerHTML = R
+    ? `<div class="ready"><div><b>${esc(R.sleep ?? '—')}</b><small>sleep h</small></div><div><b>${esc(R.sscore ?? '—')}</b><small>sleep score</small></div><div><b>${esc(R.bb ?? '—')}</b><small>Body Battery</small></div><div><b>${esc(R.rhr ?? '—')}</b><small>rest HR${avg ? ' (7d ' + Math.round(avg) + ')' : ''}</small></div></div><p class="note" style="margin:8px 0 0">Source: ${R.src === 'Garmin' ? 'Garmin, synced automatically' : 'your manual log'}.</p>`
+    : `<p style="margin:0">No Garmin readiness for today yet.</p><p class="note" style="margin:4px 0 0">${esc(A?.readinessSource || 'Auto-sync starts once the Garmin key is connected.')}</p>`;
+  $('flags').innerHTML = (clear ? [['clear', 'CLEAR', R ? 'No flags. Execute.' : 'Waiting for readiness data. Run the plan as written.']] : f)
+    .map(x => `<div class="flag ${clear ? 'ok' : ''}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('');
+  renderHeat();
+}
+async function renderHeat() {
+  const el = $('heat');
+  if (!S.geo) {
+    el.innerHTML = `<div class="row" style="margin:0;justify-content:space-between"><span class="note">5 AM heat check for your runs (uses your location, stays on this phone).</span><button class="ghost" id="bGeo">Turn on</button></div>`;
+    $('bGeo').onclick = () => navigator.geolocation?.getCurrentPosition(p => { store.settings.geo = {lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2)}; save(); S = settings(); renderHeat(); }, () => { el.innerHTML = '<p class="note" style="margin:0">Location not allowed. Heat check is off.</p>'; });
+    return;
+  }
+  try {
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${S.geo.lat}&longitude=${S.geo.lon}&hourly=temperature_2m,relative_humidity_2m,apparent_temperature&timezone=auto&forecast_days=2`;
+    const j = await (await fetch(u)).json();
+    const now = new Date(), target = new Date(now); if (now.getHours() >= 7) target.setDate(target.getDate() + 1);
+    const i = j.hourly.time.indexOf(ymd(target) + 'T05:00'); if (i < 0) throw 0;
+    const t = j.hourly.temperature_2m[i], h = j.hourly.relative_humidity_2m[i], fl = j.hourly.apparent_temperature[i];
+    const verdict = fl >= 32 ? 'Danger zone. Easy only, shorten, carry water.' : fl >= 28 ? 'Hot. Pace by heart rate, not watch pace. Drink before.' : 'Good running weather. Execute.';
+    el.innerHTML = `<b>${now.getHours() >= 7 ? 'Tomorrow' : 'Today'} 5 AM:</b> ${Math.round(t)}°C, humidity ${h}%, feels like ${Math.round(fl)}°C. <span class="note">${esc(verdict)}</span><p class="note" style="margin:4px 0 0">Forecast: Open-Meteo.</p>`;
+  } catch (e) { el.innerHTML = '<p class="note" style="margin:0">Heat forecast unavailable offline.</p>'; }
 }
 
-/* ---------- render: week ---------- */
-function renderWeek(wi) {
-  const ph = P.phases[wi.w.phase];
-  $('wkHead').textContent = 'Week ' + wi.wk + ' · ' + wi.w.km + ' km · ' + ph.name;
+/* ---------- WEEK ---------- */
+function actsOn(date) { const lbl = date.getDate() + ' ' + date.toLocaleDateString('en-GB', {month: 'short'}); return (A?.activities || []).filter(a => a[0] === lbl); }
+function renderWeek() {
+  const wi = weekInfo(viewWk), cur = weekInfo(), ph = P.phases[wi.w.phase];
+  $('wkHead').textContent = 'Week ' + wi.wk + ' · ' + wi.w.km + ' km · ' + ph.name + (wi.wk === cur.wk ? ' · now' : '');
+  $('wPrev').disabled = wi.wk <= 1; $('wNext').disabled = wi.wk >= wi.n;
   const order = [1, 2, 3, 4, 5, 6, 0];
-  $('week').innerHTML = order.map(d => `<div class="day ${d === dow ? 'today' : ''}"><b>${DOW[d]}</b><span>${esc(session(wi.wk, d).tag)}</span></div>`).join('');
-  $('dayList').innerHTML = order.map(d => {
-    const s = session(wi.wk, d);
-    const fx = s.fixes.map(id => (P.weaknesses.find(x => x.id === id) || {}).name).filter(Boolean).join(' · ');
-    return `<div class="dcard ${d === dow ? 'today' : ''}"><div class="h">${esc(DOW[d] + ' · ' + s.title)}<span>${esc(s.tag)}</span></div><p>${esc(s.body)}</p><div class="fx">Fixes: ${esc(fx)}</div></div>`;
-  }).join('');
+  const monday = new Date(wi.start.getTime() + (wi.wk - 1) * WEEK);
+  const dateOf = d => new Date(monday.getTime() + ((d + 6) % 7) * DAY);
+  $('week').innerHTML = order.map(d => { const dt = dateOf(d), isT = +dt === +today;
+    return `<button class="day ${isT ? 'today' : ''} ${d === selDay ? 'sel' : ''} ${dt < today && actsOn(dt).length ? 'past' : ''}" role="tab" aria-selected="${d === selDay}" data-d="${d}"><b>${DOW[d]}</b><span>${esc(({Strength:'Gym',Recovery:'Recov',Quality:'Speed'})[sessionOn(wi.wk, d, dt).tag] || sessionOn(wi.wk, d, dt).tag)}</span></button>`; }).join('');
+  const dt = dateOf(selDay), s = sessionOn(wi.wk, selDay, dt), acts = actsOn(dt);
+  const when = +dt === +today ? 'Today · ' + fmtShort(dt) : dt < today ? 'Past · ' + fmtShort(dt) : 'Look ahead · ' + fmtShort(dt);
+  const R = history().find(r => r.date === ymd(dt));
+  const gear = P.gear?.[s.tag] || [];
+  $('dayDetail').innerHTML = `<div class="when">${esc(when)}</div><h3>${esc(DOWL[selDay] + ': ' + s.title)}</h3><p>${s.coach ? '<b style="color:var(--red)">Coach change:</b> ' : ''}${esc(s.body)}</p>
+    ${dt <= today ? `<div class="act">${acts.length ? acts.map(a => `<b>${esc(a[1])} ${Number(a[2]).toFixed(2)} km</b> · ${esc(a[3])}${a[4] ? ' · HR <b style="color:' + (a[4] > S.easyCap ? 'var(--red)' : '#fff') + '">' + esc(a[4]) + '</b>' : ''}`).join('<br>') : 'No watch activity recorded' + (dt < today ? '.' : ' yet.')}${R ? `<br>Readiness: sleep ${esc(R.sleep ?? '—')} h · BB ${esc(R.bb ?? '—')} · RHR ${esc(R.rhr ?? '—')}` : ''}</div>` : ''}
+    <h4>How</h4><ul>${s.steps.map(x => '<li>' + esc(x) + '</li>').join('')}</ul>
+    <h4>Fixes</h4><p class="note" style="margin:0">${esc(fixNames(s.fixes))}</p>
+    <h4>Learn and gear</h4><div class="links">${(P.sessionLinks?.[s.tag] || []).map(l => chip(l)).join('')}${gear.map(l => chip(l, 'gear')).join('')}</div>
+    ${gear.length ? `<p class="note">${esc(P.gearNote || '')}</p>` : ''}`;
   $('easyRule').innerHTML = `<b>${esc(ph.name)}:</b> ${esc(ph.easyRule)}<p class="note" style="margin:6px 0 0">Easy cap ${S.easyCap} · recovery cap ${S.recoveryCap} · max ${S.maxHR}. Progress shows as faster pace at the same heart rate, never as a higher cap.</p>`;
   $('strHead').textContent = 'Strength circuit · ' + ph.strength + ' · Mon + Thu';
   $('strList').innerHTML = (P.strength[ph.strength] || []).map(c => `<li>${esc(c[0])}<span>${esc(c[1])}</span></li>`).join('');
   $('warmup').textContent = 'Warm-up before every run: ' + P.warmup;
-  const start = parseDay(S.startMonday);
-  $('plan').innerHTML = P.weeks.map((w, i) => `<tr class="${i + 1 === wi.wk ? 'cur' : ''}"><td>${w.wk}</td><td>${fmtShort(new Date(start.getTime() + i * WEEK))}</td><td class="n">${w.km}</td><td class="n">${esc(w.long)}</td><td>${esc(w.wed)}</td></tr>`).join('');
+  $('plan').innerHTML = P.weeks.map((w, i) => `<tr class="${i + 1 === wi.wk ? 'cur' : ''}" data-wk="${i + 1}"><td>${w.wk}</td><td>${fmtShort(new Date(wi.start.getTime() + i * WEEK))}</td><td class="n">${w.km}</td><td class="n">${esc(w.long)}</td><td>${esc(w.wed)}</td></tr>`).join('');
 }
 
-/* ---------- render: weakness fixes (coach numbers + your own logs) ---------- */
-function localMetrics() {
-  const keys = Object.keys(store.log).sort().filter(k => parseDay(k) > new Date(today - 7 * DAY));
-  const logs = keys.map(k => ({k, ...store.log[k]}));
-  const out = {};
-  const sl = logs.map(l => l.sleep).filter(x => x > 0);
-  if (sl.length >= 3) out.sleep = (sl.reduce((a, b) => a + b, 0) / sl.length).toFixed(1) + ' h (your 7-day log)';
-  const easy = logs.filter(l => [2, 5].includes(parseDay(l.k).getDay()) && l.avghr > 0).map(l => l.avghr);
-  if (easy.length) out.easy = Math.round(easy.reduce((a, b) => a + b, 0) / easy.length) + ' bpm (your log)';
-  const mon = new Date(today); mon.setDate(mon.getDate() - ((dow + 6) % 7));
-  const strDone = Object.keys(store.log).filter(k => parseDay(k) >= mon && [1, 4].includes(parseDay(k).getDay()) && store.log[k].done === 'y').length;
-  if (strDone) out.str = strDone + ' this week (your log)';
-  return out;
-}
+/* ---------- FIX ---------- */
 function renderFix() {
-  const lm = localMetrics();
   $('fixes').innerHTML = P.weaknesses.map(w => {
-    const a = (A?.weakness || {})[w.id] || {}; const st = a.status || '—';
-    const latest = lm[w.id] || a.latest || '—';
-    const ck = parseDay(w.check), dd = Math.round((ck - today) / DAY);
+    const a = (A?.weakness || {})[w.id] || {}, st = a.status || '—';
+    const ck = parseDay(w.check), d = Math.round((ck - today) / DAY);
     return `<div class="fix ${esc(st)}"><div class="h"><b>${esc(w.name)}</b><span class="pill ${esc(st)}">${esc(st)}</span></div>
-      <dl><dt>Now</dt><dd>${esc(latest)}</dd><dt>Goal</dt><dd>${esc(w.goal)}</dd><dt>Fix</dt><dd>${esc(w.fix)}</dd><dt>Check</dt><dd>${fmtShort(ck)}${dd >= 0 ? ' · ' + dd + ' days' : ' · due'}</dd></dl></div>`;
+      <dl><dt>Now</dt><dd>${esc(a.latest || '—')}</dd><dt>Goal</dt><dd>${esc(w.goal)}</dd><dt>Fix</dt><dd>${esc(w.fix)}</dd><dt>Check</dt><dd>${fmtShort(ck)}${d >= 0 ? ' · ' + d + ' days' : ' · due'}</dd></dl>
+      <div class="lk">${(w.links || []).filter(l => safeUrl(l[1])).map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener"><i>${esc(l[2] || 'Read')}</i>${esc(l[0])}</a>`).join('')}</div></div>`;
   }).join('');
 }
 
-/* ---------- render: data ---------- */
+/* ---------- DATA ---------- */
 function renderData() {
-  if (!A) { $('dataNote').textContent = 'No coach data loaded. The app runs on your check-ins only.'; return; }
+  const wi = weekInfo();
+  if (!A) { $('dataNote').textContent = 'No coach data loaded.'; return; }
   const k = A.kpi || {};
-  const wk = weekInfo();
-  $('kKm').textContent = k.runKmWeek ?? '—'; $('kKmL').textContent = 'run km this wk (plan ' + wk.w.km + ')';
+  $('kKm').textContent = k.runKmWeek ?? '—'; $('kKmL').textContent = 'run km this wk (plan ' + wi.w.km + ')';
   $('k5k').textContent = k.best5k ?? '—';
-  $('kHR').textContent = k.avgRunHR ?? '—'; $('kHR').style.color = k.avgRunHR > S.easyCap ? 'var(--red)' : '';
-  $('kHRL').textContent = 'avg run HR (cap ' + S.easyCap + ')';
+  $('kHR').textContent = k.avgRunHR ?? '—'; $('kHR').style.color = k.avgRunHR > S.easyCap ? 'var(--red)' : ''; $('kHRL').textContent = 'avg run HR (cap ' + S.easyCap + ')';
   $('acts').innerHTML = (A.activities || []).map(a => `<tr><td>${esc(a[0])}</td><td>${esc(a[1])}</td><td class="n">${Number(a[2]).toFixed(2)}</td><td class="n">${esc(a[3])}</td><td class="n" style="${a[4] > S.easyCap ? 'color:var(--red)' : ''}">${esc(a[4])}</td></tr>`).join('');
   const upd = A.updated ? new Date(A.updated) : null;
-  $('dataNote').textContent = (A.source || 'Coach data') + (upd ? ' · updated ' + upd.toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}) : '') + '. Refreshed every Sunday night.';
+  $('dataNote').textContent = (A.source || 'Coach data') + (upd ? ' · updated ' + upd.toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}) : '') + '.';
   const F = A.fiveK || [];
   if (F.length) { const mx = Math.max(...F.map(f => f[1])); $('fiveK').innerHTML = F.map(f => `<div class="hbar"><span>${esc(f[0])}</span><div class="tr"><i style="width:${Math.round(f[1] / mx * 100)}%"></i></div><span>${mmss(f[1])}</span></div>`).join('') + '<div class="note">Shorter bar = faster.</div>'; }
   const SP = A.splits?.laps || [];
@@ -221,7 +234,7 @@ function renderData() {
   const R = A.runsHR || [], cols = ['#555', '#9a9a9a', '#D40000'].slice(-R.length);
   $('hrLeg').innerHTML = R.map((r, i) => `<span><i style="background:${cols[i]}"></i>${esc(r.d)}</span>`).join('') + '<span><i style="background:var(--red);height:1px"></i>Easy cap</span>';
   const hs = $('hrSvg');
-  const draw = () => {
+  hrDraw = () => {
     const W = hs.clientWidth, H = hs.clientHeight; if (!W || !H || !R.length) return;
     const n = Math.max(...R.map(r => r.hr.length)), Lm = 34, Rm = 10, T = 10, B = 24;
     const all = R.flatMap(r => r.hr).concat(S.easyCap), lo = Math.floor((Math.min(...all) - 8) / 10) * 10, hi = Math.ceil((Math.max(...all) + 4) / 10) * 10;
@@ -233,44 +246,30 @@ function renderData() {
     R.forEach((r, j) => { const c = cols[j]; s += `<polyline fill="none" stroke="${c}" stroke-width="${j === R.length - 1 ? 3 : 2}" points="${r.hr.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>` + r.hr.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${c}"/>`).join(''); });
     hs.innerHTML = s;
   };
-  hrDraw = draw;
   if (!hrObs && window.ResizeObserver) { hrObs = new ResizeObserver(() => hrDraw && hrDraw()); hrObs.observe(hs); }
-  draw();
-}
-function renderHist() {
-  const done = {y: 'Done', n: 'Missed', r: 'Rest', '': '—'};
-  const ks = Object.keys(store.log).sort().reverse().slice(0, 14);
-  $('hist').innerHTML = ks.length ? ks.map(k => { const l = store.log[k]; return `<tr><td>${fmtShort(parseDay(k))}</td><td class="n">${esc(l.sleep || '—')}</td><td class="n">${esc(l.bb || '—')}</td><td class="n">${esc(l.rhr || '—')}</td><td>${esc(done[l.done || ''])}</td></tr>`; }).join('') : '<tr><td colspan="5" class="note">No check-ins yet.</td></tr>';
+  hrDraw();
+  const h = history().slice(0, 14);
+  $('hist').innerHTML = h.length ? h.map(r => `<tr><td>${fmtShort(parseDay(r.date))}${r.src === 'manual' ? ' ✎' : ''}</td><td class="n">${esc(r.sleep ?? '—')}</td><td class="n">${esc(r.sscore ?? '—')}</td><td class="n">${esc(r.bb ?? '—')}</td><td class="n">${esc(r.rhr ?? '—')}</td></tr>`).join('') : '<tr><td colspan="5" class="note">Fills automatically once Garmin is connected.</td></tr>';
 }
 
-/* ---------- render: races ---------- */
+/* ---------- RACES ---------- */
 function renderRaces() {
   const ev = (A?.events || []).slice().sort((a, b) => a.date < b.date ? -1 : 1);
   $('events').innerHTML = ev.length ? ev.map(e => {
-    const d = parseDay(e.date), dd = Math.round((d - today) / DAY);
-    return `<div class="ev ${dd < 0 ? 'past' : ''}"><div class="dt"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-GB', {month: 'short'})} ${String(d.getFullYear()).slice(2)}</span></div>
-      <div><div class="nm">${esc(e.name)}</div><div class="st">${esc(e.type)} · ${esc(e.status)}${dd >= 0 ? ' · ' + dd + ' days' : ''}</div><p>${esc(e.note)}</p></div></div>`;
+    const d = parseDay(e.date), dd = Math.round((d - today) / DAY), u = safeUrl(e.url);
+    return `<div class="ev ${dd < 0 ? 'past' : ''} ${e.action && dd >= 0 ? 'act' : ''}"><div class="dt"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-GB', {month: 'short'})} ${String(d.getFullYear()).slice(2)}</span></div>
+      <div><div class="nm">${esc(e.name)}</div><div class="st">${esc(e.type)} · ${esc(e.status)}${dd >= 0 ? ' · ' + dd + ' days' : ''}</div><p>${esc(e.note)}</p>${u ? `<a class="chip go" href="${esc(u)}" target="_blank" rel="noopener"><i>Site</i>Open official page</a>` : ''}</div></div>`;
   }).join('') : '<p class="note">No races loaded yet.</p>';
 }
 
-/* ---------- settings ---------- */
-const SET = [
-  ['Max HR and zones set on the watch', 'Garmin Connect › Device › User Settings › Heart Rate Zones. Strava › Settings › My Performance.'],
-  ['Watch alert: heart rate over your easy cap', 'Run › Settings › Alerts › Heart Rate › High. The watch buzzes when you go too hard.'],
-  ['Auto Lap 1 km and Auto Pause on', 'Run › Settings › Laps and Auto Pause.'],
-  ['Metronome or cadence app ready', 'Check Run › Settings › Metronome on the watch. If missing, use a phone metronome app at 158.'],
-  ['Wear the watch to bed every night', 'Sleep Score and Body Battery need overnight data.'],
-  ['Strava phone app: stop recording runs', 'The watch sends every run. Phone recordings make duplicates.'],
-  ['Strava privacy: hide home start/end', 'Strava › Settings › Privacy Controls › Map Visibility.'],
-  ['Add running shoes in Strava', 'Retire them at 600–800 km.'],
-  ['App on Home Screen', 'Safari › Share › Add to Home Screen.']
-];
-function renderSettings() {
+/* ---------- MORE ---------- */
+function renderMore() {
+  $('learn').innerHTML = (A?.learn || []).filter(l => safeUrl(l[1])).map(l => `<a class="ln" href="${esc(l[1])}" target="_blank" rel="noopener"><span>${esc(l[2])} · ${esc(l[3])}</span><b>${esc(l[0])}</b><p>${esc(l[4])}</p></a>`).join('') || '<p class="note">Your coach adds articles every Sunday.</p>';
+  $('setup').innerHTML = (A?.setup || []).map(s => `<li><div>${esc(s[0])}<em>${esc(s[2] === 'Claude' ? 'Done by your coach' : s[2])}</em></div><span class="st ${s[1] === 'Done' ? 'done' : 'jay'}">${esc(s[1])}</span></li>`).join('');
   $('sName').value = S.name; $('sRace').value = S.raceName; $('sRaceDate').value = S.raceDate; $('sStart').value = S.startMonday;
   $('sMax').value = S.maxHR; $('sRest').value = S.restHR; $('sCap').value = S.easyCap; $('sRec').value = S.recoveryCap; $('sUrl').value = S.dataUrl;
   const hrr = S.maxHR - S.restHR;
-  $('capHint').textContent = 'Coach guide: easy cap ≈ 60–70% of heart-rate reserve = ' + Math.round(S.restHR + hrr * .6) + '–' + Math.round(S.restHR + hrr * .7) + ' bpm (Zone 2 tops at ' + Math.round(S.maxHR * .7) + ').';
-  $('setup').innerHTML = SET.map((s, i) => `<label class="chk" for="s${i}"><input type="checkbox" id="s${i}" ${store.setup[i] ? 'checked' : ''}><span>${esc(s[0])}<em>${esc(s[1])}</em></span></label>`).join('');
+  $('capHint').textContent = 'Guide: easy cap ≈ 60–70% of heart-rate reserve = ' + Math.round(S.restHR + hrr * .6) + '–' + Math.round(S.restHR + hrr * .7) + ' bpm.';
   $('ver').textContent = 'Version ' + APP_VERSION + ' · plan ' + (P.version || '');
   $('credit').textContent = P.credit || '';
 }
@@ -278,40 +277,29 @@ function renderSettings() {
 /* ---------- events ---------- */
 function bind() {
   const L = store.log[todayKey];
-  if (L) { $('sleep').value = L.sleep ?? ''; $('bb').value = L.bb ?? ''; $('rhr').value = L.rhr ?? ''; $('sscore').value = L.sscore ?? ''; $('sore').value = L.sore ? '1' : ''; $('done').value = L.done || ''; $('bed').value = L.bed || '21:30'; $('avghr').value = L.avghr ?? ''; }
+  if (L) { $('sleep').value = L.sleep ?? ''; $('bb').value = L.bb ?? ''; $('rhr').value = L.rhr ?? ''; $('sscore').value = L.sscore ?? ''; $('sore').value = L.sore ? '1' : ''; $('done').value = L.done || ''; }
   const num = id => { const v = parseFloat($(id).value); return isNaN(v) ? null : v; };
-  $('ci').addEventListener('submit', e => {
-    e.preventDefault();
-    store.log[todayKey] = {sleep: num('sleep'), bb: num('bb'), rhr: num('rhr'), sscore: num('sscore'), sore: !!$('sore').value, done: $('done').value, bed: $('bed').value, avghr: num('avghr')};
-    save(); $('saved').textContent = 'Logged.'; renderAll();
-  });
+  $('ci').addEventListener('submit', e => { e.preventDefault(); store.log[todayKey] = {sleep: num('sleep'), bb: num('bb'), rhr: num('rhr'), sscore: num('sscore'), sore: !!$('sore').value, done: $('done').value}; save(); $('saved').textContent = 'Logged.'; renderAll(); });
   $('clr').addEventListener('click', () => { delete store.log[todayKey]; save(); $('ci').reset(); $('saved').textContent = 'Cleared.'; renderAll(); });
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.t)));
-  $('setup').addEventListener('change', e => { store.setup[e.target.id.slice(1)] = e.target.checked; save(); });
-  $('setForm').addEventListener('submit', e => {
-    e.preventDefault();
-    store.settings = {name: $('sName').value.trim(), raceName: $('sRace').value.trim(), raceDate: $('sRaceDate').value, startMonday: $('sStart').value,
-      maxHR: +$('sMax').value, restHR: +$('sRest').value, easyCap: +$('sCap').value, recoveryCap: +$('sRec').value, dataUrl: $('sUrl').value.trim()};
-    save(); $('sSaved').textContent = 'Saved.'; boot(false);
-  });
-  $('sReset').addEventListener('click', () => { store.settings = {}; save(); $('sSaved').textContent = 'Coach defaults restored.'; boot(false); });
+  $('week').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; selDay = +b.dataset.d; renderWeek(); });
+  $('wPrev').addEventListener('click', () => { viewWk = Math.max(1, weekInfo(viewWk).wk - 1); selDay = 1; renderWeek(); });
+  $('wNext').addEventListener('click', () => { viewWk = Math.min(P.weeks.length, weekInfo(viewWk).wk + 1); selDay = 1; renderWeek(); });
+  $('plan').addEventListener('click', e => { const r = e.target.closest('[data-wk]'); if (!r) return; viewWk = +r.dataset.wk; selDay = 1; renderWeek(); window.scrollTo({top: 0, behavior: 'smooth'}); });
+  $('setForm').addEventListener('submit', e => { e.preventDefault();
+    store.settings = {...store.settings, name: $('sName').value.trim(), raceName: $('sRace').value.trim(), raceDate: $('sRaceDate').value, startMonday: $('sStart').value, maxHR: +$('sMax').value, restHR: +$('sRest').value, easyCap: +$('sCap').value, recoveryCap: +$('sRec').value, dataUrl: $('sUrl').value.trim()};
+    save(); $('sSaved').textContent = 'Saved.'; boot(false); });
+  $('sReset').addEventListener('click', () => { const geo = store.settings.geo; store.settings = geo ? {geo} : {}; save(); $('sSaved').textContent = 'Coach defaults restored.'; boot(false); });
   $('bExport').addEventListener('click', async () => {
     const blob = new Blob([JSON.stringify({app: 'run121', v: APP_VERSION, exported: new Date().toISOString(), data: store}, null, 1)], {type: 'application/json'});
     const name = 'run121-backup-' + todayKey + '.json';
-    try { const file = new File([blob], name, {type: 'application/json'}); if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: 'RUN 12:1 backup'}); $('bMsg').textContent = 'Backup shared.'; return; } } catch (e) { if (e.name === 'AbortError') return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); $('bMsg').textContent = 'Backup saved.';
+    try { const file = new File([blob], name, {type: 'application/json'}); if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: 'RUN 12:1 backup'}); $('bMsg').textContent = 'Shared. Save it to Drive › RUN 12:1 › Backups.'; return; } } catch (e) { if (e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); $('bMsg').textContent = 'Saved.';
   });
-  $('bImport').addEventListener('change', e => {
-    const f = e.target.files[0]; if (!f) return;
-    const r = new FileReader();
-    r.onload = () => { try { const j = JSON.parse(r.result); if (j.app !== 'run121' || !j.data) throw 0; store = j.data; store.log = store.log || {}; store.setup = store.setup || {}; store.settings = store.settings || {}; save(); $('bMsg').textContent = 'Restored.'; boot(false); } catch (_) { $('bMsg').textContent = 'Not a RUN 12:1 backup file.'; } };
-    r.readAsText(f);
-  });
-  $('bUpdate').addEventListener('click', async () => {
-    $('uMsg').textContent = 'Checking…';
-    try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch (e) {}
-    await boot(false); $('uMsg').textContent = 'Up to date. Plan ' + (P.version || '') + '.';
-  });
+  $('bImport').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+    r.onload = () => { try { const j = JSON.parse(r.result); if (j.app !== 'run121' || !j.data) throw 0; store = j.data; store.log = store.log || {}; store.settings = store.settings || {}; save(); $('bMsg').textContent = 'Restored.'; boot(false); } catch (_) { $('bMsg').textContent = 'Not a RUN 12:1 backup.'; } };
+    r.readAsText(f); });
+  $('bUpdate').addEventListener('click', async () => { $('uMsg').textContent = 'Checking…'; try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch (e) {} await boot(false); $('uMsg').textContent = 'Up to date · plan ' + (P.version || '') + '.'; });
 }
 function showTab(t) {
   document.querySelectorAll('.tab').forEach(s => { s.hidden = s.id !== 't-' + t; });
@@ -321,25 +309,19 @@ function showTab(t) {
   window.scrollTo(0, 0);
 }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; setTimeout(() => { t.hidden = true; }, 3500); }
-
-function renderAll() {
-  const wi = weekInfo();
-  renderToday(wi); renderWeek(wi); renderFix(); renderRaces(); renderHist(); renderSettings();
-  if (!$('t-data').hidden) renderData();
-}
+function renderAll() { const wi = weekInfo(); renderToday(wi); renderWeek(); renderFix(); renderRaces(); renderMore(); if (!$('t-data').hidden) renderData(); }
 async function boot(first) {
   P = await getJSON('data/program.json', 'run121.program');
   if (!P) { $('oTitle').textContent = 'Open once online to load your plan.'; return; }
   S = settings();
   A = S.dataUrl ? await getJSON(S.dataUrl, 'run121.athlete') : null;
   renderAll();
-  if (first) { bind(); let t = 'today'; try { t = sessionStorage.getItem('run121.tab') || 'today'; } catch (e) {} showTab(t); }
+  if (first) { bind(); let t = 'today'; try { t = sessionStorage.getItem('run121.tab') || 'today'; } catch (e) {} if (!document.getElementById('t-' + t)) t = 'today'; showTab(t); }
 }
-
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
   let reloaded = false; const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloaded || !hadController) return; reloaded = true; try { sessionStorage.setItem('run121.updated', '1'); } catch (e) {} location.reload(); });
 }
-boot(true).then(() => { try { if (sessionStorage.getItem('run121.updated')) { sessionStorage.removeItem('run121.updated'); toast('Updated to the latest version.'); } } catch (e) {} });
+boot(true).then(() => { try { if (sessionStorage.getItem('run121.updated')) { sessionStorage.removeItem('run121.updated'); toast('Updated to version ' + APP_VERSION + '.'); } } catch (e) {} });
 })();

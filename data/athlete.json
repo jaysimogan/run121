@@ -1,42 +1,384 @@
 {
-  "updated": "2026-12-01T18:30:00+08:00",
-  "source": "Garmin watch via Strava (watch recordings only)",
-  "kpi": {"runKmWeek": 5.0, "best5k": "34:16", "avgRunHR": 168},
-  "activities": [
-    ["1 Dec","Run",5.01,"7:05 /km",167],
-    ["28 Nov","Run",5.00,"6:43 /km",169],
-    ["28 Nov","Walk",6.54,"12:44 /km",""],
-    ["27 Nov","Walk",1.25,"12:31 /km",""],
-    ["26 Nov","Walk",6.57,"12:35 /km",""],
-    ["25 Nov","Ride",12.85,"19.4 km/h",""],
-    ["24 Nov","Run",5.00,"7:54 /km",167],
-    ["22 Nov","Walk",10.05,"11:56 /km",""],
-    ["21 Nov","Walk",3.13,"12:25 /km",""]
+ "updated": "2026-12-02T09:30:00+08:00",
+ "source": "Garmin watch via Strava (watch recordings only)",
+ "kpi": {
+  "runKmWeek": 5.0,
+  "best5k": "34:16",
+  "avgRunHR": 168
+ },
+ "activities": [
+  [
+   "1 Dec",
+   "Run",
+   5.01,
+   "7:05 /km",
+   167
   ],
-  "runsHR": [
-    {"d":"24 Nov · 31°C","hr":[159,170,165,166,172]},
-    {"d":"28 Nov · 24°C","hr":[152,166,172,175,176]},
-    {"d":"1 Dec · 28°C","hr":[156,150,170,181,180]}
+  [
+   "28 Nov",
+   "Run",
+   5.0,
+   "6:43 /km",
+   169
   ],
-  "fiveK": [["24 Nov",2395],["28 Nov",2056],["1 Dec",2123]],
-  "splits": {"d":"1 Dec","laps":[[1,372,156],[2,482,150],[3,417,170],[4,419,181],[5,433,180]]},
-  "weakness": {
-    "easy": {"latest":"168 bpm","status":"Red"},
-    "fade": {"latest":"2:01","status":"Red"},
-    "vo2":  {"latest":"35","status":"Amber"},
-    "cad":  {"latest":"150 spm","status":"Red"},
-    "heat": {"latest":"16.5%","status":"Amber"},
-    "sleep":{"latest":"No data yet","status":"Amber"},
-    "vig":  {"latest":"41 min","status":"Amber"},
-    "str":  {"latest":"0","status":"Red"}
-  },
-  "events": [
-    {"date":"2026-12-07","name":"RUN as ONE 8th entry closes (4 PM PH)","type":"Deadline","status":"Optional","note":"Virtual 21.1 km total, 12–20 Dec. ¥1,500."},
-    {"date":"2027-01-24","name":"Great UP Run · UP Diliman","type":"Race","status":"Not registered","note":"5K time test or easy 10K rehearsal."},
-    {"date":"2027-01-25","name":"Kasumigaura 5K entry closes","type":"Deadline","status":"Register now","note":"¥6,000. First come, 1,000 slots."},
-    {"date":"2027-02-07","name":"ArmyNavy Run 10K · Makati","type":"Race","status":"Not registered","note":"Rehearsal. HR under 150 to km 5."},
-    {"date":"2027-02-08","name":"Virtual Tokyo Marathon window opens","type":"Virtual","status":"Not registered","note":"42.2 km total by 7 Mar."},
-    {"date":"2027-03-14","name":"10K target","type":"Goal","status":"Locked","note":"65–70 min, even splits."},
-    {"date":"2027-04-18","name":"Kasumigaura 5K · Tsuchiura, Japan","type":"Race","status":"Not registered","note":"10:30 JST start, 40-min cut-off."}
+  [
+   "28 Nov",
+   "Walk",
+   6.54,
+   "12:44 /km",
+   ""
+  ],
+  [
+   "27 Nov",
+   "Walk",
+   1.25,
+   "12:31 /km",
+   ""
+  ],
+  [
+   "26 Nov",
+   "Walk",
+   6.57,
+   "12:35 /km",
+   ""
+  ],
+  [
+   "25 Nov",
+   "Ride",
+   12.85,
+   "19.4 km/h",
+   ""
+  ],
+  [
+   "24 Nov",
+   "Run",
+   5.0,
+   "7:54 /km",
+   167
+  ],
+  [
+   "22 Nov",
+   "Walk",
+   10.05,
+   "11:56 /km",
+   ""
+  ],
+  [
+   "21 Nov",
+   "Walk",
+   3.13,
+   "12:25 /km",
+   ""
   ]
+ ],
+ "runsHR": [
+  {
+   "d": "24 Nov · 31°C",
+   "hr": [
+    159,
+    170,
+    165,
+    166,
+    172
+   ]
+  },
+  {
+   "d": "28 Nov · 24°C",
+   "hr": [
+    152,
+    166,
+    172,
+    175,
+    176
+   ]
+  },
+  {
+   "d": "1 Dec · 28°C",
+   "hr": [
+    156,
+    150,
+    170,
+    181,
+    180
+   ]
+  }
+ ],
+ "fiveK": [
+  [
+   "24 Nov",
+   2395
+  ],
+  [
+   "28 Nov",
+   2056
+  ],
+  [
+   "1 Dec",
+   2123
+  ]
+ ],
+ "splits": {
+  "d": "1 Dec",
+  "laps": [
+   [
+    1,
+    372,
+    156
+   ],
+   [
+    2,
+    482,
+    150
+   ],
+   [
+    3,
+    417,
+    170
+   ],
+   [
+    4,
+    419,
+    181
+   ],
+   [
+    5,
+    433,
+    180
+   ]
+  ]
+ },
+ "weakness": {
+  "easy": {
+   "latest": "168 bpm",
+   "status": "Red"
+  },
+  "fade": {
+   "latest": "2:01",
+   "status": "Red"
+  },
+  "vo2": {
+   "latest": "35",
+   "status": "Amber"
+  },
+  "cad": {
+   "latest": "150 spm",
+   "status": "Red"
+  },
+  "heat": {
+   "latest": "16.5%",
+   "status": "Amber"
+  },
+  "sleep": {
+   "latest": "No data yet",
+   "status": "Amber"
+  },
+  "vig": {
+   "latest": "41 min",
+   "status": "Amber"
+  },
+  "str": {
+   "latest": "0",
+   "status": "Red"
+  }
+ },
+ "events": [
+  {
+   "date": "2026-12-07",
+   "name": "RUN as ONE 8th entry closes (4 PM PH)",
+   "type": "Deadline",
+   "status": "Optional",
+   "note": "Virtual 21.1 km total, 12–20 Dec. ¥1,500.",
+   "url": "https://tmf-virtualrun.jp/en/event/0000000130",
+   "action": true
+  },
+  {
+   "date": "2027-01-24",
+   "name": "Great UP Run · UP Diliman",
+   "type": "Race",
+   "status": "Not registered",
+   "note": "5K time test or easy 10K rehearsal.",
+   "url": "https://raceroster.com/events/2027/141802/the-great-up-run-2027",
+   "action": true
+  },
+  {
+   "date": "2027-01-25",
+   "name": "Kasumigaura 5K entry closes",
+   "type": "Deadline",
+   "status": "Register now",
+   "note": "¥6,000. First come, 1,000 slots.",
+   "url": "https://runjapan.jp/entry/runtes/smp/competitiondetail.do?raceId=E339710&div=1",
+   "action": true
+  },
+  {
+   "date": "2027-02-07",
+   "name": "ArmyNavy Run 10K · Makati",
+   "type": "Race",
+   "status": "Not registered",
+   "note": "Rehearsal. HR under 150 to km 5.",
+   "url": "https://raceroster.com/events/2027/141363/armynavy-run-2027",
+   "action": true
+  },
+  {
+   "date": "2027-02-08",
+   "name": "Virtual Tokyo Marathon window opens",
+   "type": "Virtual",
+   "status": "Not registered",
+   "note": "42.2 km total by 7 Mar.",
+   "url": "https://runentry.onetokyo.org/en/event/schedule/01kgetzyv9sypyhj0qxr652g8r",
+   "action": true
+  },
+  {
+   "date": "2027-03-14",
+   "name": "10K target",
+   "type": "Goal",
+   "status": "Locked",
+   "note": "65–70 min, even splits.",
+   "url": "",
+   "action": false
+  },
+  {
+   "date": "2027-04-18",
+   "name": "Kasumigaura 5K · Tsuchiura, Japan",
+   "type": "Race",
+   "status": "Not registered",
+   "note": "10:30 JST start, 40-min cut-off.",
+   "url": "https://runjapan.jp/entry/runtes/smp/competitiondetail.do?raceId=E339710&div=1",
+   "action": true
+  }
+ ],
+ "readiness": null,
+ "readinessHistory": [],
+ "readinessSource": "Waiting for Garmin key (Decision #2). Log manually only if needed.",
+ "setup": [
+  [
+   "Max HR 189 + zones (Garmin and Strava)",
+   "Done",
+   "Claude"
+  ],
+  [
+   "Sleep window 10 PM–4:50 AM, alarm 4:50 Mon–Sat",
+   "Done",
+   "Claude"
+  ],
+  [
+   "Abnormal HR alerts, Pulse Ox in sleep",
+   "Done",
+   "Claude"
+  ],
+  [
+   "Garmin → Strava link",
+   "Done",
+   "Claude"
+  ],
+  [
+   "Strava: hide start/end of every activity (400 m)",
+   "Done",
+   "Claude"
+  ],
+  [
+   "Garmin + Strava December challenges",
+   "Done",
+   "Claude"
+  ],
+  [
+   "Run HR alert at 145, Auto Lap 1 km, Auto Pause",
+   "Jay · 2 min",
+   "On the watch: Run › Settings › Alerts / Laps / Auto Pause. Or Garmin Connect app › Device › Activities & Apps › Run."
+  ],
+  [
+   "Metronome app at 158 bpm on phone",
+   "Jay · 1 min",
+   "The Venu 2 Plus manual lists no metronome."
+  ],
+  [
+   "Wear the watch to bed every night",
+   "Jay · daily",
+   "Sleep Score and Body Battery need it."
+  ],
+  [
+   "Garmin Personal API key (auto readiness)",
+   "Jay · 3 min",
+   "Garmin Connect web › Personal API Key › Create Key. Keep it private. Then tell Claude 'key saved'."
+  ],
+  [
+   "Stop recording runs on the Strava phone app",
+   "Jay · habit",
+   "The watch already sends them."
+  ],
+  [
+   "Add running shoes in Strava",
+   "Jay · tell Claude the model",
+   "Claude adds them."
+  ],
+  [
+   "App on Home Screen (Chrome or Safari)",
+   "Jay · 1 min",
+   "Share › Add to Home Screen."
+  ]
+ ],
+ "learn": [
+  [
+   "What's a good VO2 max for your age",
+   "https://www.runningstate.com/whats-a-good-vo2-max-for-your-age/",
+   "Running State",
+   "14 Sep 2026",
+   "Your 35 = top of 'Average' for men 40–49 on this chart; Garmin's stricter table says 'Poor' below 38.5. Target 38–40."
+  ],
+  [
+   "Average 5K time by age and sex",
+   "https://www.runningstate.com/average-5k-time-by-age-and-sex/",
+   "Running State",
+   "23 Nov 2026",
+   "Benchmark your 34:16."
+  ],
+  [
+   "What happens if you run just 10 minutes a day",
+   "https://www.runningstate.com/what-happens-to-your-body-if-you-run-just-10-minutes-a-day/",
+   "Running State",
+   "23 Nov 2026",
+   "Why consistency beats hero days."
+  ],
+  [
+   "Tips for running a half marathon without stopping",
+   "https://www.runningstate.com/tips-for-running-a-half-marathon-without-stopping/",
+   "Running State",
+   "—",
+   "Saved 1 Dec. Strength, heat, low-HR long runs."
+  ],
+  [
+   "Running State: all new articles (RSS)",
+   "https://www.runningstate.com/feed/",
+   "Running State",
+   "weekly",
+   "Coach scans every Sunday and adds what fits your goals."
+  ]
+ ],
+ "prompts": [
+  [
+   "Answer the Decisions tab (11 questions)",
+   "Drive › RUN 12:1 – Claude + ChatGPT › Playbook › Decisions",
+   ""
+  ],
+  [
+   "Book a check-up before intervals start 30 Dec",
+   "Decision #10",
+   ""
+  ]
+ ],
+ "overrides": {
+  "2026-12-02": {
+   "tag": "Rest",
+   "title": "Rest. No intervals this week.",
+   "body": "You ran 5 km hard on Tuesday (avg HR 167). Intervals start next week. Walk 20–30 min easy if you want.",
+   "fixes": [
+    "easy",
+    "sleep"
+   ],
+   "steps": [
+    "Easy walk only, heart rate under 120.",
+    "Calf raises 2 × 15 to keep the habit.",
+    "Lights out 9:30 PM. Watch on your wrist tonight."
+   ]
+  }
+ }
 }
