@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.4.1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -435,6 +435,7 @@ function renderAll() { const wi = weekInfo(); renderToday(wi); renderWord(); ren
 /* Private Garmin runs (Decision 13): newer than the public file → shown on this phone only. */
 function mergeGarminRuns() {
   if (!A || !G?.acts?.length) return;
+  (A.activities || []).forEach(a => { if (a[4] === '' || a[4] == null) { const g = G.acts.find(x => x[0] === a[0] && x[1] === a[1] && Math.abs(x[2] - a[2]) < 0.3); if (g && g[4]) a[4] = g[4]; } });
   const have = new Set((A.activities || []).map(a => a[0] + '|' + a[1]));
   const add = G.acts.filter(a => !have.has(a[0] + '|' + a[1]));
   if (!add.length) return;

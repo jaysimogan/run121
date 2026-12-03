@@ -116,7 +116,7 @@ function runs_() {
     const start = String(a.startTimeLocal || ''); if (!start) return;
     const date = start.slice(0, 10), dt = new Date(start.replace(' ', 'T'));
     const d = Utilities.formatDate(dt, TZ, 'd MMM');
-    const km = Math.round((a.distance || 0) / 10) / 100, sec = Math.round(a.movingDuration || a.duration || 0);
+    const km = Math.round((a.distance || 0) / 10) / 100, sec = Math.round(a.duration || a.movingDuration || 0); // total time, same as Garmin Connect's Avg Pace
     const pace = type === 'Ride' ? (km && sec ? (km / (sec / 3600)).toFixed(1) + ' km/h' : '') : (km ? mmss_(sec / km) + ' /km' : '');
     const cad = ''; // Garmin list cadence differs from Strava's moving cadence; Strava stays the cadence source
     const hr = a.averageHR ? Math.round(a.averageHR) : '';

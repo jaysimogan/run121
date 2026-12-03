@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-03T07:45:00+08:00",
- "source": "Garmin watch via Strava (watch recordings only)",
+ "updated": "2026-12-03T13:25:00+08:00",
+ "source": "Garmin watch (HR from Garmin Connect). Blank HR = recorded on the phone without the watch.",
  "kpi": {
   "runKmWeek": 5.0,
   "best5k": "34:16",
@@ -10,11 +10,11 @@
   [
    "2 Dec",
    "Walk",
-   5.01,
-   "11:47 /km",
-   "",
+   5.02,
+   "11:52 /km",
+   104,
    116,
-   3545,
+   3570,
    30.7,
    9,
    ""
@@ -48,7 +48,7 @@
    "Walk",
    6.54,
    "12:44 /km",
-   "",
+   120,
    115,
    4999,
    25.1,
@@ -108,7 +108,7 @@
    "Walk",
    10.05,
    "11:56 /km",
-   "",
+   123,
    114,
    7198,
    29.5,
