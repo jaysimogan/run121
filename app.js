@@ -435,10 +435,11 @@ function renderAll() { const wi = weekInfo(); renderToday(wi); renderWord(); ren
 /* Private Garmin runs (Decision 13): newer than the public file → shown on this phone only. */
 function mergeGarminRuns() {
   if (!A || !G?.acts?.length) return;
-  const have = new Set((A.activities || []).map(a => a[0] + a[1] + a[2]));
-  const add = G.acts.filter(a => !have.has(a[0] + a[1] + a[2]));
-  A.activities = add.concat(A.activities || []).slice(0, 9);
-  A.runs = Object.assign({}, A.runs || {}, G.runs || {});
+  const have = new Set((A.activities || []).map(a => a[0] + '|' + a[1]));
+  const add = G.acts.filter(a => !have.has(a[0] + '|' + a[1]));
+  if (!add.length) return;
+  A.activities = add.concat(A.activities || []).sort((x, y) => actDate(y[0]) - actDate(x[0])).slice(0, 9);
+  const R = Object.assign({}, A.runs || {}); Object.keys(G.runs || {}).forEach(k => { if (!R[k]) R[k] = G.runs[k]; }); A.runs = R;
 }
 async function boot(first) {
   P = await getJSON('data/program.json', 'run121.program');

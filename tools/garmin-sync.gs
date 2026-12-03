@@ -31,9 +31,9 @@ function token_() {
   const r = UrlFetchApp.fetch(BASE + '/personalapitoken-service/personal-api/personal-api-key/token', {
     method: 'post', headers: {Authorization: 'ApiKey ' + key}, muteHttpExceptions: true});
   if (r.getResponseCode() !== 200) throw new Error('Garmin token failed: HTTP ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
-  const j = JSON.parse(r.getContentText());
-  t = j.access_token || j.accessToken || j.token;
-  if (!t) throw new Error('No access token in Garmin reply. Fields: ' + Object.keys(j).join(', '));
+  const body = r.getContentText().trim();
+  if (body.charAt(0) === '{') { const j = JSON.parse(body); t = j.access_token || j.accessToken || j.token; if (!t) throw new Error('No access token in Garmin reply. Fields: ' + Object.keys(j).join(', ')); }
+  else t = body.replace(/^"|"$/g, ''); // Garmin returns the token as plain text
   cache.put('garminToken', t, 6 * 3600); // tokens last 24 h; refresh every 6 h
   return t;
 }
@@ -118,7 +118,7 @@ function runs_() {
     const d = Utilities.formatDate(dt, TZ, 'd MMM');
     const km = Math.round((a.distance || 0) / 10) / 100, sec = Math.round(a.movingDuration || a.duration || 0);
     const pace = type === 'Ride' ? (km && sec ? (km / (sec / 3600)).toFixed(1) + ' km/h' : '') : (km ? mmss_(sec / km) + ' /km' : '');
-    const cad = a.averageRunningCadenceInStepsPerMinute ? Math.round(a.averageRunningCadenceInStepsPerMinute) : '';
+    const cad = ''; // Garmin list cadence differs from Strava's moving cadence; Strava stays the cadence source
     const hr = a.averageHR ? Math.round(a.averageHR) : '';
     acts.push([d, type, km, pace, hr, cad, sec, '', '', type === 'Run' ? date : '']);
     if (type === 'Run' && Object.keys(runs).length < 3) {
