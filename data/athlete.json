@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T13:25:00+08:00",
+ "updated": "2026-12-03T19:24:00+08:00",
  "source": "Garmin watch (HR from Garmin Connect). Blank HR = recorded on the phone without the watch.",
  "kpi": {
   "runKmWeek": 5.0,
@@ -7,6 +7,18 @@
   "avgRunHR": 168
  },
  "activities": [
+  [
+   "3 Dec",
+   "Walk",
+   5.01,
+   "11:52 /km",
+   101,
+   114,
+   3567,
+   27.9,
+   9,
+   ""
+  ],
   [
    "2 Dec",
    "Walk",
@@ -102,18 +114,6 @@
    32.7,
    160,
    "2026-11-24"
-  ],
-  [
-   "22 Nov",
-   "Walk",
-   10.05,
-   "11:56 /km",
-   123,
-   114,
-   7198,
-   29.5,
-   45,
-   ""
   ]
  ],
  "runsHR": [
