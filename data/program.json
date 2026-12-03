@@ -1,5 +1,5 @@
 {
- "version": "2026-12-02c",
+ "version": "2026-12-03",
  "name": "RUN 12:1 · 10K in 15 weeks",
  "defaults": {
   "raceName": "10K",
@@ -932,7 +932,9 @@
    ]
   ],
   "glassName": "tumbler",
-  "slotPlan": "1 tumbler at 7 AM, 10 AM, 1 PM and 4 PM; ½ tumbler at 7 PM (keeps sleep unbroken). Training day: +1 tumbler within an hour after the session."
+  "slotPlan": "1 tumbler at 7 AM, 10 AM, 1 PM and 4 PM; ½ tumbler at 7 PM (keeps sleep unbroken). Training day: +1 tumbler within an hour after the session.",
+  "garmin": "Garmin is set: goal 2,130 ml with Auto Increase, containers 473 ml (tumbler), 237 ml (½) and 500 ml (run bottle). On the watch open the Hydration glance and tap the tumbler each time you finish one.",
+  "garminUrl": "https://www8.garmin.com/manuals-apac/webhelp/venu2plus/EN-SG/GUID-64A53D9B-8516-4FFF-81A3-77794FCBA407-3052.html"
  },
  "drills": [
   [
@@ -967,5 +969,18 @@
    "No static stretching before runs. Stretch after.",
    ""
   ]
- ]
+ ],
+ "raceKit": [
+  "Bib, safety pins, ID, race email or QR",
+  "Shoes and socks you trained in. Nothing new on race day",
+  "Cap, 1 tumbler of water on waking, electrolyte in the bottle",
+  "Wake 3 h before the start; eat a light breakfast you already know",
+  "Arrive 45 min early; 10 min easy jog + drills",
+  "Pace plan: km 1 no faster than goal pace. Even or negative split",
+  "Pray before the start: run the race God has set before you (Heb 12:1)"
+ ],
+ "familyWalk": {
+  "goal": "3 km together, easy pace, phones down",
+  "note": "Sunday family walk. It counts as easy aerobic time for you and builds the habit at home."
+ }
 }

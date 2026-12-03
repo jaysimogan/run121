@@ -1,5 +1,5 @@
-/* RUN 12:1 — stealth cockpit: black dash, one red needle. Rosso Corsa #D40000. */
-:root{color-scheme:dark;--bg:#000;--panel:#0b0b0b;--line:#1d1d1d;--ink:#f2f2f2;--mut:#8b8b8b;--dim:#5f5f5f;--red:#D40000;--redlo:#3a0000;--amber:#b8860b}
+/* RUN 12:1 — stealth cockpit: black dash, one red needle, a touch of Modena gold. Rosso Corsa #D40000 · Modena gold #F9C80E (≈3%: wins, countdown, hairline). */
+:root{color-scheme:dark;--bg:#000;--panel:#0b0b0b;--line:#1d1d1d;--ink:#f2f2f2;--mut:#8b8b8b;--dim:#5f5f5f;--red:#D40000;--gold:#F9C80E;--redlo:#3a0000;--amber:#b8860b}
 *{box-sizing:border-box;min-width:0}
 html{background:#000}
 body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.55 "Titillium Web",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
@@ -197,3 +197,16 @@ button.kpi.tap{display:block;text-align:left;color:inherit;font-weight:400;width
 .water .row button{min-height:40px;padding:0 14px}
 .water ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:#d6d6d6}
 .ln span em{font-style:normal;color:var(--mut)}
+
+/* v1.4 · Modena gold accent (Decision 23 = B), used sparingly */
+.bar{border-bottom-color:var(--gold)}
+.cd b{color:var(--gold)}
+.ev .q b{background:var(--gold);color:#000}
+.tabs button[aria-current="page"] i{color:var(--gold)}
+.wordrib{border-left-color:var(--gold)}.wordrib i{color:var(--gold)}
+.mission .lbl{color:var(--gold)}
+.fam{border-left:3px solid var(--gold)}
+.pain .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pain .chips button{min-height:38px;padding:0 14px;font-size:14px;background:#000;border:1px solid var(--line);color:#ddd;border-radius:20px;font-weight:600}
+.pain .chips button.on{background:var(--red);border-color:var(--red);color:#fff}
+.ck li div::before{content:"☐ ";color:var(--gold)}

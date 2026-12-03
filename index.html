@@ -41,6 +41,11 @@
     <h2>Readiness · from Garmin</h2>
     <div class="card" id="ready"></div>
     <div class="flags" id="flags" style="margin-top:8px"></div>
+    <div id="raceKit"></div>
+    <div id="famWalk"></div>
+
+    <h2>Anything hurt today? · two taps</h2>
+    <div class="card pain" id="pain"></div>
     <div class="card heat" id="heat"></div>
 
     <h2>Hydration · today</h2>
@@ -105,12 +110,14 @@
   <section class="tab" id="t-fix" aria-label="Weakness fixes" hidden>
     <h2>Weakness fixes</h2>
     <p class="note" style="margin-top:-4px">Priority order: Reds first, then Ambers, then Greens. Every fix has a goal, a check date and expert sources, and is built into your week.</p>
+    <div id="medCard"></div>
     <div class="fixes" id="fixes"></div>
   </section>
 
   <!-- DATA -->
   <section class="tab" id="t-data" aria-label="Data" hidden>
     <div class="live"><span id="liveDot" class="dot"></span><span id="liveTxt">Loading…</span><button type="button" class="ghost sm2" id="bRefresh">Refresh</button></div>
+    <div id="shoes"></div>
     <h2>Watch data · tap anything</h2>
     <div class="kpis">
       <div class="card kpi"><div class="big" id="kKm">—</div><small id="kKmL">run km this wk</small></div>

@@ -103,11 +103,40 @@ function syncDays_(days) {
   if (sh.getLastRow() > 2) sh.getRange(2, 1, sh.getLastRow() - 1, HEAD.length).sort({column: 1, ascending: false});
 }
 
+const MED = 'PASTE_PRIVATE_HEALTH_SUMMARY_LINK'; // Decision 22: private link, shown only on Jay's phone
+const mmss_ = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+
+/** Decision 13: last runs, walks and rides from Garmin, stored privately in the 'Garmin Runs' tab. */
+function runs_() {
+  const L = get_('/activitylist-service/activities/search/activities?start=0&limit=12') || [];
+  const acts = [], runs = {};
+  L.forEach(a => {
+    const t = ((a.activityType && a.activityType.typeKey) || '').toLowerCase();
+    const type = /run/.test(t) ? 'Run' : /walk|hik/.test(t) ? 'Walk' : /cycl|bik|ride/.test(t) ? 'Ride' : /strength/.test(t) ? 'Strength' : (t || 'Other');
+    const start = String(a.startTimeLocal || ''); if (!start) return;
+    const date = start.slice(0, 10), dt = new Date(start.replace(' ', 'T'));
+    const d = Utilities.formatDate(dt, TZ, 'd MMM');
+    const km = Math.round((a.distance || 0) / 10) / 100, sec = Math.round(a.movingDuration || a.duration || 0);
+    const pace = type === 'Ride' ? (km && sec ? (km / (sec / 3600)).toFixed(1) + ' km/h' : '') : (km ? mmss_(sec / km) + ' /km' : '');
+    const cad = a.averageRunningCadenceInStepsPerMinute ? Math.round(a.averageRunningCadenceInStepsPerMinute) : '';
+    const hr = a.averageHR ? Math.round(a.averageHR) : '';
+    acts.push([d, type, km, pace, hr, cad, sec, '', '', type === 'Run' ? date : '']);
+    if (type === 'Run' && Object.keys(runs).length < 3) {
+      let laps = [];
+      try { const sp = get_('/activity-service/activity/' + a.activityId + '/splits'); laps = ((sp && sp.lapDTOs) || []).filter(l => l.distance > 800).map(l => [Math.round(l.duration), Math.round(l.averageHR || 0), Math.round(l.averageRunCadence || 0)]); } catch (e) {}
+      runs[date] = {d: d, when: Utilities.formatDate(dt, TZ, 'h:mm a'), km: km, time: sec, pace: pace.replace(' /km', ''), hr: hr, max: a.maxHR ? Math.round(a.maxHR) : '', cad: cad, re: '', temp: '', feels: '', hum: '', laps: laps,
+        read: 'Live from your Garmin (private). Coach read follows with the daily review.'};
+    }
+  });
+  const ss = book_(); let sh = ss.getSheetByName('Garmin Runs'); if (!sh) sh = ss.insertSheet('Garmin Runs');
+  sh.getRange('A1:B1').setValues([['Updated ' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), JSON.stringify({acts: acts.slice(0, 9), runs: runs})]]);
+}
+
 /** Runs automatically at about 5:30 AM and 9:00 PM Manila time. */
-function dailySync() { syncDays_(2); }
+function dailySync() { syncDays_(2); try { runs_(); } catch (e) { Logger.log('runs_: ' + e.message); } }
 
 /** Fill the last 30 days (safe to run again). */
-function backfill30() { syncDays_(30); }
+function backfill30() { syncDays_(30); try { runs_(); } catch (e) { Logger.log('runs_: ' + e.message); } }
 
 function setup() {
   props_().setProperty('SHEET_ID', SHEET);
@@ -144,5 +173,7 @@ function doGet(e) {
   const hist = rows.filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && r[18] === 'OK').slice(0, 14)
     .map(r => ({date: r[0], sleep: num(r[1]), sscore: num(r[2]), bb: num(r[6]), rhr: num(r[9]), rhr7: num(r[10]), stress: num(r[11]), vig: num(r[14]), vo2: num(r[15]),
       water: num(r[19] ?? ''), wgoal: num(r[20] ?? ''), sweat: num(r[21] ?? '')}));
-  return out({updated: Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm:ssXXX"), today: hist[0] || null, history: hist});
+  let R = {}; try { const rs = book_().getSheetByName('Garmin Runs'); if (rs) R = JSON.parse(rs.getRange('B1').getValue() || '{}'); } catch (e) {}
+  return out({updated: Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm:ssXXX"), today: hist[0] || null, history: hist,
+    acts: R.acts || [], runs: R.runs || {}, med: /^https:\/\//.test(MED) ? MED : ''});
 }

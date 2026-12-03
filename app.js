@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.4.0';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -14,7 +14,7 @@ const DOWL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Satur
 /* ---------- storage ---------- */
 let store = {};
 try { store = JSON.parse(localStorage.getItem('run121') || '{}') || {}; } catch (e) { store = {}; }
-store.log = store.log || {}; store.settings = store.settings || {}; store.water = store.water || {};
+store.log = store.log || {}; store.settings = store.settings || {}; store.water = store.water || {}; store.pain = store.pain || {};
 const save = () => { try { localStorage.setItem('run121', JSON.stringify(store)); } catch (e) {} };
 function setSyncLink(raw) {
   try { const v = decodeURIComponent(String(raw).replace(/^.*#sync=/, '')); const [url, token] = v.split('|');
@@ -136,6 +136,8 @@ function flags(wi, ses) {
   if (R.sleep > 0 && R.sleep < 6) f.push(['sleep', 'SLEEP RED', 'Only ' + R.sleep + ' h. Nap 20 min if you can. Lights out 9:15 PM.']);
   else if (R.sleep > 0 && R.sleep < 7) f.push(['sleep', 'SLEEP', 'Only ' + R.sleep + ' h. Goal is 7+. Lights out 9:15–9:30 PM before run days.']);
   if (rhrUp && !rhrRest) f.push(['battery', 'RESTING HR UP', R.rhr + ' vs your 7-day ' + Math.round(avg) + '. Watch for illness or fatigue.']);
+  const pk = [todayKey, ymd(new Date(today - DAY))].map(k => store.pain[k]).filter(x => x && x.level >= 2);
+  if (pk.length) { const p = pk[0]; f.unshift(['battery', p.level >= 3 ? 'PAIN · REST' : 'PAIN · EASY ONLY', esc(p.part) + (p.level >= 3 ? ' sharp. No running today; walk if it feels fine. Sharp pain 2+ days, swelling or limping = see your doctor or physio.' : ' moderate. Easy or walk-run only for 2 days, no intervals. Ice 10 min after.')]); }
   const last = Object.keys(store.log).sort().slice(-2).map(k => store.log[k].done);
   if (last.length === 2 && last.every(x => x === 'n')) f.push(['missed', 'MISSED TWICE', 'Never miss three. Next session is locked.']);
   const runHR = (A?.activities || []).filter(a => a[1] === 'Run' && a[4]).slice(0, 3).map(a => +a[4]);
@@ -176,7 +178,28 @@ function renderToday(wi) {
     : `<p style="margin:0">No Garmin readiness for today yet.</p><p class="note" style="margin:4px 0 0">${esc(A?.readinessSource || 'Auto-sync starts once the Garmin key is connected.')}</p>`;
   $('flags').innerHTML = (clear ? [['clear', 'CLEAR', R ? 'No flags. Execute.' : 'Waiting for readiness data. Run the plan as written.']] : f)
     .map(x => `<div class="flag ${clear ? 'ok' : ''}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('');
-  renderHeat(); renderWater(ses);
+  renderHeat(); renderWater(ses); renderPain(); renderRaceKit(); renderFamWalk();
+}
+
+const PARTS = ['Knee', 'Shin', 'Calf', 'Foot', 'Hip', 'Back'], LEVELS = [[1, 'Mild'], [2, 'Moderate'], [3, 'Sharp']];
+function renderPain() {
+  const p = store.pain[todayKey] || {};
+  $('pain').innerHTML = `<div class="chips">${PARTS.map(x => `<button type="button" data-part="${x}" class="${p.part === x ? 'on' : ''}">${x}</button>`).join('')}</div>
+    <div class="chips">${LEVELS.map(l => `<button type="button" data-lvl="${l[0]}" class="${p.level === l[0] ? 'on' : ''}">${l[1]}</button>`).join('')}${p.part ? '<button type="button" class="ghost" data-clear="1">No pain</button>' : ''}</div>
+    <p class="note" style="margin:0">${p.part && p.level ? `Logged: <b style="color:#fff">${esc(p.part)} · ${LEVELS[p.level - 1][1]}</b>. ${p.level >= 2 ? 'Today is now EASY ONLY (2 days).' : 'Mild: run easy and watch it.'}` : 'Stays on this phone. Moderate or sharp switches the next 2 days to easy.'}</p>`;
+}
+function renderRaceKit() {
+  const e = (A?.events || []).find(x => x.type === 'Race' && (d => d >= 0 && d <= 2)(Math.round((parseDay(x.date) - today) / DAY)));
+  if (!e) { $('raceKit').innerHTML = ''; return; }
+  const d = Math.round((parseDay(e.date) - today) / DAY);
+  $('raceKit').innerHTML = `<h2>Race-day checklist · ${d === 0 ? 'today' : d + ' day' + (d > 1 ? 's' : '')}</h2><div class="card"><b>${esc(e.name)}</b><ul class="list ck">${(P.raceKit || []).map(x => `<li><div>${esc(x)}</div></li>`).join('')}</ul></div>`;
+}
+const actDate = s => { const t = new Date(s + ' ' + today.getFullYear()); if (t - today > 60 * DAY) t.setFullYear(t.getFullYear() - 1); t.setHours(0, 0, 0, 0); return t; };
+function renderFamWalk() {
+  const F = P.familyWalk; if (!F) { $('famWalk').innerHTML = ''; return; }
+  const sundays = (A?.activities || []).filter(a => a[1] === 'Walk' && actDate(a[0]).getDay() === 0 && today - actDate(a[0]) < 28 * DAY);
+  if (dow !== 0 && !sundays.length) { $('famWalk').innerHTML = ''; return; }
+  $('famWalk').innerHTML = `<div class="card fam" style="margin-top:8px"><b>${dow === 0 ? 'Family walk today' : 'Family walks'}</b> · ${esc(F.goal)}<p class="note" style="margin:4px 0 0">${esc(F.note)} Last 4 Sundays: ${sundays.length} of 4 done${sundays.length ? ' · ' + sundays.reduce((s, a) => s + +a[2], 0).toFixed(1) + ' km' : ''}.</p></div>`;
 }
 async function renderHeat() {
   const el = $('heat');
@@ -219,7 +242,7 @@ function renderWater(ses) {
     <ul>${left ? `<li><b>Next: ${next.length ? next[0] : 'now'}</b> · about ${tb(per) || '½'} ${esc(H.glassName || 'glass')}${next.length > 1 ? ', then at ' + next.slice(1).join(', ') : ''}.</li>` : '<li><b>Goal reached.</b> Sip to thirst for the rest of the day.</li>'}
       <li>${esc(H.slotPlan || '')}</li>
       ${mins ? `<li>Before: ${esc(H.preRun)}</li>${mins >= 60 ? '<li>During: carry 400–600 ml with electrolyte.</li>' : ''}<li>After: ${esc(H.after)}</li>` : ''}</ul>
-    <p class="note" style="margin:8px 0 0">Best: log each ${esc(H.glassName || 'glass')} on your watch (Hydration glance). It syncs here through your private Garmin link. ${esc(H.note)} ${(H.src || []).filter(x => safeUrl(x[1])).map(x => `<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p>`;
+    <p class="note" style="margin:8px 0 0">${esc(H.garmin || 'Log each ' + (H.glassName || 'glass') + ' on your watch (Hydration glance).')} ${safeUrl(H.garminUrl) ? `<a href="${esc(H.garminUrl)}" target="_blank" rel="noopener">Garmin hydration guide</a>.` : ''} It syncs here through your private Garmin link. ${esc(H.note)} ${(H.src || []).filter(x => safeUrl(x[1])).map(x => `<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(' · ')}</p>`;
 }
 
 /* ---------- WEEK ---------- */
@@ -254,6 +277,7 @@ function renderWeek() {
 
 /* ---------- FIX ---------- */
 function renderFix() {
+  $('medCard').innerHTML = G?.med && safeUrl(G.med) ? `<a class="ln" href="${esc(G.med)}" target="_blank" rel="noopener"><span>Private · only on your phone</span><b>Your health summary</b><p>Check-up results and the doctor's limits that set your safe heart-rate ceiling. Opens your own Google Drive.</p></a>` : '';
   const rank = {Red: 0, Amber: 1, Green: 2, Fixed: 3};
   const order = P.weaknesses.slice().sort((a, b) => (rank[(A?.weakness || {})[a.id]?.status] ?? 4) - (rank[(A?.weakness || {})[b.id]?.status] ?? 4));
   $('fixes').innerHTML = order.map((w, i) => {
@@ -273,6 +297,8 @@ function renderData() {
   $('kKm').textContent = k.runKmWeek ?? '—'; $('kKmL').textContent = 'run km this wk (plan ' + wi.w.km + ')';
   $('k5k').textContent = k.best5k ?? '—';
   $('kHR').textContent = k.avgRunHR ?? '—'; $('kHR').style.color = k.avgRunHR > S.easyCap ? 'var(--red)' : ''; $('kHRL').textContent = 'avg run HR (cap ' + S.easyCap + ')';
+  const sh = A.shoes;
+  $('shoes').innerHTML = sh && sh.km != null ? `<div class="card" style="margin-top:18px"><b>${esc(sh.name)}</b> · ${Math.round(sh.km)} km of ${sh.limit || 600}<div class="wbar"><i style="width:${Math.min(100, Math.round(sh.km / (sh.limit || 600) * 100))}%;background:${sh.km > (sh.limit || 600) * .9 ? 'var(--red)' : 'var(--gold)'}"></i></div><p class="note" style="margin:0">${sh.km > (sh.limit || 600) ? 'Replace now: worn shoes raise injury risk.' : 'Counted by Strava gear. Plan new shoes at ' + (sh.limit || 600) + ' km.'}</p></div>` : `<div class="card" style="margin-top:18px"><b>Shoe mileage</b><p class="note" style="margin:4px 0 0">Tell your coach your running-shoe model. It goes into Strava gear and the km count shows here.</p></div>`;
   $('acts').innerHTML = (A.activities || []).map((a, i) => `<tr data-i="${i}"><td>${esc(a[0])}</td><td>${esc(a[1])}</td><td class="n">${Number(a[2]).toFixed(2)}</td><td class="n">${esc(a[3])}</td><td class="n" style="${a[4] > S.easyCap ? 'color:var(--red)' : ''}">${esc(a[4])}</td><td class="go">›</td></tr>`).join('');
   const g = G?.today, upd2 = G?.updated ? new Date(G.updated) : null;
   $('liveDot').className = 'dot ' + (g && g.date === todayKey ? 'on' : store.settings.sync ? 'wait' : '');
@@ -309,7 +335,7 @@ function openSheet(html) { $('sheetBody').innerHTML = html; const d = $('sheet')
 function showRun(k) {
   const r = (A?.runs || {})[k]; if (!r) return;
   const mx = Math.max(...r.laps.map(l => l[0])), best = Math.min(...r.laps.map(l => l[0]));
-  openSheet(`<div class="when">${esc(r.d)} · ${esc(r.when)} · feels like ${Math.round(r.feels)}°C</div><h3>Run ${r.km.toFixed(2)} km in ${mmss(r.time)}</h3>
+  openSheet(`<div class="when">${esc(r.d)} · ${esc(r.when)}${r.feels !== '' && r.feels != null ? ' · feels like ' + Math.round(r.feels) + '°C' : ''}</div><h3>Run ${r.km.toFixed(2)} km in ${mmss(r.time)}</h3>
     <div class="sg"><div><b>${esc(r.pace)}</b><small>avg /km</small></div><div><b style="color:${r.hr > S.easyCap ? 'var(--red)' : '#fff'}">${r.hr}</b><small>avg HR (max ${r.max})</small></div><div><b style="color:${r.cad < 155 ? 'var(--red)' : '#fff'}">${r.cad}</b><small>cadence</small></div><div><b>${esc(r.re ?? '—')}</b><small>effort</small></div></div>
     <div class="lap"><span class="h">km</span><span class="h">pace</span><span class="h"></span><span class="h">HR</span><span class="h">spm</span></div>
     ${r.laps.map((l, i) => `<div class="lap"><span>km ${i + 1}</span><div class="tr"><i class="${l[1] > S.easyCap ? 'hot' : ''}" style="width:${Math.round(l[0] / mx * 100)}%"></i></div><span>${mmss(l[0])}</span><span style="color:${l[1] > S.easyCap ? 'var(--red)' : '#fff'}">${l[1]}</span><span>${l[2]}</span></div>`).join('')}
@@ -366,6 +392,9 @@ function bind() {
   $('wPrev').addEventListener('click', () => { viewWk = Math.max(1, weekInfo(viewWk).wk - 1); selDay = 1; renderWeek(); });
   $('wNext').addEventListener('click', () => { viewWk = Math.min(P.weeks.length, weekInfo(viewWk).wk + 1); selDay = 1; renderWeek(); });
   $('plan').addEventListener('click', e => { const r = e.target.closest('[data-wk]'); if (!r) return; viewWk = +r.dataset.wk; selDay = 1; wPane = 'plan'; renderWeek(); window.scrollTo({top: 0, behavior: 'smooth'}); });
+  $('pain').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = store.pain[todayKey] || {};
+    if (b.dataset.clear) delete store.pain[todayKey]; else { if (b.dataset.part) p.part = b.dataset.part; if (b.dataset.lvl) p.level = +b.dataset.lvl; store.pain[todayKey] = p; }
+    Object.keys(store.pain).filter(k => k < ymd(new Date(today - 60 * DAY))).forEach(k => delete store.pain[k]); save(); renderToday(weekInfo()); });
   $('wSeg').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; wPane = b.dataset.w; renderWeek(); });
   $('wordRib').addEventListener('click', () => showTab('word'));
   $('water').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; store.water[todayKey] = Math.max(0, (store.water[todayKey] || 0) + +b.dataset.w);
@@ -403,12 +432,21 @@ function showTab(t) {
 }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; setTimeout(() => { t.hidden = true; }, 3500); }
 function renderAll() { const wi = weekInfo(); renderToday(wi); renderWord(); renderWeek(); renderFix(); renderRaces(); renderMore(); if (!$('t-data').hidden) renderData(); }
+/* Private Garmin runs (Decision 13): newer than the public file → shown on this phone only. */
+function mergeGarminRuns() {
+  if (!A || !G?.acts?.length) return;
+  const have = new Set((A.activities || []).map(a => a[0] + a[1] + a[2]));
+  const add = G.acts.filter(a => !have.has(a[0] + a[1] + a[2]));
+  A.activities = add.concat(A.activities || []).slice(0, 9);
+  A.runs = Object.assign({}, A.runs || {}, G.runs || {});
+}
 async function boot(first) {
   P = await getJSON('data/program.json', 'run121.program');
   if (!P) { $('oTitle').textContent = 'Open once online to load your plan.'; return; }
   S = settings();
   A = S.dataUrl ? await getJSON(S.dataUrl, 'run121.athlete') : null;
   G = await getGarmin();
+  mergeGarminRuns();
   renderAll();
   if (first) { bind(); let t = 'today'; try { t = sessionStorage.getItem('run121.tab') || 'today'; } catch (e) {} if (!document.getElementById('t-' + t)) t = 'today'; showTab(t); }
 }
