@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.4.1';
+const APP_VERSION = '1.4.2';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -368,6 +368,7 @@ function renderWord() {
 
 /* ---------- MORE ---------- */
 function renderMore() {
+  $('gloss').innerHTML = (P.glossary || []).map(g => `<details class="gl"><summary>${esc(g.q)}</summary><ul>${(g.a || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>${g.eg ? `<p class="eg"><b>Think of it like</b> ${esc(g.eg)}</p>` : ''}</details>`).join('');
   document.querySelectorAll('#lnFilt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === lnF));
   $('learn').innerHTML = (A?.learn || []).filter(l => safeUrl(l[1]) && (lnF === 'all' || l[3] === lnF)).map(l => `<a class="ln" href="${esc(l[1])}" target="_blank" rel="noopener"><span>${esc(l[3])} <em>· ${esc(l[2])}</em></span><b>${esc(l[0])}</b><p>${esc(l[4])}</p></a>`).join('') || '<p class="note">Your coach adds articles every Sunday.</p>';
   $('setup').innerHTML = (A?.setup || []).map(s => `<li><div>${esc(s[0])}<em>${esc(s[2] === 'Claude' ? 'Done by your coach' : s[2])}</em></div><span class="st ${s[1] === 'Done' ? 'done' : 'jay'}">${esc(s[1])}</span></li>`).join('');

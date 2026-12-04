@@ -1,5 +1,5 @@
 {
- "version": "2026-12-03",
+ "version": "2026-12-04",
  "name": "RUN 12:1 · 10K in 15 weeks",
  "defaults": {
   "raceName": "10K",
@@ -982,5 +982,162 @@
  "familyWalk": {
   "goal": "3 km together, easy pace, phones down",
   "note": "Sunday family walk. It counts as easy aerobic time for you and builds the habit at home."
- }
+ },
+ "glossary": [
+  {
+   "q": "The big picture: what are we building?",
+   "a": [
+    "Phase 1 (weeks 1–4) builds your engine, not your speed. Most runs are slow on purpose.",
+    "Easy runs grow the heart, blood vessels and the tiny power plants in your muscles (mitochondria). That is your aerobic base: the ability to run longer while using less effort.",
+    "Speed work comes later (Wednesday intervals, Saturday goal-pace blocks from week 5). Speed sits on top of the base."
+   ],
+   "eg": "Building a house: the foundation (easy runs) goes in first. Nobody sees it, but the second floor (race pace) collapses without it."
+  },
+  {
+   "q": "Why is the easy cap 145 bpm? What is the basis?",
+   "a": [
+    "Your max heart rate is 189 (your watch recorded it on 1 Dec) and your resting heart rate is 60. The gap between them, 129 beats, is your heart-rate reserve.",
+    "145 = 60 + 66% of 129. Easy running is 60–70% of reserve (Karvonen method): 137–150 bpm. 145 sits in the middle.",
+    "Other methods agree or go lower: Strava Zone 2 is 124–153 (145 inside); Daniels easy pace is 123–149 (inside); the first breathing threshold for new runners is about 141; Maffetone's formula gives 126–140.",
+    "So 145 is a ceiling, not a target. It is at the high edge of easy. The talk test overrules it: if you cannot speak a full sentence, slow down or walk, even below 145.",
+    "Your last three runs averaged 164. Every method calls that moderate-to-hard, not easy. That is the weakness we are fixing.",
+    "Full research report with sources: sent in chat on 4 Dec 2026."
+   ],
+   "eg": "A speed limit on a road. 145 is the limit, not the speed you must drive. Driving at 130 is fine; 160 gets you a ticket (fatigue, slow recovery, no base)."
+  },
+  {
+   "q": "How do I do an easy run/walk? What does \"no pace work\" mean?",
+   "a": [
+    "Start walking for the warm-up, then jog very gently.",
+    "When the watch buzzes at 145, walk. When it buzzes again at 130, jog again. Repeat for the whole distance.",
+    "Walking is part of the plan, not failure. Early on you may walk a lot. That is normal and it shrinks over weeks.",
+    "\"No pace work\" means you do not try to run any set speed. The minutes per km are whatever they are. Heart rate is the boss, the clock is not."
+   ],
+   "eg": "Cooking rice on low heat. Turn it down when it starts to boil over (145), back up when it settles (130). Turning it to high only burns it."
+  },
+  {
+   "q": "How do I make the Garmin watch buzz at 145 (and at 130)?",
+   "a": [
+    "On the watch: hold the bottom button (B) › Settings › Activities & Apps › Run › Run Settings › Alerts › Add New › Heart Rate.",
+    "You will see Zone 1, Zone 2… Scroll past the zones to the custom option (likely called \"Custom\"). Set High = 145 and Low = 130. Turn the alert on.",
+    "It is a range alert: it buzzes when you go above 145 (walk) and again when you drop below 130 (run).",
+    "Do not use \"Abnormal Heart Rate Alerts\" under Wrist Heart Rate. That is an all-day health alert, not a running alert.",
+    "If there is no custom option: in Garmin Connect change your Zone 2 to 130–145, then pick Zone 2 as the alert. Tell your coach first, because it changes your zone stats.",
+    "Test it: start a Run, jog until it buzzes."
+   ],
+   "eg": "A car's lane-keeping beep. You do not watch the lines all the time; the beep tells you when to correct."
+  },
+  {
+   "q": "Heart rate zones: what are Zone 1, Zone 2 and the rest?",
+   "a": [
+    "Zones are bands of heart rate, from very easy (Zone 1) to all-out (Zone 5).",
+    "Your Strava zones: Z1 up to 123, Z2 124–153, Z3 154–168, Z4 169–183, Z5 184+.",
+    "Garmin's default zones use % of max heart rate and are narrower. There 145 shows as Zone 3. That is why the plan uses a custom alert at 145 instead of a zone.",
+    "To set zones on Garmin: Garmin Connect app › your watch › User Settings › Heart Rate Zones (menu names can differ). Max 189, resting 60. Basing zones on \"% Heart Rate Reserve\" fits our method best."
+   ],
+   "eg": "The gears of a car. Zone 1–2 is cruising gear: you can drive all day. Zone 4–5 is overtaking gear: powerful but you burn fuel fast."
+  },
+  {
+   "q": "What is cadence? What is a metronome?",
+   "a": [
+    "Cadence = how many steps you take per minute (spm), both feet counted.",
+    "Yours: 150 on 1 Dec, 159 on 4 Dec. Plan goal now: 158.",
+    "A metronome is an app that beeps at a steady rhythm. At 158 it beeps 158 times a minute; you land one foot on each beep.",
+    "Your watch has no metronome, so use a free phone app (App Store: search \"metronome\") and set it to 158."
+   ],
+   "eg": "Cadence is like the gear on a bicycle: a lighter gear means quicker, smaller pedal turns that are easier on the knees. A metronome is the drummer keeping the beat."
+  },
+  {
+   "q": "\"Metronome 158 in 3 × 3 min blocks\": what does it mean? How do I do it?",
+   "a": [
+    "3 × 3 min = three times, for 3 minutes each, turn the metronome on and match your steps to the beat.",
+    "Between blocks, turn it off and run naturally. Total beeping time: 9 minutes.",
+    "Example for a 6 km run: block 1 in km 1, block 2 in km 3, block 3 in km 5.",
+    "How: start the metronome app, keep the phone in a pocket or armband, take shorter, quicker steps so each foot lands on a beep. Do not run faster; just step quicker and shorter.",
+    "Blocks get longer each week (4 × 4 min, then 5 × 5 min) until 158 feels natural."
+   ],
+   "eg": "Learning a song with a click track: practise a few short parts to the beat until your body keeps the rhythm without it."
+  },
+  {
+   "q": "What is the rule of thumb for cadence?",
+   "a": [
+    "Raise cadence about 5% at a time, never in one big jump. 150 › 158 is your +5%.",
+    "Research: running 5–10% above your natural cadence lowers the load on knees and hips (Heiderscheit 2011).",
+    "\"180 steps per minute\" is a myth for beginners. It came from Olympic runners at race speed. Plan later moves you to 162–165.",
+    "Quicker steps should feel lighter, not faster. Pace stays easy."
+   ],
+   "eg": "Going down stairs: small quick steps feel easy on the knees; big jumps land hard."
+  },
+  {
+   "q": "What are A-skips?",
+   "a": [
+    "A warm-up drill: skip forward, driving one knee up to hip height while the other foot does a small hop, then switch.",
+    "Land on the front of the foot under your hip. Arms swing like running.",
+    "Do 2 × 20 m before runs. It wakes up the legs and teaches a quick, light landing.",
+    "Video guide: Marathon Handbook › A-skips (link in the warm-up list)."
+   ],
+   "eg": "The skipping you did as a kid in the schoolyard, just with a higher knee and more control."
+  },
+  {
+   "q": "\"Km 1 is the slowest\": what about km 2, km 3 and so on?",
+   "a": [
+    "Km 1: slowest of the run. Your body is still warming up.",
+    "Km 2 to the second-last km: about the same pace or effort as each other. Steady, no surges.",
+    "Last km: same, or a little quicker only if you feel good and HR stays under 145.",
+    "On easy run/walk days pace jumps around because of walk breaks. That is fine. Keep effort even, not pace.",
+    "Goal: fastest km and slowest km within 20 seconds of each other (on non-walk runs)."
+   ],
+   "eg": "Driving out of a parking lot: slow first, then cruise steadily on the highway. You do not floor it out of the gate and run out of fuel."
+  },
+  {
+   "q": "Pacing: what does \"the last run's gap was 2:01\" mean?",
+   "a": [
+    "Pace = minutes per kilometre. Lower number = faster.",
+    "On 28 Nov your km 1 took 5:39 and your km 5 took 7:40. 7:40 − 5:39 = 2:01. That 2-minute gap is the \"fade\".",
+    "A big gap means you started too fast and paid for it later. The goal is a gap of 20 seconds or less.",
+    "Even pacing is how races are run best: the same speed from start to finish, or a bit faster at the end (\"negative split\")."
+   ],
+   "eg": "Spending your whole salary in the first week, then struggling until payday. Even pacing is a budget."
+  },
+  {
+   "q": "Why don't we chase pace? What is the objective?",
+   "a": [
+    "On easy days the objective is time on your feet at low heart rate. That is what builds the base.",
+    "Chasing a pace in Philippine heat pushes HR into Zone 3–4. You then get tired, recover slowly and build less base. Heat alone slowed your pace about 16% at the same HR on 24 Nov.",
+    "Pace improves on its own: as the base grows, the same 145 bpm carries you faster. That is the real progress marker.",
+    "Speed is trained on purpose on other days: Wednesday intervals and, from week 5, Saturday goal-pace blocks at 6:45–6:50 /km."
+   ],
+   "eg": "Saving money: small steady deposits (easy runs) grow the account. Withdrawing everything for a big purchase every day (hard runs) leaves nothing to grow."
+  },
+  {
+   "q": "\"Finish feeling like you could do more\" and \"aerobic base\": what do they mean?",
+   "a": [
+    "At the end of an easy run you should feel you could keep going another 10–20 minutes. Not wrecked, not gasping.",
+    "That proves the run stayed easy, and you recover by tomorrow so you can train again.",
+    "Aerobic = with oxygen. Your aerobic base is how much running your body can do using oxygen comfortably, without building up the burn.",
+    "A bigger base means: lower HR at the same pace, faster pace at the same HR, and a 10K that feels controlled."
+   ],
+   "eg": "Leaving a buffet satisfied, not stuffed. You can come back tomorrow."
+  },
+  {
+   "q": "What was the tip about walk breaks and Phase 2?",
+   "a": [
+    "Tip: \"Treat the walk breaks as part of the plan. If you keep to 145, the long run builds the base you need, and the harder work starts in Phase 2.\"",
+    "Meaning: walking when the watch buzzes is the plan working, not a weakness. Holding back now is the training.",
+    "Phase 2 (weeks 5–8) adds harder Wednesday intervals and Saturday blocks at goal pace. Those work much better on top of a solid base.",
+    "Research: run/walk finishers in a marathon trial had about the same finish times as runners who never walked, with less muscle pain and fatigue (Hottenrott 2016)."
+   ],
+   "eg": "Charging a phone to 100% before a long trip. If you leave at 40% because you are impatient, it dies halfway."
+  },
+  {
+   "q": "What is a tempo run?",
+   "a": [
+    "A tempo run is \"comfortably hard\": you can say a few words but not full sentences, held for about 20 minutes.",
+    "For you that would be roughly 160–170 bpm, above the easy cap. It trains the body to hold a faster pace longer.",
+    "Your plan has no pure tempo runs in Phase 1. The tempo-like sessions are the Saturday goal-pace blocks (6:45–6:50 /km) from week 5 and the 5 km continuous run in week 11.",
+    "Easy run = can talk in full sentences. Tempo = a few words. Intervals = one or two words."
+   ],
+   "eg": "Driving on the expressway at a firm, steady speed: faster than city cruising, but not racing."
+  }
+ ]
 }
