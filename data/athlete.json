@@ -1,12 +1,36 @@
 {
- "updated": "2026-12-04T19:24:00+08:00",
+ "updated": "2026-12-05T08:24:04+08:00",
  "source": "Garmin watch (HR from Garmin Connect). Blank HR = recorded on the phone without the watch.",
  "kpi": {
-  "runKmWeek": 6.5,
+  "runKmWeek": 12.5,
   "best5k": "34:16",
-  "avgRunHR": 164
+  "avgRunHR": 162
  },
  "activities": [
+  [
+   "5 Dec",
+   "Walk",
+   1.41,
+   "14:42 /km",
+   132,
+   106,
+   1244,
+   26.8,
+   6,
+   ""
+  ],
+  [
+   "5 Dec",
+   "Run",
+   6.0,
+   "7:31 /km",
+   161,
+   155,
+   2709,
+   25.7,
+   101,
+   "2026-12-05"
+  ],
   [
    "4 Dec",
    "Walk",
@@ -90,43 +114,9 @@
    25.1,
    39,
    ""
-  ],
-  [
-   "27 Nov",
-   "Walk",
-   1.25,
-   "12:31 /km",
-   "",
-   "",
-   939,
-   27.1,
-   "",
-   ""
-  ],
-  [
-   "26 Nov",
-   "Walk",
-   6.57,
-   "12:35 /km",
-   "",
-   "",
-   4961,
-   32.0,
-   "",
-   ""
   ]
  ],
  "runsHR": [
-  {
-   "d": "28 Nov · 24°C",
-   "hr": [
-    152,
-    166,
-    172,
-    175,
-    176
-   ]
-  },
   {
    "d": "1 Dec · 28°C",
    "hr": [
@@ -143,6 +133,17 @@
     151,
     168
    ]
+  },
+  {
+   "d": "5 Dec · 25°C",
+   "hr": [
+    148,
+    154,
+    155,
+    168,
+    175,
+    167
+   ]
   }
  ],
  "fiveK": [
@@ -157,6 +158,10 @@
   [
    "1 Dec",
    2123
+  ],
+  [
+   "5 Dec",
+   2181
   ]
  ],
  "splits": {
@@ -480,6 +485,53 @@
   }
  },
  "runs": {
+  "2026-12-05": {
+   "d": "5 Dec",
+   "when": "6:37 AM",
+   "km": 6.0,
+   "time": 2709,
+   "pace": "7:31",
+   "hr": 161,
+   "max": 182,
+   "cad": 155,
+   "re": 101,
+   "temp": 24.8,
+   "feels": 25.7,
+   "hum": 87,
+   "laps": [
+    [
+     373,
+     148,
+     165
+    ],
+    [
+     457,
+     154,
+     153
+    ],
+    [
+     474,
+     155,
+     155
+    ],
+    [
+     450,
+     168,
+     156
+    ],
+    [
+     429,
+     175,
+     158
+    ],
+    [
+     541,
+     167,
+     144
+    ]
+   ],
+   "read": "Avg HR 161 is well over the 145 easy cap, climbing from 148 in km 1 to 175 in km 5. Pace faded from 6:13 in km 1 to 9:01 in km 6, and cadence 155 sat under the 158 goal, dropping to 144 at the end."
+  },
   "2026-12-04": {
    "d": "4 Dec",
    "when": "4:58 PM",
@@ -548,48 +600,6 @@
     ]
    ],
    "read": "Started 6:12, then a walk break in km 2. HR climbed to 180 by km 4 and stayed there: too hard for an easy day. Cadence 150 vs 158 goal."
-  },
-  "2026-11-28": {
-   "d": "28 Nov",
-   "when": "6:11 AM",
-   "km": 5.0,
-   "time": 2018,
-   "pace": "6:43",
-   "hr": 169,
-   "max": 186,
-   "cad": 156,
-   "re": 139,
-   "temp": 23.6,
-   "feels": 25.2,
-   "hum": 92,
-   "laps": [
-    [
-     339,
-     152,
-     160
-    ],
-    [
-     381,
-     166,
-     154
-    ],
-    [
-     424,
-     172,
-     156
-    ],
-    [
-     451,
-     175,
-     154
-    ],
-    [
-     460,
-     176,
-     159
-    ]
-   ],
-   "read": "Fastest 5K (34:16) but km 1 at 5:39 was 2:01 faster than km 5. Classic fast start, big fade. HR over cap from km 2."
   }
  }
 }
