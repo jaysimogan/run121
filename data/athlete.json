@@ -479,6 +479,84 @@
     "Calf raises 2 × 15 to keep the habit.",
     "Lights out 9:30 PM. Watch on your wrist tonight."
    ]
+  },
+  "2026-12-09": {
+   "tag": "Easy",
+   "title": "Easy run done (moved from Tue)",
+   "body": "Tuesday's easy run, done today: 2.0 km, avg HR 150, cadence 160. Intervals move to Thursday.",
+   "fixes": [
+    "easy",
+    "cad"
+   ],
+   "steps": [
+    "Done. Log water and sleep.",
+    "Lights out 9:15 PM. Intervals tomorrow 5 AM."
+   ]
+  },
+  "2026-12-10": {
+   "tag": "Quality",
+   "title": "Intervals (moved from Wed)",
+   "fixes": [
+    "vo2",
+    "vig",
+    "fade"
+   ],
+   "body": "3 × 1 km at 6:50/km, 2 min walk between. About 3 km total.",
+   "steps": [
+    "Warm-up: 10 min easy + A-skips.",
+    "Main: 3 × 1 km at 6:50/km, 2 min walk between.",
+    "Cool-down: 10 min easy jog or walk.",
+    "Stop at once for chest pain, dizziness or palpitations."
+   ]
+  },
+  "2026-12-11": {
+   "tag": "Strength",
+   "title": "Strength B. 30–40 min (moved from Thu)",
+   "fixes": [
+    "str"
+   ],
+   "body": "Phase 1 Foundation. No run today. Log it on the watch as Strength.",
+   "steps": [
+    "5–8 min: brisk walk, leg swings, walking lunges, 15 calf raises, 10 bridges, A-skips. No static stretching before runs.",
+    "Squat: 3 × 12",
+    "Reverse lunge: 2 × 8 / leg",
+    "Glute bridge: 3 × 12",
+    "Calf raise, 3 s down: 3 × 15",
+    "Side-lying hip abduction: 2 × 15",
+    "Plank: 3 × 30 s",
+    "Side plank: 2 × 20 s",
+    "Calves first. Never skip them."
+   ]
+  },
+  "2026-12-12": {
+   "tag": "Recovery",
+   "title": "Recovery run 1.5 km (moved from Fri)",
+   "fixes": [
+    "easy",
+    "cad"
+   ],
+   "body": "Very easy. Heart rate ≤ 140. Walk whenever it climbs.",
+   "steps": [
+    "Km 1 slowest.",
+    "Cadence: Phone metronome 158 in 4 × 4 min blocks.",
+    "Done when you feel better than when you started."
+   ]
+  },
+  "2026-12-13": {
+   "tag": "Long",
+   "title": "Long run 6.5 km (moved from Sat)",
+   "fixes": [
+    "easy",
+    "fade",
+    "heat"
+   ],
+   "body": "Easy run/walk, no pace work. About 55 min. Sunday rest is used this week; walk with the family after if you can, HR under 130.",
+   "steps": [
+    "Out by 5:00 AM. First third ≤ 145.",
+    "Easy run/walk, no pace work.",
+    "Water before and after.",
+    "Sweat test: weigh before and after, note water drunk."
+   ]
   }
  },
  "runs": {
