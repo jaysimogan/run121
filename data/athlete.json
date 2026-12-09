@@ -242,12 +242,12 @@
    "date": "2027-01-24",
    "name": "Great UP Run · UP Diliman",
    "type": "Race",
-   "status": "Not registered",
-   "note": "5K time test or easy 10K rehearsal.",
+   "status": "Declined",
+   "note": "Declined by Jay. Run & Walk for a Cause is the first major event.",
    "url": "https://raceroster.com/events/2027/141802/the-great-up-run-2027",
-   "action": true,
+   "action": false,
    "mode": "On-site",
-   "qual": true,
+   "qual": false,
    "why": "5K and 10K open to all. Your 5K 34:16 fits; run the 5K as a time test."
   },
   {
@@ -261,6 +261,18 @@
    "mode": "On-site",
    "qual": true,
    "why": "40-min cut-off. Your best 5K is 34:16, a 5:44 buffer."
+  },
+  {
+   "date": "2027-01-31",
+   "name": "Run & Walk for a Cause 5K · Rotary End Polio",
+   "type": "Race",
+   "status": "First major event · register",
+   "note": "Sun 4:00 AM start. 5K time test. Target 32:30–33:00, even splits.",
+   "url": "https://forms.gle/JoiFEegM4Jg7Tr4G6",
+   "action": true,
+   "mode": "On-site",
+   "qual": true,
+   "why": "Close to home, cool 4 AM start, lands right after the week-8 deload. A fair test of 9 weeks of base. ₱999 (5K) includes shirt, bib, medal, sling bag."
   },
   {
    "date": "2027-02-07",
@@ -455,6 +467,11 @@
  ],
  "prompts": [
   [
+   "Register: Run & Walk for a Cause 5K (₱999)",
+   "First major event, Sun 31 Jan, 4:00 AM. Pick 5 km. Pay by GCash as the form says.",
+   "https://forms.gle/JoiFEegM4Jg7Tr4G6"
+  ],
+  [
    "Last Garmin step: add your key to the sync script (1 min)",
    "Apps Script › Project Settings › Script properties › GARMIN_API_KEY. Use a NEW key; delete the old one first.",
    "https://script.google.com/home/projects/1ZOQr9q456rCJCE-LqyxMfVg3y6ck8MsmVYewg5_bSKBM3fUEY42nQm7M/settings"
@@ -556,6 +573,107 @@
     "Easy run/walk, no pace work.",
     "Water before and after.",
     "Sweat test: weigh before and after, note water drunk."
+   ]
+  },
+  "2027-01-25": {
+   "tag": "Strength",
+   "title": "Strength A, light. Race week.",
+   "body": "Race on Sunday. Half the sets, same moves. Stop fresh, not tired.",
+   "fixes": [
+    "str"
+   ],
+   "steps": [
+    "Warm-up 5 min.",
+    "Every exercise: 1–2 sets only.",
+    "Calf raises 2 × 15. Never skip them.",
+    "No new exercises this week."
+   ]
+  },
+  "2027-01-26": {
+   "tag": "Easy",
+   "title": "Easy run 3 km",
+   "body": "Heart rate ≤ 145. Race week: nothing to prove.",
+   "fixes": [
+    "easy",
+    "cad"
+   ],
+   "steps": [
+    "Km 1 slowest.",
+    "Phone metronome 162 for the middle km.",
+    "Finish with 4 × 20 s strides at race feel, walk back between."
+   ]
+  },
+  "2027-01-27": {
+   "tag": "Quality",
+   "title": "Race sharpener",
+   "body": "Short and sharp. Taste race pace, then go home.",
+   "fixes": [
+    "fade",
+    "vig"
+   ],
+   "steps": [
+    "Warm-up: 10 min easy + A-skips.",
+    "3 × 1 km at 6:30–6:35/km, 2 min walk between.",
+    "Each km EVEN. Km 1 must not be the fastest.",
+    "Cool-down: 10 min easy walk."
+   ]
+  },
+  "2027-01-28": {
+   "tag": "Strength",
+   "title": "Mobility only. No strength.",
+   "body": "3 days to race. Keep the legs fresh.",
+   "fixes": [
+    "str",
+    "sleep"
+   ],
+   "steps": [
+    "10 min: leg swings, hip circles, calf stretch after a walk.",
+    "Foam roll calves and quads 5 min.",
+    "Lights out 9:15 PM."
+   ]
+  },
+  "2027-01-29": {
+   "tag": "Recovery",
+   "title": "Shakeout 2 km + kit check",
+   "body": "Very easy. Heart rate ≤ 140.",
+   "fixes": [
+    "easy",
+    "sleep"
+   ],
+   "steps": [
+    "2 km easy + 3 × 20 s strides.",
+    "Pin the bib to the shirt tonight.",
+    "Charge the watch. Test the 145 alert is OFF for race mode."
+   ]
+  },
+  "2027-01-30": {
+   "tag": "Rest",
+   "title": "Rest. Lay out your kit.",
+   "body": "Race tomorrow at 4:00 AM. Legs up, hydrate, early dinner you know.",
+   "fixes": [
+    "sleep"
+   ],
+   "steps": [
+    "Water: normal plan + 1 extra tumbler by 4 PM.",
+    "Dinner by 6:30 PM, nothing new.",
+    "Alarm 2:30 AM. Lights out 8:30 PM.",
+    "Shoes, socks, bib, watch, cap, water bottle by the door."
+   ]
+  },
+  "2027-01-31": {
+   "tag": "RACE",
+   "title": "RACE: Run & Walk for a Cause 5K",
+   "body": "Km 1 at 6:45. Km 2–4 at 6:30–6:35. Km 5: empty the tank. HR ≤ 170 until km 4.",
+   "fixes": [
+    "fade",
+    "easy"
+   ],
+   "steps": [
+    "Wake 2:30 AM. Tumbler of water + light breakfast you tested.",
+    "Arrive 3:15 AM. 10 min walk + drills + 4 strides.",
+    "Start mid-pack, not front. Km 1 is a warm-up.",
+    "Win the second half: it must be equal or faster than the first.",
+    "After: 2 km easy walk-jog cool-down. Hebrews 12:1."
    ]
   }
  },
