@@ -1,12 +1,24 @@
 {
- "updated": "2026-12-05T08:24:04+08:00",
+ "updated": "2026-12-09T19:23:47+08:00",
  "source": "Garmin watch (HR from Garmin Connect). Blank HR = recorded on the phone without the watch.",
  "kpi": {
-  "runKmWeek": 12.5,
+  "runKmWeek": 2.0,
   "best5k": "34:16",
-  "avgRunHR": 162
+  "avgRunHR": 156
  },
  "activities": [
+  [
+   "9 Dec",
+   "Run",
+   2.0,
+   "6:43 /km",
+   150,
+   160,
+   809,
+   31.5,
+   18,
+   "2026-12-09"
+  ],
   [
    "5 Dec",
    "Walk",
@@ -102,31 +114,9 @@
    25.2,
    139,
    "2026-11-28"
-  ],
-  [
-   "28 Nov",
-   "Walk",
-   6.54,
-   "12:44 /km",
-   120,
-   115,
-   4999,
-   25.1,
-   39,
-   ""
   ]
  ],
  "runsHR": [
-  {
-   "d": "1 Dec · 28°C",
-   "hr": [
-    156,
-    150,
-    170,
-    181,
-    180
-   ]
-  },
   {
    "d": "4 Dec · 30°C",
    "hr": [
@@ -143,6 +133,13 @@
     168,
     175,
     167
+   ]
+  },
+  {
+   "d": "9 Dec · 31°C",
+   "hr": [
+    141,
+    158
    ]
   }
  ],
@@ -485,6 +482,33 @@
   }
  },
  "runs": {
+  "2026-12-09": {
+   "d": "9 Dec",
+   "when": "4:51 PM",
+   "km": 2.0,
+   "time": 809,
+   "pace": "6:43",
+   "hr": 150,
+   "max": 169,
+   "cad": 160,
+   "re": 18,
+   "temp": 31.1,
+   "feels": 31.5,
+   "hum": 55,
+   "laps": [
+    [
+     384,
+     141,
+     161
+    ],
+    [
+     435,
+     158,
+     160
+    ]
+   ],
+   "read": "Avg HR 150 sat just over the 145 easy cap, rising from 141 in km 1 to 158 in km 2 in 31°C heat. Pace faded from 6:24 in km 1 to 7:15 in km 2, while cadence 160 beat the 158 goal."
+  },
   "2026-12-05": {
    "d": "5 Dec",
    "when": "6:37 AM",
@@ -558,48 +582,6 @@
     ]
    ],
    "read": "Avg HR 157 is over the 145 easy cap, climbing from 151 in km 1 to 168 in the last half km. Pace faded from 6:30 to 7:03/km, but cadence 159 hit the 158 goal."
-  },
-  "2026-12-01": {
-   "d": "1 Dec",
-   "when": "5:32 PM",
-   "km": 5.01,
-   "time": 2128,
-   "pace": "7:05",
-   "hr": 167,
-   "max": 189,
-   "cad": 150,
-   "re": 136,
-   "temp": 28,
-   "feels": 27.7,
-   "hum": 74,
-   "laps": [
-    [
-     372,
-     156,
-     155
-    ],
-    [
-     482,
-     150,
-     139
-    ],
-    [
-     417,
-     170,
-     146
-    ],
-    [
-     419,
-     180,
-     159
-    ],
-    [
-     433,
-     180,
-     154
-    ]
-   ],
-   "read": "Started 6:12, then a walk break in km 2. HR climbed to 180 by km 4 and stayed there: too hard for an easy day. Cadence 150 vs 158 goal."
   }
  }
 }
