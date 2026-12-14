@@ -1,789 +1,789 @@
 {
-  "updated": "2026-12-14T19:25:00+08:00",
-  "source": "Garmin watch (HR from Garmin Connect). Blank HR = recorded on the phone without the watch.",
-  "kpi": {
-    "runKmWeek": 0.0,
-    "best5k": "34:16",
-    "avgRunHR": 157
+ "updated": "2026-12-14T19:25:00+08:00",
+ "source": "Garmin watch (HR from Garmin Connect). Blank HR = recorded on the phone without the watch.",
+ "kpi": {
+  "runKmWeek": 0.0,
+  "best5k": "34:16",
+  "avgRunHR": 157
+ },
+ "activities": [
+  [
+   "14 Dec",
+   "Walk",
+   5.0,
+   "12:07 /km",
+   99,
+   114,
+   3637,
+   30.7,
+   9,
+   ""
+  ],
+  [
+   "11 Dec",
+   "Run",
+   3.0,
+   "6:45 /km",
+   160,
+   154,
+   1219,
+   30.4,
+   43,
+   "2026-12-11"
+  ],
+  [
+   "9 Dec",
+   "Run",
+   2.0,
+   "6:43 /km",
+   150,
+   160,
+   809,
+   31.5,
+   18,
+   "2026-12-09"
+  ],
+  [
+   "5 Dec",
+   "Walk",
+   1.41,
+   "14:42 /km",
+   132,
+   106,
+   1244,
+   26.8,
+   6,
+   ""
+  ],
+  [
+   "5 Dec",
+   "Run",
+   6.0,
+   "7:31 /km",
+   161,
+   155,
+   2709,
+   25.7,
+   101,
+   "2026-12-05"
+  ],
+  [
+   "4 Dec",
+   "Walk",
+   4.56,
+   "13:18 /km",
+   116,
+   109,
+   3640,
+   28.3,
+   12,
+   ""
+  ],
+  [
+   "4 Dec",
+   "Run",
+   1.52,
+   "6:42 /km",
+   157,
+   159,
+   612,
+   30.0,
+   19,
+   "2026-12-04"
+  ],
+  [
+   "3 Dec",
+   "Walk",
+   5.01,
+   "11:52 /km",
+   101,
+   114,
+   3567,
+   27.9,
+   9,
+   ""
+  ],
+  [
+   "2 Dec",
+   "Walk",
+   5.02,
+   "11:52 /km",
+   104,
+   116,
+   3570,
+   30.7,
+   9,
+   ""
+  ]
+ ],
+ "runsHR": [
+  {
+   "d": "5 Dec · 25°C",
+   "hr": [
+    148,
+    154,
+    155,
+    168,
+    175,
+    167
+   ]
   },
-  "activities": [
-    [
-      "14 Dec",
-      "Walk",
-      5.0,
-      "12:07 /km",
-      99,
-      114,
-      3637,
-      30.7,
-      9,
-      ""
-    ],
-    [
-      "11 Dec",
-      "Run",
-      3.0,
-      "6:45 /km",
-      160,
-      154,
-      1219,
-      30.4,
-      43,
-      "2026-12-11"
-    ],
-    [
-      "9 Dec",
-      "Run",
-      2.0,
-      "6:43 /km",
-      150,
-      160,
-      809,
-      31.5,
-      18,
-      "2026-12-09"
-    ],
-    [
-      "5 Dec",
-      "Walk",
-      1.41,
-      "14:42 /km",
-      132,
-      106,
-      1244,
-      26.8,
-      6,
-      ""
-    ],
-    [
-      "5 Dec",
-      "Run",
-      6.0,
-      "7:31 /km",
-      161,
-      155,
-      2709,
-      25.7,
-      101,
-      "2026-12-05"
-    ],
-    [
-      "4 Dec",
-      "Walk",
-      4.56,
-      "13:18 /km",
-      116,
-      109,
-      3640,
-      28.3,
-      12,
-      ""
-    ],
-    [
-      "4 Dec",
-      "Run",
-      1.52,
-      "6:42 /km",
-      157,
-      159,
-      612,
-      30.0,
-      19,
-      "2026-12-04"
-    ],
-    [
-      "3 Dec",
-      "Walk",
-      5.01,
-      "11:52 /km",
-      101,
-      114,
-      3567,
-      27.9,
-      9,
-      ""
-    ],
-    [
-      "2 Dec",
-      "Walk",
-      5.02,
-      "11:52 /km",
-      104,
-      116,
-      3570,
-      30.7,
-      9,
-      ""
-    ]
-  ],
-  "runsHR": [
-    {
-      "d": "5 Dec · 25°C",
-      "hr": [
-        148,
-        154,
-        155,
-        168,
-        175,
-        167
-      ]
-    },
-    {
-      "d": "9 Dec · 31°C",
-      "hr": [
-        141,
-        158
-      ]
-    },
-    {
-      "d": "11 Dec · 30°C",
-      "hr": [
-        150,
-        163,
-        165
-      ]
-    }
-  ],
-  "fiveK": [
-    [
-      "24 Nov",
-      2395
-    ],
-    [
-      "28 Nov",
-      2056
-    ],
-    [
-      "1 Dec",
-      2123
-    ],
-    [
-      "5 Dec",
-      2181
-    ]
-  ],
-  "splits": {
-    "d": "1 Dec",
-    "laps": [
-      [
-        1,
-        372,
-        156
-      ],
-      [
-        2,
-        482,
-        150
-      ],
-      [
-        3,
-        417,
-        170
-      ],
-      [
-        4,
-        419,
-        181
-      ],
-      [
-        5,
-        433,
-        180
-      ]
-    ]
+  {
+   "d": "9 Dec · 31°C",
+   "hr": [
+    141,
+    158
+   ]
   },
-  "weakness": {
-    "easy": {
-      "latest": "168 bpm",
-      "status": "Red"
-    },
-    "fade": {
-      "latest": "2:01",
-      "status": "Red"
-    },
-    "vo2": {
-      "latest": "35",
-      "status": "Amber"
-    },
-    "cad": {
-      "latest": "150 spm",
-      "status": "Red"
-    },
-    "heat": {
-      "latest": "16.5%",
-      "status": "Amber"
-    },
-    "sleep": {
-      "latest": "No data yet",
-      "status": "Amber"
-    },
-    "vig": {
-      "latest": "41 min",
-      "status": "Amber"
-    },
-    "str": {
-      "latest": "0",
-      "status": "Red"
-    }
-  },
-  "events": [
-    {
-      "date": "2026-12-07",
-      "name": "RUN as ONE 8th entry closes (4 PM PH)",
-      "type": "Deadline",
-      "status": "Optional",
-      "note": "Virtual 21.1 km total, 12–20 Dec. ¥1,500.",
-      "url": "https://tmf-virtualrun.jp/en/event/0000000130",
-      "action": true,
-      "mode": "Virtual",
-      "qual": true,
-      "why": "21.1 km total over 9 days, any pace. Plan weeks 2–3 already give you 13–14 km a week."
-    },
-    {
-      "date": "2027-01-24",
-      "name": "Great UP Run · UP Diliman",
-      "type": "Race",
-      "status": "Declined",
-      "note": "Declined by Jay. Run & Walk for a Cause is the first major event.",
-      "url": "https://raceroster.com/events/2027/141802/the-great-up-run-2027",
-      "action": false,
-      "mode": "On-site",
-      "qual": false,
-      "why": "5K and 10K open to all. Your 5K 34:16 fits; run the 5K as a time test."
-    },
-    {
-      "date": "2027-01-25",
-      "name": "Kasumigaura 5K entry closes",
-      "type": "Deadline",
-      "status": "Register now",
-      "note": "¥6,000. First come, 1,000 slots.",
-      "url": "https://runjapan.jp/entry/runtes/smp/competitiondetail.do?raceId=E339710&div=1",
-      "action": true,
-      "mode": "On-site",
-      "qual": true,
-      "why": "40-min cut-off. Your best 5K is 34:16, a 5:44 buffer."
-    },
-    {
-      "date": "2027-01-31",
-      "name": "Run & Walk for a Cause 5K · Rotary End Polio",
-      "type": "Race",
-      "status": "First major event · register",
-      "note": "Sun 4:00 AM start. 5K time test. Target 32:30–33:00, even splits.",
-      "url": "https://forms.gle/JoiFEegM4Jg7Tr4G6",
-      "action": true,
-      "mode": "On-site",
-      "qual": true,
-      "why": "Close to home, cool 4 AM start, lands right after the week-8 deload. A fair test of 9 weeks of base. ₱999 (5K) includes shirt, bib, medal, sling bag."
-    },
-    {
-      "date": "2027-02-07",
-      "name": "ArmyNavy Run 10K · Makati",
-      "type": "Race",
-      "status": "Not registered",
-      "note": "Rehearsal. HR under 150 to km 5.",
-      "url": "https://raceroster.com/events/2027/141363/armynavy-run-2027",
-      "action": true,
-      "mode": "On-site",
-      "qual": true,
-      "why": "10K open to all. It falls in plan week 10: by then your long run is 9.5 km."
-    },
-    {
-      "date": "2027-02-08",
-      "name": "Virtual Tokyo Marathon window opens",
-      "type": "Virtual",
-      "status": "Not registered",
-      "note": "42.2 km total by 7 Mar.",
-      "url": "https://runentry.onetokyo.org/en/event/schedule/01kgetzyv9sypyhj0qxr652g8r",
-      "action": true,
-      "mode": "Virtual",
-      "qual": true,
-      "why": "42.2 km total in 28 days. Plan weeks 11–14 give you about 80 km, so it completes itself."
-    },
-    {
-      "date": "2027-03-14",
-      "name": "10K target",
-      "type": "Goal",
-      "status": "Locked",
-      "note": "65–70 min, even splits.",
-      "url": "",
-      "action": false,
-      "mode": "On-site",
-      "qual": true,
-      "why": "Your goal race. Plan built for 65–70 min."
-    },
-    {
-      "date": "2027-04-18",
-      "name": "Kasumigaura 5K · Tsuchiura, Japan",
-      "type": "Race",
-      "status": "Not registered",
-      "note": "10:30 JST start, 40-min cut-off.",
-      "url": "https://runjapan.jp/entry/runtes/smp/competitiondetail.do?raceId=E339710&div=1",
-      "action": true,
-      "mode": "On-site",
-      "qual": true,
-      "why": "40-min cut-off. Your best 5K is 34:16, a 5:44 buffer. Heat in April Japan ~15°C helps."
-    }
-  ],
-  "readiness": null,
-  "readinessHistory": [],
-  "readinessSource": "Garmin sleep, Body Battery and resting HR arrive here every morning once the private sync is switched on (More › Garmin sync).",
-  "setup": [
-    [
-      "Max HR 189 + zones (Garmin and Strava)",
-      "Done",
-      "Claude"
-    ],
-    [
-      "Sleep window, 4:50 AM alarm, HR alerts, Pulse Ox",
-      "Done",
-      "Claude"
-    ],
-    [
-      "Garmin → Strava link",
-      "Done",
-      "Claude"
-    ],
-    [
-      "Strava: hide start/end of every activity (400 m)",
-      "Done",
-      "Claude"
-    ],
-    [
-      "Garmin Personal API key (active to 1 Dec 2027)",
-      "Done",
-      "Claude"
-    ],
-    [
-      "Auto Lap 1 km (verified from per-km laps)",
-      "Done",
-      "Claude"
-    ],
-    [
-      "Garmin sync script + private app link",
-      "Jay · 5 min once",
-      "Script is installed. Only you can paste a key and tap Allow on Google. Then it runs itself twice a day."
-    ],
-    [
-      "Replace the Garmin key (it was pasted in a sheet)",
-      "Jay · 3 min",
-      "Garmin Connect web › Personal API Key › Delete › Create Key › paste ONLY into Apps Script › Script properties."
-    ],
-    [
-      "Run HR alert at 145",
-      "Jay · 1 min",
-      "Watch: Run › Settings › Alerts › Heart Rate › Custom › High 145."
-    ],
-    [
-      "Metronome app at 158 bpm",
-      "Jay · 1 min",
-      "Watch has no metronome. App Store: search 'metronome'."
-    ],
-    [
-      "Wear the watch to bed every night",
-      "Jay · nightly",
-      "Monitor tab checks this automatically."
-    ],
-    [
-      "App on Home Screen (Chrome)",
-      "Jay · 1 min",
-      "Chrome › Share icon in address bar › Add to Home Screen."
-    ],
-    [
-      "Running shoes in Strava",
-      "Jay · tell model",
-      "Claude adds them."
-    ]
-  ],
-  "learn": [
-    [
-      "Running State · latest articles",
-      "https://www.runningstate.com/",
-      "Running State (Jay's pick)",
-      "Running",
-      "Jay's chosen source. New tips on training, recovery and health for runners."
-    ],
-    [
-      "What's a good VO2 max for your age",
-      "https://www.runningstate.com/whats-a-good-vo2-max-for-your-age/",
-      "Running State",
-      "Running",
-      "Your 35 = top of 'Average' for men 40–49; Garmin says 'Poor' below 38.5. Target 38–40."
-    ],
-    [
-      "Tips for running a half marathon without stopping",
-      "https://www.runningstate.com/tips-for-running-a-half-marathon-without-stopping/",
-      "Running State",
-      "Running",
-      "Strength, low-HR long runs, heat and taper basics."
-    ],
-    [
-      "Why discipline beats motivation (podcast)",
-      "https://www.buzzsprout.com/2384415/episodes/18994281-12-months-to-marathon-episode-90-why-discipline-always-beats-motivation",
-      "12 Months to Marathon",
-      "Running",
-      "Show up on the days you don't feel like it."
-    ],
-    [
-      "The Morning Shakeout (weekly)",
-      "https://themorningshakeout.substack.com",
-      "Mario Fraioli",
-      "Running",
-      "A coach's weekly notes on training and mindset."
-    ],
-    [
-      "Training and nutrition",
-      "https://www.cyclingweekly.com/fitness",
-      "Cycling Weekly",
-      "Cycling",
-      "Fresh rides, fuelling and training tips. Updated daily."
-    ],
-    [
-      "Joe Friel: science-based training for older athletes",
-      "https://www.buzzsprout.com/813266/episodes/15427344-episode-205-joe-friel-on-science-based-training-for-older-athletes-part-2",
-      "Time-Crunched Cyclist",
-      "Cycling",
-      "Intensity and recovery for riders 40+."
-    ],
-    [
-      "Habits of successful athletes",
-      "https://www.trainerroad.com/blog/habits-and-traits-of-successful-athletes-with-usacs-jim-miller-ask-a-cycling-coach-344/",
-      "TrainerRoad",
-      "Cycling",
-      "Consistency habits that carry over to running."
-    ],
-    [
-      "Walking for health",
-      "https://www.health.harvard.edu/exercise-and-fitness/walking-for-health",
-      "Harvard Health",
-      "Walking",
-      "Free, low-risk cardio. Your family walks count."
-    ],
-    [
-      "Walking",
-      "https://nutritionsource.hsph.harvard.edu/walking/",
-      "Harvard Nutrition Source",
-      "Walking",
-      "What the research says about daily steps and pace."
-    ]
-  ],
-  "prompts": [
-    [
-      "Register: Run & Walk for a Cause 5K (₱999)",
-      "First major event, Sun 31 Jan, 4:00 AM. Pick 5 km. Pay by GCash as the form says.",
-      "https://forms.gle/JoiFEegM4Jg7Tr4G6"
-    ],
-    [
-      "Last Garmin step: add your key to the sync script (1 min)",
-      "Apps Script › Project Settings › Script properties › GARMIN_API_KEY. Use a NEW key; delete the old one first.",
-      "https://script.google.com/home/projects/1ZOQr9q456rCJCE-LqyxMfVg3y6ck8MsmVYewg5_bSKBM3fUEY42nQm7M/settings"
-    ],
-    [
-      "Doctor's OK before hard intervals (30 Dec)",
-      "Get your doctor's go-ahead for hard intervals. Until then, Wednesdays stay moderate.",
-      ""
-    ]
-  ],
-  "overrides": {
-    "2026-12-02": {
-      "tag": "Rest",
-      "title": "Rest. No intervals this week.",
-      "body": "You ran 5 km hard on Tuesday (avg HR 167). Intervals start next week. Walk 20–30 min easy if you want.",
-      "fixes": [
-        "easy",
-        "sleep"
-      ],
-      "steps": [
-        "Easy walk only, heart rate under 120.",
-        "Calf raises 2 × 15 to keep the habit.",
-        "Lights out 9:30 PM. Watch on your wrist tonight."
-      ]
-    },
-    "2026-12-09": {
-      "tag": "Easy",
-      "title": "Easy run done (moved from Tue)",
-      "body": "Tuesday's easy run, done today: 2.0 km, avg HR 150, cadence 160. Intervals move to Thursday.",
-      "fixes": [
-        "easy",
-        "cad"
-      ],
-      "steps": [
-        "Done. Log water and sleep.",
-        "Lights out 9:15 PM. Intervals tomorrow 5 AM."
-      ]
-    },
-    "2026-12-10": {
-      "tag": "Quality",
-      "title": "Intervals (moved from Wed)",
-      "fixes": [
-        "vo2",
-        "vig",
-        "fade"
-      ],
-      "body": "3 × 1 km at 6:50/km, 2 min walk between. About 3 km total.",
-      "steps": [
-        "Warm-up: 10 min easy + A-skips.",
-        "Main: 3 × 1 km at 6:50/km, 2 min walk between.",
-        "Cool-down: 10 min easy jog or walk.",
-        "Stop at once for chest pain, dizziness or palpitations."
-      ]
-    },
-    "2026-12-11": {
-      "tag": "Strength",
-      "title": "Strength B. 30–40 min (moved from Thu)",
-      "fixes": [
-        "str"
-      ],
-      "body": "Phase 1 Foundation. No run today. Log it on the watch as Strength.",
-      "steps": [
-        "5–8 min: brisk walk, leg swings, walking lunges, 15 calf raises, 10 bridges, A-skips. No static stretching before runs.",
-        "Squat: 3 × 12",
-        "Reverse lunge: 2 × 8 / leg",
-        "Glute bridge: 3 × 12",
-        "Calf raise, 3 s down: 3 × 15",
-        "Side-lying hip abduction: 2 × 15",
-        "Plank: 3 × 30 s",
-        "Side plank: 2 × 20 s",
-        "Calves first. Never skip them."
-      ]
-    },
-    "2026-12-12": {
-      "tag": "Recovery",
-      "title": "Recovery run 1.5 km (moved from Fri)",
-      "fixes": [
-        "easy",
-        "cad"
-      ],
-      "body": "Very easy. Heart rate ≤ 140. Walk whenever it climbs.",
-      "steps": [
-        "Km 1 slowest.",
-        "Cadence: Phone metronome 158 in 4 × 4 min blocks.",
-        "Done when you feel better than when you started."
-      ]
-    },
-    "2026-12-13": {
-      "tag": "Long",
-      "title": "Long run 6.5 km (moved from Sat)",
-      "fixes": [
-        "easy",
-        "fade",
-        "heat"
-      ],
-      "body": "Easy run/walk, no pace work. About 55 min. Sunday rest is used this week; walk with the family after if you can, HR under 130.",
-      "steps": [
-        "Out by 5:00 AM. First third ≤ 145.",
-        "Easy run/walk, no pace work.",
-        "Water before and after.",
-        "Sweat test: weigh before and after, note water drunk."
-      ]
-    },
-    "2027-01-25": {
-      "tag": "Strength",
-      "title": "Strength A, light. Race week.",
-      "body": "Race on Sunday. Half the sets, same moves. Stop fresh, not tired.",
-      "fixes": [
-        "str"
-      ],
-      "steps": [
-        "Warm-up 5 min.",
-        "Every exercise: 1–2 sets only.",
-        "Calf raises 2 × 15. Never skip them.",
-        "No new exercises this week."
-      ]
-    },
-    "2027-01-26": {
-      "tag": "Easy",
-      "title": "Easy run 3 km",
-      "body": "Heart rate ≤ 145. Race week: nothing to prove.",
-      "fixes": [
-        "easy",
-        "cad"
-      ],
-      "steps": [
-        "Km 1 slowest.",
-        "Phone metronome 162 for the middle km.",
-        "Finish with 4 × 20 s strides at race feel, walk back between."
-      ]
-    },
-    "2027-01-27": {
-      "tag": "Quality",
-      "title": "Race sharpener",
-      "body": "Short and sharp. Taste race pace, then go home.",
-      "fixes": [
-        "fade",
-        "vig"
-      ],
-      "steps": [
-        "Warm-up: 10 min easy + A-skips.",
-        "3 × 1 km at 6:30–6:35/km, 2 min walk between.",
-        "Each km EVEN. Km 1 must not be the fastest.",
-        "Cool-down: 10 min easy walk."
-      ]
-    },
-    "2027-01-28": {
-      "tag": "Strength",
-      "title": "Mobility only. No strength.",
-      "body": "3 days to race. Keep the legs fresh.",
-      "fixes": [
-        "str",
-        "sleep"
-      ],
-      "steps": [
-        "10 min: leg swings, hip circles, calf stretch after a walk.",
-        "Foam roll calves and quads 5 min.",
-        "Lights out 9:15 PM."
-      ]
-    },
-    "2027-01-29": {
-      "tag": "Recovery",
-      "title": "Shakeout 2 km + kit check",
-      "body": "Very easy. Heart rate ≤ 140.",
-      "fixes": [
-        "easy",
-        "sleep"
-      ],
-      "steps": [
-        "2 km easy + 3 × 20 s strides.",
-        "Pin the bib to the shirt tonight.",
-        "Charge the watch. Test the 145 alert is OFF for race mode."
-      ]
-    },
-    "2027-01-30": {
-      "tag": "Rest",
-      "title": "Rest. Lay out your kit.",
-      "body": "Race tomorrow at 4:00 AM. Legs up, hydrate, early dinner you know.",
-      "fixes": [
-        "sleep"
-      ],
-      "steps": [
-        "Water: normal plan + 1 extra tumbler by 4 PM.",
-        "Dinner by 6:30 PM, nothing new.",
-        "Alarm 2:30 AM. Lights out 8:30 PM.",
-        "Shoes, socks, bib, watch, cap, water bottle by the door."
-      ]
-    },
-    "2027-01-31": {
-      "tag": "RACE",
-      "title": "RACE: Run & Walk for a Cause 5K",
-      "body": "Km 1 at 6:45. Km 2–4 at 6:30–6:35. Km 5: empty the tank. HR ≤ 170 until km 4.",
-      "fixes": [
-        "fade",
-        "easy"
-      ],
-      "steps": [
-        "Wake 2:30 AM. Tumbler of water + light breakfast you tested.",
-        "Arrive 3:15 AM. 10 min walk + drills + 4 strides.",
-        "Start mid-pack, not front. Km 1 is a warm-up.",
-        "Win the second half: it must be equal or faster than the first.",
-        "After: 2 km easy walk-jog cool-down. Hebrews 12:1."
-      ]
-    }
-  },
-  "runs": {
-    "2026-12-11": {
-      "d": "11 Dec",
-      "when": "5:12 PM",
-      "km": 3.0,
-      "time": 1219,
-      "pace": "6:45",
-      "hr": 160,
-      "max": 179,
-      "cad": 154,
-      "re": 43,
-      "temp": 30,
-      "feels": 30.4,
-      "hum": 67,
-      "laps": [
-        [
-          353,
-          150,
-          165
-        ],
-        [
-          436,
-          163,
-          150
-        ],
-        [
-          431,
-          165,
-          150
-        ]
-      ],
-      "read": "Avg HR 160 ran well over the 145 easy cap, climbing from 150 in km 1 to 165 by km 3 in 30°C heat. A fast 5:53 first km faded to 7:16 in km 2, and cadence 154 slipped under the 158 goal as it dropped from 165 to 150 — start slower to hold both."
-    },
-    "2026-12-09": {
-      "d": "9 Dec",
-      "when": "4:51 PM",
-      "km": 2.0,
-      "time": 809,
-      "pace": "6:43",
-      "hr": 150,
-      "max": 169,
-      "cad": 160,
-      "re": 18,
-      "temp": 31.1,
-      "feels": 31.5,
-      "hum": 55,
-      "laps": [
-        [
-          384,
-          141,
-          161
-        ],
-        [
-          435,
-          158,
-          160
-        ]
-      ],
-      "read": "Avg HR 150 sat just over the 145 easy cap, rising from 141 in km 1 to 158 in km 2 in 31°C heat. Pace faded from 6:24 in km 1 to 7:15 in km 2, while cadence 160 beat the 158 goal."
-    },
-    "2026-12-05": {
-      "d": "5 Dec",
-      "when": "6:37 AM",
-      "km": 6.0,
-      "time": 2709,
-      "pace": "7:31",
-      "hr": 161,
-      "max": 182,
-      "cad": 155,
-      "re": 101,
-      "temp": 24.8,
-      "feels": 25.7,
-      "hum": 87,
-      "laps": [
-        [
-          373,
-          148,
-          165
-        ],
-        [
-          457,
-          154,
-          153
-        ],
-        [
-          474,
-          155,
-          155
-        ],
-        [
-          450,
-          168,
-          156
-        ],
-        [
-          429,
-          175,
-          158
-        ],
-        [
-          541,
-          167,
-          144
-        ]
-      ],
-      "read": "Avg HR 161 is well over the 145 easy cap, climbing from 148 in km 1 to 175 in km 5. Pace faded from 6:13 in km 1 to 9:01 in km 6, and cadence 155 sat under the 158 goal, dropping to 144 at the end."
-    }
+  {
+   "d": "11 Dec · 30°C",
+   "hr": [
+    150,
+    163,
+    165
+   ]
   }
+ ],
+ "fiveK": [
+  [
+   "24 Nov",
+   2395
+  ],
+  [
+   "28 Nov",
+   2056
+  ],
+  [
+   "1 Dec",
+   2123
+  ],
+  [
+   "5 Dec",
+   2181
+  ]
+ ],
+ "splits": {
+  "d": "1 Dec",
+  "laps": [
+   [
+    1,
+    372,
+    156
+   ],
+   [
+    2,
+    482,
+    150
+   ],
+   [
+    3,
+    417,
+    170
+   ],
+   [
+    4,
+    419,
+    181
+   ],
+   [
+    5,
+    433,
+    180
+   ]
+  ]
+ },
+ "weakness": {
+  "easy": {
+   "latest": "168 bpm",
+   "status": "Red"
+  },
+  "fade": {
+   "latest": "2:01",
+   "status": "Red"
+  },
+  "vo2": {
+   "latest": "35",
+   "status": "Amber"
+  },
+  "cad": {
+   "latest": "150 spm",
+   "status": "Red"
+  },
+  "heat": {
+   "latest": "16.5%",
+   "status": "Amber"
+  },
+  "sleep": {
+   "latest": "No data yet",
+   "status": "Amber"
+  },
+  "vig": {
+   "latest": "41 min",
+   "status": "Amber"
+  },
+  "str": {
+   "latest": "0",
+   "status": "Red"
+  }
+ },
+ "events": [
+  {
+   "date": "2026-12-07",
+   "name": "RUN as ONE 8th entry closes (4 PM PH)",
+   "type": "Deadline",
+   "status": "Optional",
+   "note": "Virtual 21.1 km total, 12–20 Dec. ¥1,500.",
+   "url": "https://tmf-virtualrun.jp/en/event/0000000130",
+   "action": true,
+   "mode": "Virtual",
+   "qual": true,
+   "why": "21.1 km total over 9 days, any pace. Plan weeks 2–3 already give you 13–14 km a week."
+  },
+  {
+   "date": "2027-01-24",
+   "name": "Great UP Run · UP Diliman",
+   "type": "Race",
+   "status": "Declined",
+   "note": "Declined by Jay. Run & Walk for a Cause is the first major event.",
+   "url": "https://raceroster.com/events/2027/141802/the-great-up-run-2027",
+   "action": false,
+   "mode": "On-site",
+   "qual": false,
+   "why": "5K and 10K open to all. Your 5K 34:16 fits; run the 5K as a time test."
+  },
+  {
+   "date": "2027-01-25",
+   "name": "Kasumigaura 5K entry closes",
+   "type": "Deadline",
+   "status": "Register now",
+   "note": "¥6,000. First come, 1,000 slots.",
+   "url": "https://runjapan.jp/entry/runtes/smp/competitiondetail.do?raceId=E339710&div=1",
+   "action": true,
+   "mode": "On-site",
+   "qual": true,
+   "why": "40-min cut-off. Your best 5K is 34:16, a 5:44 buffer."
+  },
+  {
+   "date": "2027-01-31",
+   "name": "Run & Walk for a Cause 5K · Rotary End Polio",
+   "type": "Race",
+   "status": "First major event · register",
+   "note": "Sun 4:00 AM start. 5K time test. Target 32:30–33:00, even splits.",
+   "url": "https://forms.gle/JoiFEegM4Jg7Tr4G6",
+   "action": true,
+   "mode": "On-site",
+   "qual": true,
+   "why": "Close to home, cool 4 AM start, lands right after the week-8 deload. A fair test of 9 weeks of base. ₱999 (5K) includes shirt, bib, medal, sling bag."
+  },
+  {
+   "date": "2027-02-07",
+   "name": "ArmyNavy Run 10K · Makati",
+   "type": "Race",
+   "status": "Not registered",
+   "note": "Rehearsal. HR under 150 to km 5.",
+   "url": "https://raceroster.com/events/2027/141363/armynavy-run-2027",
+   "action": true,
+   "mode": "On-site",
+   "qual": true,
+   "why": "10K open to all. It falls in plan week 10: by then your long run is 9.5 km."
+  },
+  {
+   "date": "2027-02-08",
+   "name": "Virtual Tokyo Marathon window opens",
+   "type": "Virtual",
+   "status": "Not registered",
+   "note": "42.2 km total by 7 Mar.",
+   "url": "https://runentry.onetokyo.org/en/event/schedule/01kgetzyv9sypyhj0qxr652g8r",
+   "action": true,
+   "mode": "Virtual",
+   "qual": true,
+   "why": "42.2 km total in 28 days. Plan weeks 11–14 give you about 80 km, so it completes itself."
+  },
+  {
+   "date": "2027-03-14",
+   "name": "10K target",
+   "type": "Goal",
+   "status": "Locked",
+   "note": "65–70 min, even splits.",
+   "url": "",
+   "action": false,
+   "mode": "On-site",
+   "qual": true,
+   "why": "Your goal race. Plan built for 65–70 min."
+  },
+  {
+   "date": "2027-04-18",
+   "name": "Kasumigaura 5K · Tsuchiura, Japan",
+   "type": "Race",
+   "status": "Not registered",
+   "note": "10:30 JST start, 40-min cut-off.",
+   "url": "https://runjapan.jp/entry/runtes/smp/competitiondetail.do?raceId=E339710&div=1",
+   "action": true,
+   "mode": "On-site",
+   "qual": true,
+   "why": "40-min cut-off. Your best 5K is 34:16, a 5:44 buffer. Heat in April Japan ~15°C helps."
+  }
+ ],
+ "readiness": null,
+ "readinessHistory": [],
+ "readinessSource": "Garmin sleep, Body Battery and resting HR arrive here every morning once the private sync is switched on (More › Garmin sync).",
+ "setup": [
+  [
+   "Max HR 189 + zones (Garmin and Strava)",
+   "Done",
+   "Claude"
+  ],
+  [
+   "Sleep window, 4:50 AM alarm, HR alerts, Pulse Ox",
+   "Done",
+   "Claude"
+  ],
+  [
+   "Garmin → Strava link",
+   "Done",
+   "Claude"
+  ],
+  [
+   "Strava: hide start/end of every activity (400 m)",
+   "Done",
+   "Claude"
+  ],
+  [
+   "Garmin Personal API key (active to 1 Dec 2027)",
+   "Done",
+   "Claude"
+  ],
+  [
+   "Auto Lap 1 km (verified from per-km laps)",
+   "Done",
+   "Claude"
+  ],
+  [
+   "Garmin sync script + private app link",
+   "Jay · 5 min once",
+   "Script is installed. Only you can paste a key and tap Allow on Google. Then it runs itself twice a day."
+  ],
+  [
+   "Replace the Garmin key (it was pasted in a sheet)",
+   "Jay · 3 min",
+   "Garmin Connect web › Personal API Key › Delete › Create Key › paste ONLY into Apps Script › Script properties."
+  ],
+  [
+   "Run HR alert at 145",
+   "Jay · 1 min",
+   "Watch: Run › Settings › Alerts › Heart Rate › Custom › High 145."
+  ],
+  [
+   "Metronome app at 158 bpm",
+   "Jay · 1 min",
+   "Watch has no metronome. App Store: search 'metronome'."
+  ],
+  [
+   "Wear the watch to bed every night",
+   "Jay · nightly",
+   "Monitor tab checks this automatically."
+  ],
+  [
+   "App on Home Screen (Chrome)",
+   "Jay · 1 min",
+   "Chrome › Share icon in address bar › Add to Home Screen."
+  ],
+  [
+   "Running shoes in Strava",
+   "Jay · tell model",
+   "Claude adds them."
+  ]
+ ],
+ "learn": [
+  [
+   "Running State · latest articles",
+   "https://www.runningstate.com/",
+   "Running State (Jay's pick)",
+   "Running",
+   "Jay's chosen source. New tips on training, recovery and health for runners."
+  ],
+  [
+   "What's a good VO2 max for your age",
+   "https://www.runningstate.com/whats-a-good-vo2-max-for-your-age/",
+   "Running State",
+   "Running",
+   "Your 35 = top of 'Average' for men 40–49; Garmin says 'Poor' below 38.5. Target 38–40."
+  ],
+  [
+   "Tips for running a half marathon without stopping",
+   "https://www.runningstate.com/tips-for-running-a-half-marathon-without-stopping/",
+   "Running State",
+   "Running",
+   "Strength, low-HR long runs, heat and taper basics."
+  ],
+  [
+   "Why discipline beats motivation (podcast)",
+   "https://www.buzzsprout.com/2384415/episodes/18994281-12-months-to-marathon-episode-90-why-discipline-always-beats-motivation",
+   "12 Months to Marathon",
+   "Running",
+   "Show up on the days you don't feel like it."
+  ],
+  [
+   "The Morning Shakeout (weekly)",
+   "https://themorningshakeout.substack.com",
+   "Mario Fraioli",
+   "Running",
+   "A coach's weekly notes on training and mindset."
+  ],
+  [
+   "Training and nutrition",
+   "https://www.cyclingweekly.com/fitness",
+   "Cycling Weekly",
+   "Cycling",
+   "Fresh rides, fuelling and training tips. Updated daily."
+  ],
+  [
+   "Joe Friel: science-based training for older athletes",
+   "https://www.buzzsprout.com/813266/episodes/15427344-episode-205-joe-friel-on-science-based-training-for-older-athletes-part-2",
+   "Time-Crunched Cyclist",
+   "Cycling",
+   "Intensity and recovery for riders 40+."
+  ],
+  [
+   "Habits of successful athletes",
+   "https://www.trainerroad.com/blog/habits-and-traits-of-successful-athletes-with-usacs-jim-miller-ask-a-cycling-coach-344/",
+   "TrainerRoad",
+   "Cycling",
+   "Consistency habits that carry over to running."
+  ],
+  [
+   "Walking for health",
+   "https://www.health.harvard.edu/exercise-and-fitness/walking-for-health",
+   "Harvard Health",
+   "Walking",
+   "Free, low-risk cardio. Your family walks count."
+  ],
+  [
+   "Walking",
+   "https://nutritionsource.hsph.harvard.edu/walking/",
+   "Harvard Nutrition Source",
+   "Walking",
+   "What the research says about daily steps and pace."
+  ]
+ ],
+ "prompts": [
+  [
+   "Register: Run & Walk for a Cause 5K (₱999)",
+   "First major event, Sun 31 Jan, 4:00 AM. Pick 5 km. Pay by GCash as the form says.",
+   "https://forms.gle/JoiFEegM4Jg7Tr4G6"
+  ],
+  [
+   "Last Garmin step: add your key to the sync script (1 min)",
+   "Apps Script › Project Settings › Script properties › GARMIN_API_KEY. Use a NEW key; delete the old one first.",
+   "https://script.google.com/home/projects/1ZOQr9q456rCJCE-LqyxMfVg3y6ck8MsmVYewg5_bSKBM3fUEY42nQm7M/settings"
+  ],
+  [
+   "Doctor's OK before hard intervals (30 Dec)",
+   "Get your doctor's go-ahead for hard intervals. Until then, Wednesdays stay moderate.",
+   ""
+  ]
+ ],
+ "overrides": {
+  "2026-12-02": {
+   "tag": "Rest",
+   "title": "Rest. No intervals this week.",
+   "body": "You ran 5 km hard on Tuesday (avg HR 167). Intervals start next week. Walk 20–30 min easy if you want.",
+   "fixes": [
+    "easy",
+    "sleep"
+   ],
+   "steps": [
+    "Easy walk only, heart rate under 120.",
+    "Calf raises 2 × 15 to keep the habit.",
+    "Lights out 9:30 PM. Watch on your wrist tonight."
+   ]
+  },
+  "2026-12-09": {
+   "tag": "Easy",
+   "title": "Easy run done (moved from Tue)",
+   "body": "Tuesday's easy run, done today: 2.0 km, avg HR 150, cadence 160. Intervals move to Thursday.",
+   "fixes": [
+    "easy",
+    "cad"
+   ],
+   "steps": [
+    "Done. Log water and sleep.",
+    "Lights out 9:15 PM. Intervals tomorrow 5 AM."
+   ]
+  },
+  "2026-12-10": {
+   "tag": "Quality",
+   "title": "Intervals (moved from Wed)",
+   "fixes": [
+    "vo2",
+    "vig",
+    "fade"
+   ],
+   "body": "3 × 1 km at 6:50/km, 2 min walk between. About 3 km total.",
+   "steps": [
+    "Warm-up: 10 min easy + A-skips.",
+    "Main: 3 × 1 km at 6:50/km, 2 min walk between.",
+    "Cool-down: 10 min easy jog or walk.",
+    "Stop at once for chest pain, dizziness or palpitations."
+   ]
+  },
+  "2026-12-11": {
+   "tag": "Strength",
+   "title": "Strength B. 30–40 min (moved from Thu)",
+   "fixes": [
+    "str"
+   ],
+   "body": "Phase 1 Foundation. No run today. Log it on the watch as Strength.",
+   "steps": [
+    "5–8 min: brisk walk, leg swings, walking lunges, 15 calf raises, 10 bridges, A-skips. No static stretching before runs.",
+    "Squat: 3 × 12",
+    "Reverse lunge: 2 × 8 / leg",
+    "Glute bridge: 3 × 12",
+    "Calf raise, 3 s down: 3 × 15",
+    "Side-lying hip abduction: 2 × 15",
+    "Plank: 3 × 30 s",
+    "Side plank: 2 × 20 s",
+    "Calves first. Never skip them."
+   ]
+  },
+  "2026-12-12": {
+   "tag": "Recovery",
+   "title": "Recovery run 1.5 km (moved from Fri)",
+   "fixes": [
+    "easy",
+    "cad"
+   ],
+   "body": "Very easy. Heart rate ≤ 140. Walk whenever it climbs.",
+   "steps": [
+    "Km 1 slowest.",
+    "Cadence: Phone metronome 158 in 4 × 4 min blocks.",
+    "Done when you feel better than when you started."
+   ]
+  },
+  "2026-12-13": {
+   "tag": "Long",
+   "title": "Long run 6.5 km (moved from Sat)",
+   "fixes": [
+    "easy",
+    "fade",
+    "heat"
+   ],
+   "body": "Easy run/walk, no pace work. About 55 min. Sunday rest is used this week; walk with the family after if you can, HR under 130.",
+   "steps": [
+    "Out by 5:00 AM. First third ≤ 145.",
+    "Easy run/walk, no pace work.",
+    "Water before and after.",
+    "Sweat test: weigh before and after, note water drunk."
+   ]
+  },
+  "2027-01-25": {
+   "tag": "Strength",
+   "title": "Strength A, light. Race week.",
+   "body": "Race on Sunday. Half the sets, same moves. Stop fresh, not tired.",
+   "fixes": [
+    "str"
+   ],
+   "steps": [
+    "Warm-up 5 min.",
+    "Every exercise: 1–2 sets only.",
+    "Calf raises 2 × 15. Never skip them.",
+    "No new exercises this week."
+   ]
+  },
+  "2027-01-26": {
+   "tag": "Easy",
+   "title": "Easy run 3 km",
+   "body": "Heart rate ≤ 145. Race week: nothing to prove.",
+   "fixes": [
+    "easy",
+    "cad"
+   ],
+   "steps": [
+    "Km 1 slowest.",
+    "Phone metronome 162 for the middle km.",
+    "Finish with 4 × 20 s strides at race feel, walk back between."
+   ]
+  },
+  "2027-01-27": {
+   "tag": "Quality",
+   "title": "Race sharpener",
+   "body": "Short and sharp. Taste race pace, then go home.",
+   "fixes": [
+    "fade",
+    "vig"
+   ],
+   "steps": [
+    "Warm-up: 10 min easy + A-skips.",
+    "3 × 1 km at 6:30–6:35/km, 2 min walk between.",
+    "Each km EVEN. Km 1 must not be the fastest.",
+    "Cool-down: 10 min easy walk."
+   ]
+  },
+  "2027-01-28": {
+   "tag": "Strength",
+   "title": "Mobility only. No strength.",
+   "body": "3 days to race. Keep the legs fresh.",
+   "fixes": [
+    "str",
+    "sleep"
+   ],
+   "steps": [
+    "10 min: leg swings, hip circles, calf stretch after a walk.",
+    "Foam roll calves and quads 5 min.",
+    "Lights out 9:15 PM."
+   ]
+  },
+  "2027-01-29": {
+   "tag": "Recovery",
+   "title": "Shakeout 2 km + kit check",
+   "body": "Very easy. Heart rate ≤ 140.",
+   "fixes": [
+    "easy",
+    "sleep"
+   ],
+   "steps": [
+    "2 km easy + 3 × 20 s strides.",
+    "Pin the bib to the shirt tonight.",
+    "Charge the watch. Test the 145 alert is OFF for race mode."
+   ]
+  },
+  "2027-01-30": {
+   "tag": "Rest",
+   "title": "Rest. Lay out your kit.",
+   "body": "Race tomorrow at 4:00 AM. Legs up, hydrate, early dinner you know.",
+   "fixes": [
+    "sleep"
+   ],
+   "steps": [
+    "Water: normal plan + 1 extra tumbler by 4 PM.",
+    "Dinner by 6:30 PM, nothing new.",
+    "Alarm 2:30 AM. Lights out 8:30 PM.",
+    "Shoes, socks, bib, watch, cap, water bottle by the door."
+   ]
+  },
+  "2027-01-31": {
+   "tag": "RACE",
+   "title": "RACE: Run & Walk for a Cause 5K",
+   "body": "Km 1 at 6:45. Km 2–4 at 6:30–6:35. Km 5: empty the tank. HR ≤ 170 until km 4.",
+   "fixes": [
+    "fade",
+    "easy"
+   ],
+   "steps": [
+    "Wake 2:30 AM. Tumbler of water + light breakfast you tested.",
+    "Arrive 3:15 AM. 10 min walk + drills + 4 strides.",
+    "Start mid-pack, not front. Km 1 is a warm-up.",
+    "Win the second half: it must be equal or faster than the first.",
+    "After: 2 km easy walk-jog cool-down. Hebrews 12:1."
+   ]
+  }
+ },
+ "runs": {
+  "2026-12-11": {
+   "d": "11 Dec",
+   "when": "5:12 PM",
+   "km": 3.0,
+   "time": 1219,
+   "pace": "6:45",
+   "hr": 160,
+   "max": 179,
+   "cad": 154,
+   "re": 43,
+   "temp": 30,
+   "feels": 30.4,
+   "hum": 67,
+   "laps": [
+    [
+     353,
+     150,
+     165
+    ],
+    [
+     436,
+     163,
+     150
+    ],
+    [
+     431,
+     165,
+     150
+    ]
+   ],
+   "read": "Avg HR 160 ran well over the 145 easy cap, climbing from 150 in km 1 to 165 by km 3 in 30°C heat. A fast 5:53 first km faded to 7:16 in km 2, and cadence 154 slipped under the 158 goal as it dropped from 165 to 150 — start slower to hold both."
+  },
+  "2026-12-09": {
+   "d": "9 Dec",
+   "when": "4:51 PM",
+   "km": 2.0,
+   "time": 809,
+   "pace": "6:43",
+   "hr": 150,
+   "max": 169,
+   "cad": 160,
+   "re": 18,
+   "temp": 31.1,
+   "feels": 31.5,
+   "hum": 55,
+   "laps": [
+    [
+     384,
+     141,
+     161
+    ],
+    [
+     435,
+     158,
+     160
+    ]
+   ],
+   "read": "Avg HR 150 sat just over the 145 easy cap, rising from 141 in km 1 to 158 in km 2 in 31°C heat. Pace faded from 6:24 in km 1 to 7:15 in km 2, while cadence 160 beat the 158 goal."
+  },
+  "2026-12-05": {
+   "d": "5 Dec",
+   "when": "6:37 AM",
+   "km": 6.0,
+   "time": 2709,
+   "pace": "7:31",
+   "hr": 161,
+   "max": 182,
+   "cad": 155,
+   "re": 101,
+   "temp": 24.8,
+   "feels": 25.7,
+   "hum": 87,
+   "laps": [
+    [
+     373,
+     148,
+     165
+    ],
+    [
+     457,
+     154,
+     153
+    ],
+    [
+     474,
+     155,
+     155
+    ],
+    [
+     450,
+     168,
+     156
+    ],
+    [
+     429,
+     175,
+     158
+    ],
+    [
+     541,
+     167,
+     144
+    ]
+   ],
+   "read": "Avg HR 161 is well over the 145 easy cap, climbing from 148 in km 1 to 175 in km 5. Pace faded from 6:13 in km 1 to 9:01 in km 6, and cadence 155 sat under the 158 goal, dropping to 144 at the end."
+  }
+ }
 }
