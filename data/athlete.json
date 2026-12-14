@@ -228,23 +228,11 @@
  },
  "events": [
   {
-   "date": "2026-12-07",
-   "name": "RUN as ONE 8th entry closes (4 PM PH)",
-   "type": "Deadline",
-   "status": "Optional",
-   "note": "Virtual 21.1 km total, 12–20 Dec. ¥1,500.",
-   "url": "https://tmf-virtualrun.jp/en/event/0000000130",
-   "action": true,
-   "mode": "Virtual",
-   "qual": true,
-   "why": "21.1 km total over 9 days, any pace. Plan weeks 2–3 already give you 13–14 km a week."
-  },
-  {
    "date": "2027-01-24",
    "name": "Great UP Run · UP Diliman",
    "type": "Race",
    "status": "Declined",
-   "note": "Declined by Jay. Run & Walk for a Cause is the first major event.",
+   "note": "Declined. Run & Walk for a Cause is the first major event.",
    "url": "https://raceroster.com/events/2027/141802/the-great-up-run-2027",
    "action": false,
    "mode": "On-site",
@@ -267,25 +255,25 @@
    "date": "2027-01-31",
    "name": "Run & Walk for a Cause 5K · Rotary End Polio",
    "type": "Race",
-   "status": "First major event · register",
-   "note": "Sun 4:00 AM start. 5K time test. Target 32:30–33:00, even splits.",
+   "status": "REGISTERED ✓ · first major event",
+   "note": "Sun 31 Jan, 4:00 AM start. Plan week 8 (lighter week) = fresh legs. Target 33:00–34:00, even splits (6:36–6:48/km).",
    "url": "https://forms.gle/JoiFEegM4Jg7Tr4G6",
-   "action": true,
+   "action": false,
    "mode": "On-site",
    "qual": true,
-   "why": "Close to home, cool 4 AM start, lands right after the week-8 deload. A fair test of 9 weeks of base. ₱999 (5K) includes shirt, bib, medal, sling bag."
+   "why": "You are registered. 5K is inside your fitness (best 34:16). Race-week plan: Wed 3 × 1 km at 6:40/km, Fri rest, Sat 15 min easy + 4 strides, Sun race. Arrive 3:15 AM."
   },
   {
    "date": "2027-02-07",
    "name": "ArmyNavy Run 10K · Makati",
    "type": "Race",
-   "status": "Not registered",
+   "status": "Skip (too close to the 5K)",
    "note": "Rehearsal. HR under 150 to km 5.",
    "url": "https://raceroster.com/events/2027/141363/armynavy-run-2027",
    "action": true,
    "mode": "On-site",
    "qual": true,
-   "why": "10K open to all. It falls in plan week 10: by then your long run is 9.5 km."
+   "why": "10K open to all, but it is the Sunday after your 5K race week and plan week 9 (long run 9.5 km). Skip unless you feel fresh; Feb 20 is the better rehearsal."
   },
   {
    "date": "2027-02-08",
@@ -300,16 +288,52 @@
    "why": "42.2 km total in 28 days. Plan weeks 11–14 give you about 80 km, so it completes itself."
   },
   {
-   "date": "2027-03-14",
-   "name": "10K target",
-   "type": "Goal",
-   "status": "Locked",
-   "note": "65–70 min, even splits.",
-   "url": "",
-   "action": false,
+   "date": "2027-02-14",
+   "name": "MARVEL The Unrivaled Run · SM MOA (family option)",
+   "type": "Race",
+   "status": "Optional · family",
+   "note": "3K / 5K / 10K. RUNRIO. Valentine's Sunday.",
+   "url": "https://www.pinoyfitness.com/event/marvel-the-unrivaled-run-philippines-2027/?pf_source=calendar",
+   "action": true,
    "mode": "On-site",
    "qual": true,
-   "why": "Your goal race. Plan built for 65–70 min."
+   "why": "Only if the family wants a fun day: 3K for the kids, you run 5K easy. Not needed for the plan."
+  },
+  {
+   "date": "2027-02-20",
+   "name": "Pampanga Sunrise Run (Arayat Edition) · 10K dress rehearsal",
+   "type": "Race",
+   "status": "Recommended · verify organizer, then register",
+   "note": "Sat, Cong Dadong Dam, Arayat. 3K / 5K / 10K. About 40 km from home.",
+   "url": "https://www.pinoyfitness.com/event/pampanga-sunrise-run-arayat-edition-2027/?pf_source=calendar",
+   "action": true,
+   "mode": "On-site",
+   "qual": true,
+   "why": "Plan week 11: long run 11.5 km, so a 10K is inside your range. Run it at easy-to-steady effort, HR under 160 to km 7. Smaller local organizer: pay only through the official link."
+  },
+  {
+   "date": "2027-02-20",
+   "name": "Unilab x Watsons Share the Alaga Run · SM MOA (backup)",
+   "type": "Race",
+   "status": "Backup for Feb 20",
+   "note": "1K / 5K / 10K / 21K. HyveSports. Entry via Watsons purchase or registration portal.",
+   "url": "https://www.pinoyfitness.com/event/unilab-x-watsons-share-the-alaga-run-year-2-2027/?pf_source=calendar",
+   "action": true,
+   "mode": "On-site",
+   "qual": true,
+   "why": "Same day as Arayat. Bigger, well-run event (8,000 runners in 2026), but a 1.5–2 h drive."
+  },
+  {
+   "date": "2027-03-21",
+   "name": "GCash Run 10K · Ayala Triangle, Makati · GOAL RACE",
+   "type": "Goal",
+   "status": "Register when entry opens",
+   "note": "Sun. RUNRIO. 3K / 5K / 10K. Target 65–70 min, even splits.",
+   "url": "https://www.pinoyfitness.com/event/gcash-run-2027/?pf_source=calendar",
+   "action": true,
+   "mode": "On-site",
+   "qual": true,
+   "why": "Lands on the last Sunday of the reset 15-week plan (week 15). Flat Ayala course; 2026 edition was well organized."
   },
   {
    "date": "2027-04-18",
@@ -360,37 +384,37 @@
   ],
   [
    "Garmin sync script + private app link",
-   "Jay · 5 min once",
+   "You · 5 min once",
    "Script is installed. Only you can paste a key and tap Allow on Google. Then it runs itself twice a day."
   ],
   [
    "Replace the Garmin key (it was pasted in a sheet)",
-   "Jay · 3 min",
+   "You · 3 min",
    "Garmin Connect web › Personal API Key › Delete › Create Key › paste ONLY into Apps Script › Script properties."
   ],
   [
    "Run HR alert at 145",
-   "Jay · 1 min",
+   "You · 1 min",
    "Watch: Run › Settings › Alerts › Heart Rate › Custom › High 145."
   ],
   [
    "Metronome app at 158 bpm",
-   "Jay · 1 min",
+   "You · 1 min",
    "Watch has no metronome. App Store: search 'metronome'."
   ],
   [
    "Wear the watch to bed every night",
-   "Jay · nightly",
+   "You · nightly",
    "Monitor tab checks this automatically."
   ],
   [
    "App on Home Screen (Chrome)",
-   "Jay · 1 min",
+   "You · 1 min",
    "Chrome › Share icon in address bar › Add to Home Screen."
   ],
   [
    "Running shoes in Strava",
-   "Jay · tell model",
+   "You · tell model",
    "Claude adds them."
   ]
  ],
@@ -398,9 +422,9 @@
   [
    "Running State · latest articles",
    "https://www.runningstate.com/",
-   "Running State (Jay's pick)",
+   "Running State (your pick)",
    "Running",
-   "Jay's chosen source. New tips on training, recovery and health for runners."
+   "Your chosen source. New tips on training, recovery and health for runners."
   ],
   [
    "What's a good VO2 max for your age",
@@ -468,18 +492,8 @@
  ],
  "prompts": [
   [
-   "Register: Run & Walk for a Cause 5K (₱999)",
-   "First major event, Sun 31 Jan, 4:00 AM. Pick 5 km. Pay by GCash as the form says.",
-   "https://forms.gle/JoiFEegM4Jg7Tr4G6"
-  ],
-  [
-   "Last Garmin step: add your key to the sync script (1 min)",
-   "Apps Script › Project Settings › Script properties › GARMIN_API_KEY. Use a NEW key; delete the old one first.",
-   "https://script.google.com/home/projects/1ZOQr9q456rCJCE-LqyxMfVg3y6ck8MsmVYewg5_bSKBM3fUEY42nQm7M/settings"
-  ],
-  [
-   "Doctor's OK before hard intervals (30 Dec)",
-   "Get your doctor's go-ahead for hard intervals. Until then, Wednesdays stay moderate.",
+   "Doctor's OK before hard intervals",
+   "Type the doctor's answers in your private wellness app (cleared? heart-rate ceiling?). Until then, Wednesdays stay moderate.",
    ""
   ]
  ],

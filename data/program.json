@@ -1,16 +1,17 @@
 {
- "version": "2026-12-04",
+ "version": "2026-12-14",
  "name": "RUN 12:1 · 10K in 15 weeks",
  "defaults": {
-  "raceName": "10K",
-  "raceDate": "2027-03-14",
-  "startMonday": "2026-11-30",
+  "raceName": "10K · GCash Run (target)",
+  "raceDate": "2027-03-21",
+  "startMonday": "2026-12-07",
   "maxHR": 189,
   "restHR": 60,
   "easyCap": 145,
   "recoveryCap": 140,
   "goalPace": "6:45–6:50",
-  "timeZone": "Asia/Manila"
+  "timeZone": "Asia/Manila",
+  "planReset": "2026-12-14"
  },
  "weeks": [
   {
@@ -1139,5 +1140,352 @@
    ],
    "eg": "Driving on the expressway at a firm, steady speed: faster than city cruising, but not racing."
   }
- ]
+ ],
+ "painGuide": {
+  "note": "Coach guide, not a diagnosis. Uses the pain-monitoring model: up to 2/10 = green, 3–5/10 = amber and must settle by next morning, above 5 = stop.",
+  "model": [
+   "Pain-monitoring model (RunnersConnect summary of Thomeé 1997 / Silbernagel 2007)",
+   "https://runnersconnect.net/returning-from-running-injury/"
+  ],
+  "redFlags": [
+   [
+    "chest",
+    "Chest pain or pressure, fainting, unusual breathlessness or a racing, irregular heartbeat",
+    "STOP NOW. Call for help or go to the ER. Do not run again until a doctor clears you."
+   ],
+   [
+    "weight",
+    "Cannot put full weight on it, or it made you limp",
+    "No running. Get it checked within 1–2 days."
+   ],
+   [
+    "bone",
+    "Pain on one exact spot of the bone (shin, foot, hip) that you can press with one finger",
+    "Possible stress injury. No running. See a doctor; it may need an X-ray or MRI."
+   ],
+   [
+    "swell",
+    "Swelling, bruising, warmth or redness",
+    "No running today. Ice 15 min, raise it. Calf swelling with warmth = urgent check (possible clot)."
+   ],
+   [
+    "nerve",
+    "Numbness, tingling or weakness",
+    "No running. See a doctor or PT this week."
+   ],
+   [
+    "night",
+    "Pain at night or at rest",
+    "No running. Book a doctor or PT."
+   ]
+  ],
+  "areas": [
+   {
+    "id": "knee-front",
+    "label": "Knee (front)",
+    "old": "Knee",
+    "likely": "Runner's knee (patellofemoral pain): ache around or behind the kneecap, worse on stairs, squats or after sitting.",
+    "fixes": [
+     [
+      "Glute bridge",
+      "3 × 12, daily",
+      "https://www.acefitness.org/resources/everyone/exercise-library/49/glute-bridge/"
+     ],
+     [
+      "Side-lying hip abduction",
+      "2 × 15 / side",
+      "https://www.acefitness.org/resources/everyone/exercise-library/38/side-lying-hip-abduction/"
+     ],
+     [
+      "Step-up (low step, pain ≤ 3/10)",
+      "3 × 10 / leg",
+      "https://www.acefitness.org/resources/everyone/exercise-library/28/step-up/"
+     ]
+    ],
+    "run": "Shorter steps (metronome 158–162), flat routes, no downhill. Cut the long run by 20–30% until it settles.",
+    "videos": [
+     [
+      "Patellofemoral pain: rehab framework (E3 Rehab)",
+      "https://www.youtube.com/watch?v=K3HxB6rAeDo"
+     ],
+     [
+      "Runner's knee exercises with a sports physio",
+      "https://www.youtube.com/watch?v=QMEbdQGDwmA"
+     ]
+    ],
+    "learn": [
+     "Patellofemoral pain syndrome (AAOS OrthoInfo)",
+     "https://www.orthoinfo.org/bodypart/kneelower-leg/patellofemoral-pain-syndrome/"
+    ]
+   },
+   {
+    "id": "knee-out",
+    "label": "Knee (outside)",
+    "old": "",
+    "likely": "IT band syndrome: sharp or burning pain on the outer knee that starts at the same point in a run, worse downhill.",
+    "fixes": [
+     [
+      "Side-lying hip abduction",
+      "3 × 15 / side",
+      "https://www.acefitness.org/resources/everyone/exercise-library/38/side-lying-hip-abduction/"
+     ],
+     [
+      "Side plank",
+      "3 × 20–30 s / side",
+      "https://www.acefitness.org/resources/pros/expert-articles/5038/train-this-not-that-the-core-edition/"
+     ],
+     [
+      "Single-leg bridge",
+      "3 × 10 / leg",
+      "https://www.acefitness.org/resources/everyone/exercise-library/145/glute-bridge-single-leg-progression/"
+     ]
+    ],
+    "run": "Stop the run before the pain point; run-walk; flat loops; cadence +5%. Avoid big mileage jumps.",
+    "videos": [
+     [
+      "IT band syndrome: 5 rehab exercises",
+      "https://www.youtube.com/watch?v=l3SaCH3p9do"
+     ],
+     [
+      "3 home exercises for IT band syndrome",
+      "https://www.youtube.com/watch?v=2fkXcVrx7y8"
+     ]
+    ],
+    "learn": [
+     "IT band syndrome (AAOS OrthoInfo)",
+     "https://www.orthoinfo.org/diseases--conditions/sports-injuries/iliotibial-band-it-band-syndrome/"
+    ]
+   },
+   {
+    "id": "shin",
+    "label": "Shin",
+    "old": "Shin",
+    "likely": "Shin splints (medial tibial stress syndrome): dull ache along the inner edge of the shin bone. One sharp spot on the bone = possible stress injury.",
+    "fixes": [
+     [
+      "Calf raise, 3 s down",
+      "3 × 15",
+      "https://kinetic-revolution.com/eccentric-calf-raises"
+     ],
+     [
+      "Split squat",
+      "3 × 10 / leg",
+      "https://www.acefitness.org/resources/everyone/blog/7646/10-exercises-for-defined-glutes/"
+     ],
+     [
+      "Single-leg RDL",
+      "3 × 8 / leg",
+      "https://www.acefitness.org/resources/everyone/exercise-library/329/single-leg-romanian-deadlift/"
+     ]
+    ],
+    "run": "Drop weekly km 30–50% for 1–2 weeks, softer surface, newer shoes, cadence +5%. Walk if the ache builds.",
+    "videos": [
+     [
+      "Shin splints: rehab with sets and reps (E3 Rehab)",
+      "https://www.youtube.com/watch?v=_OyNx5VMzzc"
+     ],
+     [
+      "Shin splint exercises for runners (physio)",
+      "https://www.youtube.com/watch?v=HJKMd-TiUWU"
+     ]
+    ],
+    "learn": [
+     "Shin splints (AAOS OrthoInfo)",
+     "https://orthoinfo.aaos.org/en/diseases--conditions/shin-splints/"
+    ]
+   },
+   {
+    "id": "calf",
+    "label": "Calf / Achilles",
+    "old": "Calf",
+    "likely": "Calf strain (sudden pull mid-calf) or Achilles tendinopathy (stiff, sore tendon above the heel, worst in the first steps of the morning).",
+    "fixes": [
+     [
+      "Calf raise, 3 s down (both legs, then one)",
+      "3 × 15",
+      "https://kinetic-revolution.com/eccentric-calf-raises"
+     ],
+     [
+      "Single-leg calf raise off a step",
+      "3 × 12–15",
+      "https://kinetic-revolution.com/eccentric-calf-raises"
+     ],
+     [
+      "Glute bridge",
+      "3 × 12",
+      "https://www.acefitness.org/resources/everyone/exercise-library/49/glute-bridge/"
+     ]
+    ],
+    "run": "Tendon: running is OK if pain stays ≤ 5/10 and settles by next morning. Strain: no running 3–7 days, walk only.",
+    "videos": [
+     [
+      "3 exercises for Achilles pain (sports physio)",
+      "https://www.youtube.com/watch?v=2str9FtRTKc"
+     ],
+     [
+      "Achilles tendinopathy rehab for runners",
+      "https://www.youtube.com/watch?v=BRsl-iV_LCA"
+     ]
+    ],
+    "learn": [
+     "Achilles tendinitis (AAOS OrthoInfo)",
+     "https://orthoinfo.aaos.org/en/diseases--conditions/achilles-tendinitis/"
+    ]
+   },
+   {
+    "id": "heel",
+    "label": "Heel / arch",
+    "old": "Foot",
+    "likely": "Plantar fasciitis: stabbing pain under the heel on the first steps out of bed, easing as you warm up.",
+    "fixes": [
+     [
+      "Calf raise, 3 s down",
+      "3 × 15",
+      "https://kinetic-revolution.com/eccentric-calf-raises"
+     ],
+     [
+      "Calf + arch stretch, 30 s holds",
+      "3 × / day",
+      "https://www.orthoinfo.org/bodypart/foot-ankle/plantar-fasciitis-and-bone-spurs/"
+     ],
+     [
+      "Roll the arch on a cold bottle",
+      "2 min, after runs",
+      "https://www.orthoinfo.org/bodypart/foot-ankle/plantar-fasciitis-and-bone-spurs/"
+     ]
+    ],
+    "run": "Replace worn shoes, no barefoot at home, shorter runs on flat ground. Check your shoe mileage card.",
+    "videos": [
+     [
+      "7 daily stretches for plantar fasciitis (doctor + physio)",
+      "https://www.youtube.com/watch?v=nIBWGZ5CbB0"
+     ],
+     [
+      "Plantar fasciitis exercises in 3 stages (sports physio)",
+      "https://www.youtube.com/watch?v=-uTb31CvMqQ"
+     ]
+    ],
+    "learn": [
+     "Plantar fasciitis (AAOS OrthoInfo)",
+     "https://www.orthoinfo.org/bodypart/foot-ankle/plantar-fasciitis-and-bone-spurs/"
+    ]
+   },
+   {
+    "id": "hip",
+    "label": "Hip / glute",
+    "old": "Hip",
+    "likely": "Gluteal tendon irritation: ache on the outer hip, worse lying on that side, on stairs or standing on one leg.",
+    "fixes": [
+     [
+      "Glute bridge",
+      "3 × 12",
+      "https://www.acefitness.org/resources/everyone/exercise-library/49/glute-bridge/"
+     ],
+     [
+      "Side plank (knees bent to start)",
+      "3 × 20 s / side",
+      "https://www.acefitness.org/resources/pros/expert-articles/5038/train-this-not-that-the-core-edition/"
+     ],
+     [
+      "Step-up",
+      "3 × 10 / leg",
+      "https://www.acefitness.org/resources/everyone/exercise-library/28/step-up/"
+     ]
+    ],
+    "run": "Avoid crossing legs and side-lying on that hip; skip IT-band/glute stretches (they compress the tendon). Flat, shorter runs.",
+    "videos": [
+     [
+      "Gluteal tendinopathy: which exercises, pain guidelines (sports physio)",
+      "https://www.youtube.com/watch?v=1NB-qP79Dss"
+     ],
+     [
+      "Hip pain relief exercises (physical therapist)",
+      "https://www.youtube.com/watch?v=E3bQU7AEVII"
+     ]
+    ],
+    "learn": [
+     "Gluteal tendinopathy leaflet (Cambridge University Hospitals NHS)",
+     "https://www.cuh.nhs.uk/patient-information/gluteal-tendinopathy/"
+    ]
+   },
+   {
+    "id": "ham",
+    "label": "Hamstring",
+    "old": "",
+    "likely": "Hamstring strain (sudden pull in the back of the thigh, often in strides) or upper hamstring tendon pain at the sit bone.",
+    "fixes": [
+     [
+      "Glute bridge",
+      "3 × 12",
+      "https://www.acefitness.org/resources/everyone/exercise-library/49/glute-bridge/"
+     ],
+     [
+      "Single-leg bridge",
+      "3 × 8 / leg",
+      "https://www.acefitness.org/resources/everyone/exercise-library/145/glute-bridge-single-leg-progression/"
+     ],
+     [
+      "Single-leg RDL (light, pain ≤ 3/10)",
+      "3 × 8 / leg",
+      "https://www.acefitness.org/resources/everyone/exercise-library/329/single-leg-romanian-deadlift/"
+     ]
+    ],
+    "run": "No strides, hills or fast running until it is pain-free. Easy jogging only if pain ≤ 3/10.",
+    "videos": [
+     [
+      "5 exercises for a hamstring muscle strain (physical therapist)",
+      "https://www.youtube.com/watch?v=B5hDQhh0xOI"
+     ],
+     [
+      "Upper hamstring tendon exercises",
+      "https://m.youtube.com/watch?v=XHD3GPupBFY"
+     ]
+    ],
+    "learn": [
+     "Sprains, strains and soft-tissue injuries (AAOS OrthoInfo)",
+     "https://www.orthoinfo.org/diseases--conditions/sports-injuries/sprains-strains-and-other-soft-tissue-injuries/"
+    ]
+   },
+   {
+    "id": "back",
+    "label": "Lower back",
+    "old": "Back",
+    "likely": "Muscle strain or stiffness: common, usually settles in a few weeks with gentle movement.",
+    "fixes": [
+     [
+      "Glute bridge",
+      "3 × 12",
+      "https://www.acefitness.org/resources/everyone/exercise-library/49/glute-bridge/"
+     ],
+     [
+      "Plank (short holds)",
+      "3 × 20–30 s",
+      "https://www.acefitness.org/resources/everyone/blog/6594/ace-s-kick-start-workout-a-week-by-week-3-month-exercise-program/"
+     ],
+     [
+      "Brisk walk",
+      "20–30 min",
+      "https://www.gymshark.com/blog/article/running-warm-ups"
+     ]
+    ],
+    "run": "Keep moving: walk or easy run if pain ≤ 3/10. Pain or numbness down both legs = urgent care.",
+    "videos": [
+     [
+      "Pilates for back pain (NHS Fitness Studio)",
+      "https://www.nhs.uk/conditions/nhs-fitness-studio/pilates-and-yoga/chronic-back-pain-pilates-exercise-video/"
+     ],
+     [
+      "Video exercises for back pain (Chartered Society of Physiotherapy)",
+      "https://www.csp.org.uk/conditions/back-pain/video-exercises-back-pain"
+     ]
+    ],
+    "learn": [
+     "Back pain: treatment and when to get help (NHS)",
+     "https://www.nhs.uk/conditions/back-pain/treatment/"
+    ]
+   }
+  ],
+  "seePT": "Book a physiotherapist if: pain above 3/10 for 7 days, it changes how you run, it keeps coming back, or it is worse the morning after each run.",
+  "photoNote": "A photo helps with swelling, bruising, blisters, toenails and shoe wear. It cannot show tendon or bone pain: your answers above do that."
+ }
 }

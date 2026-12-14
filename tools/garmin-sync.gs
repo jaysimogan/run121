@@ -82,12 +82,19 @@ function sheet_() {
   return sh;
 }
 
+const hasData_ = r => r.slice(1, 17).concat(r.slice(19, 22)).some(v => v !== '' && v != null);
+
 function upsert_(row) {
   const sh = sheet_();
   const n = sh.getLastRow();
   const dates = n > 1 ? sh.getRange(2, 1, n - 1, 1).getDisplayValues().map(r => r[0]) : [];
   const i = dates.indexOf(row[0]);
   const target = i >= 0 ? i + 2 : n + 1;
+  // 14 Dec fix: never wipe a good day with blanks when the watch has not synced yet.
+  if (!hasData_(row) && String(row[18]).indexOf('ERROR') !== 0) {
+    row[18] = 'WAITING: watch not synced yet';
+    if (i >= 0) { const old = sh.getRange(target, 1, 1, HEAD.length).getDisplayValues()[0]; if (hasData_(old)) return; }
+  }
   sh.getRange(target, 1).setNumberFormat('@');
   sh.getRange(target, 1, 1, row.length).setValues([row]);
 }
@@ -108,7 +115,7 @@ const mmss_ = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStar
 
 /** Decision 13: last runs, walks and rides from Garmin, stored privately in the 'Garmin Runs' tab. */
 function runs_() {
-  const L = get_('/activitylist-service/activities/search/activities?start=0&limit=12') || [];
+  const L = get_('/activitylist-service/activities/search/activities?start=0&limit=20') || [];
   const acts = [], runs = {};
   L.forEach(a => {
     const t = ((a.activityType && a.activityType.typeKey) || '').toLowerCase();
@@ -133,7 +140,11 @@ function runs_() {
 }
 
 /** Runs automatically at about 5:30 AM and 9:00 PM Manila time. */
-function dailySync() { syncDays_(2); try { runs_(); } catch (e) { Logger.log('runs_: ' + e.message); } }
+// Re-reads the last 4 days so late watch syncs fill in.
+function dailySync() { syncDays_(4); try { runs_(); } catch (e) { Logger.log('runs_: ' + e.message); } }
+
+/** Re-read the last 7 days now (use after the watch has synced). */
+function refresh7() { syncDays_(7); try { runs_(); } catch (e) { Logger.log('runs_: ' + e.message); } }
 
 /** Fill the last 30 days (safe to run again). */
 function backfill30() { syncDays_(30); try { runs_(); } catch (e) { Logger.log('runs_: ' + e.message); } }

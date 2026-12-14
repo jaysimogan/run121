@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.4.2';
+const APP_VERSION = '1.5.0';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -38,6 +38,7 @@ let hrDraw = null, hrObs = null;
 
 function settings() {
   const d = P.defaults, s = store.settings;
+  if (d.planReset && s.planReset !== d.planReset) { delete s.startMonday; delete s.raceDate; delete s.raceName; s.planReset = d.planReset; save(); } // plan reset 14 Dec: Week 2 restarts
   return {name: s.name || '', raceName: s.raceName || d.raceName, raceDate: s.raceDate || d.raceDate, startMonday: s.startMonday || d.startMonday,
     maxHR: +s.maxHR || d.maxHR, restHR: +s.restHR || d.restHR, easyCap: +s.easyCap || d.easyCap, recoveryCap: +s.recoveryCap || d.recoveryCap,
     goalPace: d.goalPace, dataUrl: s.dataUrl ?? 'data/athlete.json', geo: s.geo || null};
@@ -137,7 +138,8 @@ function flags(wi, ses) {
   else if (R.sleep > 0 && R.sleep < 7) f.push(['sleep', 'SLEEP', 'Only ' + R.sleep + ' h. Goal is 7+. Lights out 9:15–9:30 PM before run days.']);
   if (rhrUp && !rhrRest) f.push(['battery', 'RESTING HR UP', R.rhr + ' vs your 7-day ' + Math.round(avg) + '. Watch for illness or fatigue.']);
   const pk = [todayKey, ymd(new Date(today - DAY))].map(k => store.pain[k]).filter(x => x && x.level >= 2);
-  if (pk.length) { const p = pk[0]; f.unshift(['battery', p.level >= 3 ? 'PAIN · REST' : 'PAIN · EASY ONLY', esc(p.part) + (p.level >= 3 ? ' sharp. No running today; walk if it feels fine. Sharp pain 2+ days, swelling or limping = see your doctor or physio.' : ' moderate. Easy or walk-run only for 2 days, no intervals. Ice 10 min after.')]); }
+  if (pk.length) { const p = pk[0], nm = painArea(p.part)?.label || p.part, sc = p.score != null ? ' ' + p.score + '/10' : '';
+    f.unshift(['battery', p.level >= 3 ? 'PAIN · NO RUN' : 'PAIN · EASY ONLY', esc(nm) + sc + (p.level >= 3 ? '. No running today; pain-free walking or cycling only. Open the pain check for your fix plan.' : '. Easy or walk-run only for 2 days, no intervals. Pain must settle by next morning.')]); }
   const last = Object.keys(store.log).sort().slice(-2).map(k => store.log[k].done);
   if (last.length === 2 && last.every(x => x === 'n')) f.push(['missed', 'MISSED TWICE', 'Never miss three. Next session is locked.']);
   const runHR = (A?.activities || []).filter(a => a[1] === 'Run' && a[4]).slice(0, 3).map(a => +a[4]);
@@ -181,12 +183,59 @@ function renderToday(wi) {
   renderHeat(); renderWater(ses); renderPain(); renderRaceKit(); renderFamWalk();
 }
 
-const PARTS = ['Knee', 'Shin', 'Calf', 'Foot', 'Hip', 'Back'], LEVELS = [[1, 'Mild'], [2, 'Moderate'], [3, 'Sharp']];
+/* ---------- PAIN CHECK (v1.5: PT-style triage) ---------- */
+const PG = () => P.painGuide || {areas: [], redFlags: []};
+const painArea = id => PG().areas.find(a => a.id === id || (a.old && a.old === id));
+const PTYPES = ['Ache / tight', 'Sharp / stabbing', 'Burning', 'Swollen'], PWHEN = ['Before running', 'During the run', 'After the run', 'Next morning'];
+let painPhoto = null;
+const painLevel = (score, flags) => (flags && flags.length) || score >= 6 ? 3 : score >= 3 ? 2 : 1;
+function painVerdict(p) {
+  const fl = PG().redFlags.filter(r => (p.flags || []).includes(r[0]));
+  if (fl.length) return {c: 'red', t: 'RED · STOP', b: fl.map(r => r[2]).join(' ')};
+  if (p.score >= 6) return {c: 'red', t: 'RED · NO RUN TODAY', b: 'Above 5/10 means the tissue is not ready. Pain-free walking or cycling only. Re-check tomorrow morning.'};
+  if (p.score >= 3) return {c: 'amber', t: 'AMBER · EASY ONLY', b: 'Run easy and short only if it stays at 5/10 or less during the run AND is back to normal by tomorrow morning. No intervals, no hills.'};
+  return {c: 'green', t: 'GREEN · TRAIN AS PLANNED', b: 'Up to 2/10 is safe. Do the fix plan below and keep watching it.'};
+}
+function painHistory(id) { return Object.keys(store.pain).sort().slice(-14).map(k => [k, store.pain[k]]).filter(x => x[1].part === id && x[1].score != null); }
 function renderPain() {
-  const p = store.pain[todayKey] || {};
-  $('pain').innerHTML = `<div class="chips">${PARTS.map(x => `<button type="button" data-part="${x}" class="${p.part === x ? 'on' : ''}">${x}</button>`).join('')}</div>
-    <div class="chips">${LEVELS.map(l => `<button type="button" data-lvl="${l[0]}" class="${p.level === l[0] ? 'on' : ''}">${l[1]}</button>`).join('')}${p.part ? '<button type="button" class="ghost" data-clear="1">No pain</button>' : ''}</div>
-    <p class="note" style="margin:0">${p.part && p.level ? `Logged: <b style="color:#fff">${esc(p.part)} · ${LEVELS[p.level - 1][1]}</b>. ${p.level >= 2 ? 'Today is now EASY ONLY (2 days).' : 'Mild: run easy and watch it.'}` : 'Stays on this phone. Moderate or sharp switches the next 2 days to easy.'}</p>`;
+  const p = store.pain[todayKey] || {}, G = PG(), a = painArea(p.part);
+  const chips = (arr, key, cur) => arr.map(x => { const [v, l] = Array.isArray(x) ? x : [x, x]; return `<button type="button" data-${key}="${esc(v)}" class="${String(cur) === String(v) ? 'on' : ''}">${esc(l)}</button>`; }).join('');
+  let h = `<p class="note" style="margin:0 0 8px">Where does it hurt?</p><div class="chips">${chips(G.areas.map(x => [x.id, x.label]), 'part', a?.id)}${p.part ? '<button type="button" class="ghost" data-clear="1">No pain</button>' : ''}</div>`;
+  if (a) {
+    h += `<p class="note" style="margin:6px 0 6px">How bad, 0–10? (0 none · 5 moderate · 10 worst)</p><div class="chips sc">${chips([0,1,2,3,4,5,6,7,8,9,10].map(n => [n, n]), 'score', p.score)}</div>
+      <p class="note" style="margin:6px 0 6px">What does it feel like?</p><div class="chips">${chips(PTYPES, 'ptype', p.type)}</div>
+      <p class="note" style="margin:6px 0 6px">When is it worst?</p><div class="chips">${chips(PWHEN, 'pwhen', p.when)}</div>
+      <p class="note" style="margin:6px 0 6px">Tap any that are true (warning signs)</p><div class="chips flags">${G.redFlags.map(r => `<button type="button" data-flag="${r[0]}" class="${(p.flags || []).includes(r[0]) ? 'on' : ''}">${esc(r[1])}</button>`).join('')}</div>`;
+  }
+  if (a && p.score != null) {
+    const v = painVerdict(p), hist = painHistory(a.id);
+    const trend = hist.length > 1 ? (hist[hist.length - 1][1].score < hist[0][1].score ? 'Getting better' : hist[hist.length - 1][1].score > hist[0][1].score ? 'Getting worse' : 'Same') + ' · ' + hist.map(x => x[1].score).join(' → ') + ' over ' + hist.length + ' check-ins' : 'First check-in for this area. Check again tomorrow morning.';
+    h += `<div class="pv ${v.c}"><b>${esc(v.t)}</b><p>${esc(v.b)}</p></div>
+      <div class="pt"><p><b>Most likely:</b> ${esc(a.likely)}</p>
+      <p><b>Running fix:</b> ${esc(a.run)}</p>
+      <p style="margin-bottom:4px"><b>Fix plan · daily until pain-free, then 3×/week:</b></p>
+      <ul class="list">${a.fixes.map(x => `<li><div><b>${esc(x[0])}</b> · ${esc(x[1])}${safeUrl(x[2]) ? ` <a class="how" href="${esc(x[2])}" target="_blank" rel="noopener">▶ How to</a>` : ''}</div></li>`).join('')}</ul>
+      <p style="margin:8px 0 4px"><b>Watch:</b></p><div class="row" style="gap:6px;flex-wrap:wrap">${a.videos.map(x => `<a class="chip" href="${esc(safeUrl(x[1]))}" target="_blank" rel="noopener"><i>Video</i>${esc(x[0])}</a>`).join('')}${a.learn ? `<a class="chip" href="${esc(safeUrl(a.learn[1]))}" target="_blank" rel="noopener"><i>Learn</i>${esc(a.learn[0])}</a>` : ''}</div>
+      <p class="note" style="margin:8px 0 0"><b>Trend:</b> ${esc(trend)}</p>
+      <p class="note" style="margin:4px 0 0">${esc(G.seePT || '')}</p></div>
+      <div class="photo"><p class="note" style="margin:8px 0 6px"><b style="color:#fff">Photo for a PT-style read</b> · ${esc(G.photoNote || '')}</p>
+      <label class="btn ghost" for="painCam">📷 Take or pick a photo</label><input id="painCam" type="file" accept="image/*" capture="environment" hidden>
+      ${painPhoto ? `<img src="${painPhoto.url}" alt="Pain area photo" class="pimg">` : ''}
+      <div class="row" style="margin-top:8px"><button type="button" id="painAsk">Ask Claude (PT read)</button></div>
+      <p class="note" style="margin:6px 0 0">Opens your share sheet: pick the Claude app. The photo stays on your phone until you send it; it is never saved in this app.</p></div>`;
+  }
+  h += `<p class="note" style="margin:10px 0 0">${esc(G.note || '')} ${G.model ? `<a href="${esc(safeUrl(G.model[1]))}" target="_blank" rel="noopener">Why 5/10</a>` : ''}</p>`;
+  $('pain').innerHTML = h;
+}
+function painPrompt() {
+  const p = store.pain[todayKey] || {}, a = painArea(p.part) || {}, v = painVerdict(p);
+  const fl = PG().redFlags.filter(r => (p.flags || []).includes(r[0])).map(r => r[1]);
+  const hist = painHistory(a.id).map(x => x[0] + ': ' + x[1].score + '/10').join(', ');
+  return `Act as a sports physiotherapist for a 40+ recreational runner training for a 10K (RUN 12:1 plan, week ${weekInfo().wk}).\n` +
+    `Area: ${a.label || p.part}. Pain ${p.score}/10. Feels: ${p.type || 'not said'}. Worst: ${p.when || 'not said'}.\n` +
+    `Warning signs: ${fl.length ? fl.join('; ') : 'none ticked'}. Recent scores: ${hist || 'first check'}.\n` +
+    `App verdict: ${v.t}. Today's session: ${lastSes ? lastSes.title : 'see plan'}.\n` +
+    `Please: 1) what this most likely is and what else to rule out, 2) what the photo shows (swelling, bruising, blister, shoe wear) if attached, 3) run / easy / rest for the next 3 days, 4) 3 exercises with sets, reps and a video link each, 5) exact signs that mean see a doctor or PT now.`;
 }
 function renderRaceKit() {
   const e = (A?.events || []).find(x => x.type === 'Race' && (d => d >= 0 && d <= 2)(Math.round((parseDay(x.date) - today) / DAY)));
@@ -393,9 +442,29 @@ function bind() {
   $('wPrev').addEventListener('click', () => { viewWk = Math.max(1, weekInfo(viewWk).wk - 1); selDay = 1; renderWeek(); });
   $('wNext').addEventListener('click', () => { viewWk = Math.min(P.weeks.length, weekInfo(viewWk).wk + 1); selDay = 1; renderWeek(); });
   $('plan').addEventListener('click', e => { const r = e.target.closest('[data-wk]'); if (!r) return; viewWk = +r.dataset.wk; selDay = 1; wPane = 'plan'; renderWeek(); window.scrollTo({top: 0, behavior: 'smooth'}); });
-  $('pain').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = store.pain[todayKey] || {};
-    if (b.dataset.clear) delete store.pain[todayKey]; else { if (b.dataset.part) p.part = b.dataset.part; if (b.dataset.lvl) p.level = +b.dataset.lvl; store.pain[todayKey] = p; }
+  $('pain').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'painAsk') {
+      const text = painPrompt();
+      try {
+        if (painPhoto && navigator.canShare && navigator.canShare({files: [painPhoto.file]})) { await navigator.share({title: 'Pain check', text, files: [painPhoto.file]}); return; }
+        if (navigator.share) { await navigator.share({title: 'Pain check', text}); return; }
+      } catch (err) { if (err && err.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(text); toast('Copied. Paste it in Claude and attach the photo.'); } catch (err) { toast('Could not open sharing on this device.'); }
+      return;
+    }
+    const p = store.pain[todayKey] || {};
+    if (b.dataset.clear) { delete store.pain[todayKey]; painPhoto = null; }
+    else {
+      if (b.dataset.part) { if (p.part !== b.dataset.part) { delete p.score; delete p.flags; } p.part = b.dataset.part; }
+      if (b.dataset.score != null) p.score = +b.dataset.score;
+      if (b.dataset.ptype) p.type = b.dataset.ptype;
+      if (b.dataset.pwhen) p.when = b.dataset.pwhen;
+      if (b.dataset.flag) { const fl = new Set(p.flags || []); fl.has(b.dataset.flag) ? fl.delete(b.dataset.flag) : fl.add(b.dataset.flag); p.flags = [...fl]; }
+      p.level = p.score != null ? painLevel(p.score, p.flags) : 0;
+      store.pain[todayKey] = p;
+    }
     Object.keys(store.pain).filter(k => k < ymd(new Date(today - 60 * DAY))).forEach(k => delete store.pain[k]); save(); renderToday(weekInfo()); });
+  $('pain').addEventListener('change', e => { if (e.target.id !== 'painCam' || !e.target.files[0]) return; if (painPhoto) URL.revokeObjectURL(painPhoto.url); const f = e.target.files[0]; painPhoto = {file: f, url: URL.createObjectURL(f)}; renderPain(); });
   $('wSeg').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; wPane = b.dataset.w; renderWeek(); });
   $('wordRib').addEventListener('click', () => showTab('word'));
   $('water').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; store.water[todayKey] = Math.max(0, (store.water[todayKey] || 0) + +b.dataset.w);
