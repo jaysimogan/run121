@@ -1,12 +1,36 @@
 {
- "updated": "2026-12-14T19:25:00+08:00",
+ "updated": "2026-12-15T19:30:00+08:00",
  "source": "Garmin watch (HR from Garmin Connect). Blank HR = recorded on the phone without the watch.",
  "kpi": {
-  "runKmWeek": 0.0,
+  "runKmWeek": 2.0,
   "best5k": "34:16",
-  "avgRunHR": 157
+  "avgRunHR": 153
  },
  "activities": [
+  [
+   "15 Dec",
+   "Run",
+   2.0,
+   "7:03 /km",
+   148,
+   162,
+   847,
+   28.6,
+   19,
+   "2026-12-15"
+  ],
+  [
+   "15 Dec",
+   "Walk",
+   3.0,
+   "10:53 /km",
+   "",
+   "",
+   1960,
+   28.6,
+   "",
+   ""
+  ],
   [
    "14 Dec",
    "Walk",
@@ -90,44 +114,9 @@
    30.0,
    19,
    "2026-12-04"
-  ],
-  [
-   "3 Dec",
-   "Walk",
-   5.01,
-   "11:52 /km",
-   101,
-   114,
-   3567,
-   27.9,
-   9,
-   ""
-  ],
-  [
-   "2 Dec",
-   "Walk",
-   5.02,
-   "11:52 /km",
-   104,
-   116,
-   3570,
-   30.7,
-   9,
-   ""
   ]
  ],
  "runsHR": [
-  {
-   "d": "5 Dec · 25°C",
-   "hr": [
-    148,
-    154,
-    155,
-    168,
-    175,
-    167
-   ]
-  },
   {
    "d": "9 Dec · 31°C",
    "hr": [
@@ -141,6 +130,13 @@
     150,
     163,
     165
+   ]
+  },
+  {
+   "d": "15 Dec · 29°C",
+   "hr": [
+    144,
+    152
    ]
   }
  ],
@@ -693,6 +689,33 @@
   }
  },
  "runs": {
+  "2026-12-15": {
+   "d": "15 Dec",
+   "when": "5:37 PM",
+   "km": 2.0,
+   "time": 847,
+   "pace": "7:03",
+   "hr": 148,
+   "max": 158,
+   "cad": 162,
+   "re": 19,
+   "temp": 29,
+   "feels": 28.6,
+   "hum": 64,
+   "laps": [
+    [
+     420,
+     144,
+     163
+    ],
+    [
+     428,
+     152,
+     162
+    ]
+   ],
+   "read": "Avg HR 148 sat just over the 145 easy cap, rising from 144 in km 1 to 152 in km 2 at 29°C. Pace held even at 7:00 then 7:08, only an 8 s fade, and cadence 162 beat the 158 goal: your most controlled run yet."
+  },
   "2026-12-11": {
    "d": "11 Dec",
    "when": "5:12 PM",
@@ -751,53 +774,6 @@
     ]
    ],
    "read": "Avg HR 150 sat just over the 145 easy cap, rising from 141 in km 1 to 158 in km 2 in 31°C heat. Pace faded from 6:24 in km 1 to 7:15 in km 2, while cadence 160 beat the 158 goal."
-  },
-  "2026-12-05": {
-   "d": "5 Dec",
-   "when": "6:37 AM",
-   "km": 6.0,
-   "time": 2709,
-   "pace": "7:31",
-   "hr": 161,
-   "max": 182,
-   "cad": 155,
-   "re": 101,
-   "temp": 24.8,
-   "feels": 25.7,
-   "hum": 87,
-   "laps": [
-    [
-     373,
-     148,
-     165
-    ],
-    [
-     457,
-     154,
-     153
-    ],
-    [
-     474,
-     155,
-     155
-    ],
-    [
-     450,
-     168,
-     156
-    ],
-    [
-     429,
-     175,
-     158
-    ],
-    [
-     541,
-     167,
-     144
-    ]
-   ],
-   "read": "Avg HR 161 is well over the 145 easy cap, climbing from 148 in km 1 to 175 in km 5. Pace faded from 6:13 in km 1 to 9:01 in km 6, and cadence 155 sat under the 158 goal, dropping to 144 at the end."
   }
  }
 }
