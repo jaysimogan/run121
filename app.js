@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -21,7 +21,7 @@ function setSyncLink(raw) {
     if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url) || !token) return false;
     store.settings.sync = {url, token}; save(); return true; } catch (e) { return false; }
 }
-if (location.hash.startsWith('#sync=')) { setSyncLink(location.hash); history.replaceState(null, '', location.pathname); }
+if (location.hash.startsWith('#sync=')) { setSyncLink(location.hash); window.history.replaceState(null, '', location.pathname); }
 
 /* ---------- dates (device local) ---------- */
 const ymd = d => d.toLocaleDateString('en-CA');
