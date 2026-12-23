@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.5.1';
+const APP_VERSION = '1.5.2';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -85,7 +85,7 @@ function session(wk, d) {
     case 1: return str('Strength A');
     case 4: return str('Strength B');
     case 2: return {tag: 'Easy', title: 'Easy run ' + k.tue + ' km', fixes: ['easy', 'cad', 'heat'], body: 'Heart rate ≤ ' + S.easyCap + '. ' + ph.easyRule,
-      steps: ['Water 300–500 ml on waking. Out the door 5:00–6:00 AM.', '5–10 min brisk walk first. Km 1 is the slowest km.', 'Cadence: ' + cad + '.', wk >= 4 ? 'Finish: 4–6 × 20 s strides, walk back between.' : 'No strides yet. Just quick, light feet.']};
+      steps: ['Water 300–500 ml on waking. Out the door 5:30 AM.', '5–10 min brisk walk first. Km 1 is the slowest km.', 'Cadence: ' + cad + '.', wk >= 4 ? 'Finish: 4–6 × 20 s strides, walk back between.' : 'No strides yet. Just quick, light feet.']};
     case 3: return {tag: raceWk ? 'Taper' : 'Quality', title: raceWk ? 'Taper run' : 'Intervals', fixes: ['vo2', 'vig', 'fade'], body: w.wed + '. About ' + k.wed + ' km total.',
       steps: ['Warm-up: 10 min easy + A-skips.', 'Main: ' + w.wed + '.', 'Cool-down: 10 min easy jog or walk.', 'Stop at once for chest pain, dizziness or palpitations.']};
     case 5: return raceWk ? {tag: 'Rest', title: 'Rest or 20 min walk', fixes: ['sleep'], body: 'Race in 2 days. Legs up. Hydrate.', steps: ['Lights out 9:15 PM.']}
@@ -94,7 +94,7 @@ function session(wk, d) {
       if (raceWk) return {tag: 'Rest', title: 'Rest. Lay out your kit.', fixes: ['sleep'], body: w.sat, steps: ['Bib, shoes, watch charged, water plan.', 'Lights out 9 PM.']};
       const mins = Math.round(k.long * 8.5);
       return {tag: 'Long', title: 'Long run ' + k.long + ' km', fixes: ['easy', 'fade', 'heat'], body: w.sat + '. About ' + mins + ' min.',
-        steps: ['Out by 5:00 AM. First third ≤ ' + S.easyCap + '.', w.sat + '.', mins > 60 ? 'Over 60 min: carry water with electrolyte (0.5–0.7 g sodium per litre).' : 'Water before and after.', (wk === 2 || wk === 10) ? 'Sweat test: weigh before and after, note water drunk.' : 'Finish easy. Calf raises after.']};
+        steps: ['Out by 5:30 AM. First third ≤ ' + S.easyCap + '.', w.sat + '.', mins > 60 ? 'Over 60 min: carry water with electrolyte (0.5–0.7 g sodium per litre).' : 'Water before and after.', (wk === 2 || wk === 10) ? 'Sweat test: weigh before and after, note water drunk.' : 'Finish easy. Calf raises after.']};
     }
     default: return raceWk
       ? {tag: 'RACE', title: 'RACE DAY: ' + S.raceName, fixes: ['fade'], body: 'Km 1–2 at 7:00–7:10. Then goal pace ' + S.goalPace + '/km. HR ≤ 170 to km 5. Then empty the tank.', steps: ['Wake 3:30 AM. Eat what you tested.', 'Warm up 10 min walk + 4 strides.', 'Second half within 2% of the first.', 'Hebrews 12:1. Run your race.']}
@@ -253,7 +253,7 @@ function renderFamWalk() {
 async function renderHeat() {
   const el = $('heat');
   if (!S.geo) {
-    el.innerHTML = `<div class="row" style="margin:0;justify-content:space-between"><span class="note">5 AM heat check for your runs (uses your location, stays on this phone).</span><button class="ghost" id="bGeo">Turn on</button></div>`;
+    el.innerHTML = `<div class="row" style="margin:0;justify-content:space-between"><span class="note">Heat check for your 5:30 AM runs (uses your location, stays on this phone).</span><button class="ghost" id="bGeo">Turn on</button></div>`;
     $('bGeo').onclick = () => navigator.geolocation?.getCurrentPosition(p => { store.settings.geo = {lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2)}; save(); S = settings(); renderHeat(); }, () => { el.innerHTML = '<p class="note" style="margin:0">Location not allowed. Heat check is off.</p>'; });
     return;
   }
@@ -261,11 +261,11 @@ async function renderHeat() {
     const u = `https://api.open-meteo.com/v1/forecast?latitude=${S.geo.lat}&longitude=${S.geo.lon}&hourly=temperature_2m,relative_humidity_2m,apparent_temperature&timezone=auto&forecast_days=2`;
     const j = await (await fetch(u)).json();
     const now = new Date(), target = new Date(now); if (now.getHours() >= 7) target.setDate(target.getDate() + 1);
-    const i = j.hourly.time.indexOf(ymd(target) + 'T05:00'); if (i < 0) throw 0;
+    const i = j.hourly.time.indexOf(ymd(target) + 'T06:00'); if (i < 0) throw 0;
     const t = j.hourly.temperature_2m[i], h = j.hourly.relative_humidity_2m[i], fl = j.hourly.apparent_temperature[i];
     const verdict = fl >= 32 ? 'Danger zone. Easy only, shorten, carry water.' : fl >= 28 ? 'Hot. Pace by heart rate, not watch pace. Drink before.' : 'Good running weather. Execute.';
     feelsNext = fl; renderWater();
-    el.innerHTML = `<b>${now.getHours() >= 7 ? 'Tomorrow' : 'Today'} 5 AM:</b> ${Math.round(t)}°C, humidity ${h}%, feels like ${Math.round(fl)}°C. <span class="note">${esc(verdict)}</span><p class="note" style="margin:4px 0 0">Forecast: Open-Meteo.</p>`;
+    el.innerHTML = `<b>${now.getHours() >= 7 ? 'Tomorrow' : 'Today'} 6 AM (mid-run):</b> ${Math.round(t)}°C, humidity ${h}%, feels like ${Math.round(fl)}°C. <span class="note">${esc(verdict)}</span><p class="note" style="margin:4px 0 0">Forecast: Open-Meteo.</p>`;
   } catch (e) { el.innerHTML = '<p class="note" style="margin:0">Heat forecast unavailable offline.</p>'; }
 }
 
@@ -383,12 +383,12 @@ const runKey = d => Object.keys(A?.runs || {}).find(k => A.runs[k].d === d) || '
 function openSheet(html) { $('sheetBody').innerHTML = html; const d = $('sheet'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
 function showRun(k) {
   const r = (A?.runs || {})[k]; if (!r) return;
-  const mx = Math.max(...r.laps.map(l => l[0])), best = Math.min(...r.laps.map(l => l[0]));
+  const L = r.laps || [], mx = Math.max(0, ...L.map(l => l[0]));
   openSheet(`<div class="when">${esc(r.d)} · ${esc(r.when)}${r.feels !== '' && r.feels != null ? ' · feels like ' + Math.round(r.feels) + '°C' : ''}</div><h3>Run ${r.km.toFixed(2)} km in ${mmss(r.time)}</h3>
-    <div class="sg"><div><b>${esc(r.pace)}</b><small>avg /km</small></div><div><b style="color:${r.hr > S.easyCap ? 'var(--red)' : '#fff'}">${r.hr}</b><small>avg HR (max ${r.max})</small></div><div><b style="color:${r.cad < 155 ? 'var(--red)' : '#fff'}">${r.cad}</b><small>cadence</small></div><div><b>${esc(r.re ?? '—')}</b><small>effort</small></div></div>
-    <div class="lap"><span class="h">km</span><span class="h">pace</span><span class="h"></span><span class="h">HR</span><span class="h">spm</span></div>
-    ${r.laps.map((l, i) => `<div class="lap"><span>km ${i + 1}</span><div class="tr"><i class="${l[1] > S.easyCap ? 'hot' : ''}" style="width:${Math.round(l[0] / mx * 100)}%"></i></div><span>${mmss(l[0])}</span><span style="color:${l[1] > S.easyCap ? 'var(--red)' : '#fff'}">${l[1]}</span><span>${l[2]}</span></div>`).join('')}
-    <p class="note">Red bar = HR over your easy cap ${S.easyCap}. Fade km 1 → slowest: ${mmss(mx - r.laps[0][0])} (goal under 0:20).</p>
+    <div class="sg"><div><b>${esc(r.pace)}</b><small>avg /km</small></div><div><b style="color:${r.hr > S.easyCap ? 'var(--red)' : '#fff'}">${r.hr}</b><small>avg HR (max ${r.max})</small></div><div><b style="color:${r.cad && r.cad < 155 ? 'var(--red)' : '#fff'}">${esc(r.cad || '—')}</b><small>cadence</small></div><div><b>${esc(r.re || '—')}</b><small>effort</small></div></div>
+    ${L.length ? `<div class="lap"><span class="h">km</span><span class="h">pace</span><span class="h"></span><span class="h">HR</span><span class="h">spm</span></div>
+    ${L.map((l, i) => `<div class="lap"><span>km ${i + 1}</span><div class="tr"><i class="${l[1] > S.easyCap ? 'hot' : ''}" style="width:${Math.round(l[0] / mx * 100)}%"></i></div><span>${mmss(l[0])}</span><span style="color:${l[1] > S.easyCap ? 'var(--red)' : '#fff'}">${l[1]}</span><span>${l[2]}</span></div>`).join('')}
+    <p class="note">Red bar = HR over your easy cap ${S.easyCap}. Fade km 1 → slowest: ${mmss(mx - L[0][0])} (goal under 0:20).</p>` : '<p class="note">No per-km laps for this run yet.</p>'}
     <div class="read"><b>Coach read:</b> ${esc(r.read)}</div>`);
 }
 function showAct(i) {
@@ -426,6 +426,7 @@ function renderMore() {
   const hrr = S.maxHR - S.restHR;
   $('capHint').textContent = 'Guide: easy cap ≈ 60–70% of heart-rate reserve = ' + Math.round(S.restHR + hrr * .6) + '–' + Math.round(S.restHR + hrr * .7) + ' bpm.';
   $('syncStat').textContent = store.settings.sync ? (G ? 'Connected · last data ' + (G.today?.date || 'none yet') : 'Link saved · waiting for first data') : 'Not connected';
+  $('syncCopy').hidden = !store.settings.sync;
   $('ver').textContent = 'Version ' + APP_VERSION + ' · plan ' + (P.version || '');
   $('credit').textContent = P.credit || '';
 }
@@ -491,6 +492,11 @@ function bind() {
     r.onload = () => { try { const j = JSON.parse(r.result); if (j.app !== 'run121' || !j.data) throw 0; store = j.data; store.log = store.log || {}; store.settings = store.settings || {}; save(); $('bMsg').textContent = 'Restored.'; boot(false); } catch (_) { $('bMsg').textContent = 'Not a RUN 12:1 backup.'; } };
     r.readAsText(f); });
   $('bSync').addEventListener('click', async () => { if (setSyncLink($('sSync').value.trim())) { $('sSync').value = ''; $('syncStat').textContent = 'Saved. Syncing…'; await boot(false); } else { $('syncStat').textContent = 'That is not a RUN 12:1 sync link.'; } });
+  /* The link is read from this phone's own storage only. It is never in the public code. */
+  $('bCopySync').addEventListener('click', async () => { const s = store.settings.sync; if (!s) return;
+    const link = location.origin + location.pathname + '#sync=' + encodeURIComponent(s.url + '|' + s.token);
+    try { await navigator.clipboard.writeText(link); $('syncStat').textContent = 'Copied. Open it once on your other device. Keep it private: it opens your health numbers.'; }
+    catch (e) { $('sSync').value = link; $('sSync').focus(); $('sSync').select(); $('syncStat').textContent = 'Press and hold the box above, then Copy. Keep this link private.'; } });
   $('bUpdate').addEventListener('click', async () => { $('uMsg').textContent = 'Checking…'; try { const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update(); } catch (e) {} await boot(false); $('uMsg').textContent = 'Up to date · plan ' + (P.version || '') + '.'; });
 }
 function showTab(t) {

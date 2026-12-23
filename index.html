@@ -164,8 +164,9 @@
 
     <h2>Garmin sync · private</h2>
     <div class="card">
-      <p class="note" style="margin-top:0">This is the pipe that brings your <b>sleep, Body Battery and resting HR</b> from Garmin into this app every morning, automatically. It runs from your own Google Sheet, so your health numbers never sit on the public web. One tap per device, once: open the link in Playbook › Monitor › row 33, or paste it here.</p>
+      <p class="note" style="margin-top:0">This is the pipe that brings your <b>sleep, Body Battery and resting HR</b> from Garmin into this app every morning, automatically. It runs from your own Google Sheet, so your health numbers never sit on the public web. One tap per device, once: open the link in Playbook › Monitor › cell B37, or paste it here. To add another device, tap <b>Copy my sync link</b> on a phone that is already connected.</p>
       <div class="row" style="margin-top:6px"><input id="sSync" type="url" autocomplete="off" spellcheck="false" placeholder="Paste sync link"><button type="button" id="bSync">Connect</button></div>
+      <div class="row" id="syncCopy" style="margin-top:10px" hidden><button type="button" class="ghost" id="bCopySync">Copy my sync link</button></div>
       <p class="note" id="syncStat" style="margin-bottom:0"></p>
     </div>
 
