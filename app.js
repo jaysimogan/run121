@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.5.2';
+const APP_VERSION = '1.5.3';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -87,7 +87,7 @@ function session(wk, d) {
     case 2: return {tag: 'Easy', title: 'Easy run ' + k.tue + ' km', fixes: ['easy', 'cad', 'heat'], body: 'Heart rate ≤ ' + S.easyCap + '. ' + ph.easyRule,
       steps: ['Water 300–500 ml on waking. Out the door 5:30 AM.', '5–10 min brisk walk first. Km 1 is the slowest km.', 'Cadence: ' + cad + '.', wk >= 4 ? 'Finish: 4–6 × 20 s strides, walk back between.' : 'No strides yet. Just quick, light feet.']};
     case 3: return {tag: raceWk ? 'Taper' : 'Quality', title: raceWk ? 'Taper run' : 'Intervals', fixes: ['vo2', 'vig', 'fade'], body: w.wed + '. About ' + k.wed + ' km total.',
-      steps: ['Warm-up: 10 min easy + A-skips.', 'Main: ' + w.wed + '.', 'Cool-down: 10 min easy jog or walk.', 'Stop at once for chest pain, dizziness or palpitations.']};
+      steps: [...(P.defaults.hardCap ? ['Until the doctor’s OK: every hard part at ' + P.defaults.hardCap + ' bpm or less. This beats any higher number in this session. Slept under 6 h? Easy run instead.'] : []), 'Warm-up: 10 min easy + A-skips.', 'Main: ' + w.wed + '.', 'Cool-down: 10 min easy jog or walk.', 'Stop at once for chest pain, dizziness or palpitations.']};
     case 5: return raceWk ? {tag: 'Rest', title: 'Rest or 20 min walk', fixes: ['sleep'], body: 'Race in 2 days. Legs up. Hydrate.', steps: ['Lights out 9:15 PM.']}
       : {tag: 'Recovery', title: 'Recovery run ' + k.fri + ' km', fixes: ['easy', 'cad'], body: 'Very easy. Heart rate ≤ ' + S.recoveryCap + '. Walk whenever it climbs.', steps: ['Km 1 slowest.', 'Cadence: ' + cad + '.', 'Done when you feel better than when you started.']};
     case 6: {
@@ -187,7 +187,9 @@ function renderToday(wi) {
 const PG = () => P.painGuide || {areas: [], redFlags: []};
 const painArea = id => PG().areas.find(a => a.id === id || (a.old && a.old === id));
 const PTYPES = ['Ache / tight', 'Sharp / stabbing', 'Burning', 'Swollen'], PWHEN = ['Before running', 'During the run', 'After the run', 'Next morning'];
-let painPhoto = null;
+let painPhoto = null, painUpMsg = '';
+const painLink = () => G?.painUp || null; // comes only with the private sync
+const painPics = a => (a.pics || []).map(p => `<figure class="ppic"><img src="icons/injury-${esc(p[0])}.png" alt="${esc(p[1])}: where it hurts" loading="lazy"></figure>`).join('');
 const painLevel = (score, flags) => (flags && flags.length) || score >= 6 ? 3 : score >= 3 ? 2 : 1;
 function painVerdict(p) {
   const fl = PG().redFlags.filter(r => (p.flags || []).includes(r[0]));
@@ -202,7 +204,7 @@ function renderPain() {
   const chips = (arr, key, cur) => arr.map(x => { const [v, l] = Array.isArray(x) ? x : [x, x]; return `<button type="button" data-${key}="${esc(v)}" class="${String(cur) === String(v) ? 'on' : ''}">${esc(l)}</button>`; }).join('');
   let h = `<p class="note" style="margin:0 0 8px">Where does it hurt?</p><div class="chips">${chips(G.areas.map(x => [x.id, x.label]), 'part', a?.id)}${p.part ? '<button type="button" class="ghost" data-clear="1">No pain</button>' : ''}</div>`;
   if (a) {
-    h += `<p class="note" style="margin:6px 0 6px">How bad, 0–10? (0 none · 5 moderate · 10 worst)</p><div class="chips sc">${chips([0,1,2,3,4,5,6,7,8,9,10].map(n => [n, n]), 'score', p.score)}</div>
+    h += `<div class="ppics">${painPics(a)}</div><p class="note" style="margin:6px 0 6px">How bad, 0–10? (0 none · 5 moderate · 10 worst)</p><div class="chips sc">${chips([0,1,2,3,4,5,6,7,8,9,10].map(n => [n, n]), 'score', p.score)}</div>
       <p class="note" style="margin:6px 0 6px">What does it feel like?</p><div class="chips">${chips(PTYPES, 'ptype', p.type)}</div>
       <p class="note" style="margin:6px 0 6px">When is it worst?</p><div class="chips">${chips(PWHEN, 'pwhen', p.when)}</div>
       <p class="note" style="margin:6px 0 6px">Tap any that are true (warning signs)</p><div class="chips flags">${G.redFlags.map(r => `<button type="button" data-flag="${r[0]}" class="${(p.flags || []).includes(r[0]) ? 'on' : ''}">${esc(r[1])}</button>`).join('')}</div>`;
@@ -218,14 +220,39 @@ function renderPain() {
       <p style="margin:8px 0 4px"><b>Watch:</b></p><div class="row" style="gap:6px;flex-wrap:wrap">${a.videos.map(x => `<a class="chip" href="${esc(safeUrl(x[1]))}" target="_blank" rel="noopener"><i>Video</i>${esc(x[0])}</a>`).join('')}${a.learn ? `<a class="chip" href="${esc(safeUrl(a.learn[1]))}" target="_blank" rel="noopener"><i>Learn</i>${esc(a.learn[0])}</a>` : ''}</div>
       <p class="note" style="margin:8px 0 0"><b>Trend:</b> ${esc(trend)}</p>
       <p class="note" style="margin:4px 0 0">${esc(G.seePT || '')}</p></div>
-      <div class="photo"><p class="note" style="margin:8px 0 6px"><b style="color:#fff">Photo for a PT-style read</b> · ${esc(G.photoNote || '')}</p>
-      <label class="btn ghost" for="painCam">📷 Take or pick a photo</label><input id="painCam" type="file" accept="image/*" capture="environment" hidden>
+      <div class="photo"><p class="note" style="margin:8px 0 6px"><b style="color:#fff">Photo of the painful area</b> · ${esc(G.photoNote || '')}</p>
+      <label class="btn ghost" for="painCam">📷 Take or pick a photo</label><input id="painCam" type="file" accept="image/*" hidden>
       ${painPhoto ? `<img src="${painPhoto.url}" alt="Pain area photo" class="pimg">` : ''}
-      <div class="row" style="margin-top:8px"><button type="button" id="painAsk">Ask Claude (PT read)</button></div>
-      <p class="note" style="margin:6px 0 0">Opens your share sheet: pick the Claude app. The photo stays on your phone until you send it; it is never saved in this app.</p></div>`;
+      <div class="row" style="margin-top:8px">${painLink() ? `<button type="button" id="painUp" ${painPhoto ? '' : 'disabled'}>Upload to my Drive</button>` : ''}<button type="button" id="painAsk" class="${painLink() ? 'ghost' : ''}">Ask Claude (PT read)</button></div>
+      <p class="note" id="painUpMsg" role="status" style="margin:6px 0 0;color:#fff">${esc(painUpMsg)}</p>
+      <p class="note" style="margin:6px 0 0">${painLink() ? 'Upload saves the photo in your private Google Drive folder, then tell Claude “pain photo added”. ' : ''}Ask Claude opens your share sheet. The photo stays on your phone until you tap one of them. This app never keeps it.</p></div>`;
   }
   h += `<p class="note" style="margin:10px 0 0">${esc(G.note || '')} ${G.model ? `<a href="${esc(safeUrl(G.model[1]))}" target="_blank" rel="noopener">Why 5/10</a>` : ''}</p>`;
   $('pain').innerHTML = h;
+}
+/* The photo is redrawn smaller on the phone first: this also removes the hidden location data. */
+async function shrinkPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+async function uploadPain() {
+  const up = painLink(), p = store.pain[todayKey] || {}, a = painArea(p.part);
+  if (!up || !painPhoto || !a) return;
+  painUpMsg = 'Uploading…'; renderPain();
+  try {
+    const data = await shrinkPhoto(painPhoto.file);
+    const fl = PG().redFlags.filter(r => (p.flags || []).includes(r[0])).map(r => r[1]);
+    const r = await fetch(up.url, {method: 'POST', body: JSON.stringify({t: up.token, date: todayKey, area: a.id, label: a.label, score: p.score, type: p.type || '', when: p.when || '', flags: fl, data})});
+    const j = await r.json(); if (!j.ok) throw 0;
+    painUpMsg = 'Saved in your private Drive folder. Tell Claude: “pain photo added”.';
+  } catch (e) { painUpMsg = 'Upload did not work. Check your internet and tap again. Your photo is still here.'; }
+  renderPain();
 }
 function painPrompt() {
   const p = store.pain[todayKey] || {}, a = painArea(p.part) || {}, v = painVerdict(p);
@@ -444,6 +471,7 @@ function bind() {
   $('wNext').addEventListener('click', () => { viewWk = Math.min(P.weeks.length, weekInfo(viewWk).wk + 1); selDay = 1; renderWeek(); });
   $('plan').addEventListener('click', e => { const r = e.target.closest('[data-wk]'); if (!r) return; viewWk = +r.dataset.wk; selDay = 1; wPane = 'plan'; renderWeek(); window.scrollTo({top: 0, behavior: 'smooth'}); });
   $('pain').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'painUp') { uploadPain(); return; }
     if (b.id === 'painAsk') {
       const text = painPrompt();
       try {
@@ -454,7 +482,7 @@ function bind() {
       return;
     }
     const p = store.pain[todayKey] || {};
-    if (b.dataset.clear) { delete store.pain[todayKey]; painPhoto = null; }
+    if (b.dataset.clear) { delete store.pain[todayKey]; painPhoto = null; painUpMsg = ''; }
     else {
       if (b.dataset.part) { if (p.part !== b.dataset.part) { delete p.score; delete p.flags; } p.part = b.dataset.part; }
       if (b.dataset.score != null) p.score = +b.dataset.score;
@@ -465,7 +493,7 @@ function bind() {
       store.pain[todayKey] = p;
     }
     Object.keys(store.pain).filter(k => k < ymd(new Date(today - 60 * DAY))).forEach(k => delete store.pain[k]); save(); renderToday(weekInfo()); });
-  $('pain').addEventListener('change', e => { if (e.target.id !== 'painCam' || !e.target.files[0]) return; if (painPhoto) URL.revokeObjectURL(painPhoto.url); const f = e.target.files[0]; painPhoto = {file: f, url: URL.createObjectURL(f)}; renderPain(); });
+  $('pain').addEventListener('change', e => { if (e.target.id !== 'painCam' || !e.target.files[0]) return; if (painPhoto) URL.revokeObjectURL(painPhoto.url); const f = e.target.files[0]; painPhoto = {file: f, url: URL.createObjectURL(f)}; painUpMsg = ''; renderPain(); });
   $('wSeg').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; wPane = b.dataset.w; renderWeek(); });
   $('wordRib').addEventListener('click', () => showTab('word'));
   $('water').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; store.water[todayKey] = Math.max(0, (store.water[todayKey] || 0) + +b.dataset.w);
@@ -509,6 +537,14 @@ function showTab(t) {
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.hidden = false; setTimeout(() => { t.hidden = true; }, 3500); }
 function renderAll() { const wi = weekInfo(); renderToday(wi); renderWord(); renderWeek(); renderFix(); renderRaces(); renderMore(); if (!$('t-data').hidden) renderData(); }
 /* Private Garmin runs (Decision 13): newer than the public file → shown on this phone only. */
+/* Weekly km and run HR come from the runs themselves, so they reset every Monday and are never left over from an old week. */
+function weekKpi() {
+  if (!A) return;
+  const mon = new Date(today - ((dow + 6) % 7) * DAY); mon.setHours(0, 0, 0, 0);
+  const wk = (A.activities || []).filter(a => a[1] === 'Run' && actDate(a[0]) >= mon && actDate(a[0]) <= today), hr = wk.filter(a => +a[4]);
+  const km = hr.reduce((s, a) => s + +a[2], 0);
+  A.kpi = {...(A.kpi || {}), runKmWeek: +wk.reduce((s, a) => s + +a[2], 0).toFixed(2), avgRunHR: km ? Math.round(hr.reduce((s, a) => s + a[4] * a[2], 0) / km) : null};
+}
 function mergeGarminRuns() {
   if (!A || !G?.acts?.length) return;
   (A.activities || []).forEach(a => { if (a[4] === '' || a[4] == null) { const g = G.acts.find(x => x[0] === a[0] && x[1] === a[1] && Math.abs(x[2] - a[2]) < 0.3); if (g && g[4]) a[4] = g[4]; } });
@@ -524,7 +560,7 @@ async function boot(first) {
   S = settings();
   A = S.dataUrl ? await getJSON(S.dataUrl, 'run121.athlete') : null;
   G = await getGarmin();
-  mergeGarminRuns();
+  mergeGarminRuns(); weekKpi();
   renderAll();
   if (first) { bind(); let t = 'today'; try { t = sessionStorage.getItem('run121.tab') || 'today'; } catch (e) {} if (!document.getElementById('t-' + t)) t = 'today'; showTab(t); }
 }

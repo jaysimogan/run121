@@ -232,3 +232,10 @@ button.kpi.tap{display:block;text-align:left;color:inherit;font-weight:400;width
 .pain .pt p{margin:8px 0 0;font-size:14px}
 .pain .pimg{display:block;max-width:100%;max-height:220px;margin-top:8px;border-radius:10px;border:1px solid var(--line)}
 .pain label.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);color:#ddd;font-weight:600;cursor:pointer}
+
+/* v1.5.3 pain pictures */
+.ppics{display:flex;gap:8px;overflow-x:auto;margin:8px 0;scroll-snap-type:x mandatory}
+.ppic{margin:0;flex:0 0 100%;scroll-snap-align:start}
+.ppics .ppic:not(:only-child){flex-basis:86%}
+.ppic img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:12px;border:1px solid var(--line)}
+#painUp:disabled{opacity:.45}
