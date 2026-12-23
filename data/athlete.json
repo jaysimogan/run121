@@ -232,6 +232,18 @@
  },
  "events": [
   {
+   "date": "2027-01-17",
+   "name": "tACbo 2027 5K · Ayala Triangle, Makati",
+   "type": "Race",
+   "status": "Chosen · easy run",
+   "note": "Sun. RUNRIO. 5K gun 5:00 AM, assembly 4:00 AM. Same venue as the goal race.",
+   "url": "https://raceroster.com/events/2027/167060/tacbo-2027",
+   "action": false,
+   "mode": "On-site",
+   "qual": true,
+   "why": "1-hour cut-off for the 5K. Your best is 34:16. Run it easy to learn the course for 21 March."
+  },
+  {
    "date": "2027-01-24",
    "name": "Great UP Run · UP Diliman",
    "type": "Race",
@@ -387,9 +399,9 @@
    "Claude"
   ],
   [
-   "Garmin sync script + private app link",
-   "You · 5 min once",
-   "Script is installed. Only you can paste a key and tap Allow on Google. Then it runs itself twice a day."
+   "Garmin sync (5, 7, 9 AM and 7, 9 PM)",
+   "Done",
+   "Claude"
   ],
   [
    "Replace the Garmin key (it was pasted in a sheet)",
@@ -633,7 +645,7 @@
   "2026-12-24": {
    "tag": "Quality",
    "title": "Intervals + Strength A light",
-   "body": "3 × 4 min at 140–155 bpm, 3 min walk between. About 41 min. Strength A light later the same day.",
+   "body": "3 × 4 min at 140–155 bpm, 3 min walk between. Start 5:30 AM, about 38 min. Strength A light later the same day.",
    "fixes": [
     "vo2",
     "vig",
@@ -668,7 +680,7 @@
     "cad"
    ],
    "steps": [
-    "5 min walk before and after.",
+    "Out by 5:30 AM. 5 min walk before and after.",
     "No strength today. Fresh legs for Sunday.",
     "Lights out 9:15–9:30 PM."
    ]
@@ -683,7 +695,7 @@
     "heat"
    ],
    "steps": [
-    "Out by 5:00 AM. Km 1 is the slowest km.",
+    "Out by 5:30 AM. Km 1 is the slowest km.",
     "Heart rate ≤ 145. Walk at 145, run again at 130.",
     "Over 60 min: carry water with electrolyte.",
     "Calf raises after."
