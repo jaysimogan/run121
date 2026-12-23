@@ -194,106 +194,74 @@
  "strength": {
   "Phase 1 Foundation": [
    [
-    "Squat",
-    "3 × 12"
+    "Split squat, 3 s down",
+    "3 × 8 / leg"
    ],
    [
-    "Reverse lunge",
-    "2 × 8 / leg"
+    "Side plank",
+    "3 × 20–30 s / side"
+   ],
+   [
+    "Calf raise, 3 s down",
+    "3 × 12"
    ],
    [
     "Glute bridge",
     "3 × 12"
-   ],
-   [
-    "Calf raise, 3 s down",
-    "3 × 15"
-   ],
-   [
-    "Side-lying hip abduction",
-    "2 × 15"
-   ],
-   [
-    "Plank",
-    "3 × 30 s"
-   ],
-   [
-    "Side plank",
-    "2 × 20 s"
    ]
   ],
   "Phase 2 Single-leg": [
    [
-    "Split squat",
-    "3 × 10"
-   ],
-   [
-    "Step-up",
-    "3 × 10"
-   ],
-   [
-    "Single-leg bridge",
-    "3 × 10"
-   ],
-   [
-    "Single-leg calf raise off step, 3 s down",
-    "3 × 12–15"
-   ],
-   [
-    "Plank",
-    "3 × 45 s"
+    "Split squat, 3 s down",
+    "3 × 10 / leg"
    ],
    [
     "Side plank",
-    "3 × 30 s"
+    "3 × 30 s / side"
+   ],
+   [
+    "Single-leg calf raise, 3 s down",
+    "3 × 10–12 / leg"
+   ],
+   [
+    "Single-leg bridge",
+    "3 × 10 / leg"
    ]
   ],
   "Phase 3 Load + power": [
    [
-    "Bulgarian split squat (backpack)",
-    "3 × 8"
+    "Split squat with a backpack",
+    "3 × 8 / leg"
    ],
    [
-    "Single-leg RDL",
-    "3 × 8"
+    "Side plank",
+    "3 × 40 s / side"
    ],
    [
-    "Loaded single-leg calf raise",
-    "3 × 15–20"
+    "Single-leg calf raise with a backpack",
+    "3 × 12 / leg"
    ],
    [
-    "Hip thrust",
-    "3 × 10"
-   ],
-   [
-    "Pogo hops",
-    "3 × 15–20"
-   ],
-   [
-    "A-skips",
-    "2 × 20 m"
+    "Single-leg bridge",
+    "3 × 12 / leg"
    ]
   ],
   "Phase 4 Maintain": [
    [
-    "Split squat",
-    "2 × 10"
+    "Split squat, 3 s down",
+    "2 × 8 / leg"
    ],
    [
-    "Single-leg calf raise",
-    "2 × 15"
+    "Side plank",
+    "2 × 30 s / side"
    ],
    [
-    "Hip thrust",
-    "2 × 10"
+    "Single-leg calf raise, 3 s down",
+    "2 × 12 / leg"
    ],
    [
-    "Pogo hops",
-    "2 × 15"
-   ],
-   [
-    "Plank",
-    "2 × 45 s"
+    "Single-leg bridge",
+    "2 × 10 / leg"
    ]
   ]
  },
@@ -512,7 +480,7 @@
    "id": "str",
    "name": "No strength work",
    "goal": "2 sessions every week",
-   "fix": "Mon Strength A, Thu Strength B. Calves first.",
+   "fix": "Mon and Thu: split squat, side plank, calf raise, glute bridge. 20 min.",
    "check": "2026-12-13",
    "unit": "/wk",
    "target": 2,
