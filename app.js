@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.5.4';
+const APP_VERSION = '1.5.5';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -107,6 +107,12 @@ function sessionOn(wk, d, date) {
   return o ? {...base, ...o, steps: o.steps || base.steps, fixes: o.fixes || base.fixes, coach: true} : base;
 }
 const fixNames = ids => ids.map(id => (P.weaknesses.find(x => x.id === id) || {}).name).filter(Boolean).join(' · ');
+
+/* Garmin default zones: 50/60/70/80/90% of max heart rate */
+function hrZones() {
+  const z = [.5, .6, .7, .8, .9].map(p => Math.round(S.maxHR * p));
+  return z.map((lo, i) => 'Z' + (i + 1) + ' ' + lo + '–' + (i < 4 ? z[i + 1] - 1 : S.maxHR)).join(' · ');
+}
 
 /* ---------- readiness (Garmin first, manual fallback) ---------- */
 function readinessToday() {
@@ -342,7 +348,7 @@ function renderWeek() {
     <h4>Fixes</h4><p class="note" style="margin:0">${esc(fixNames(s.fixes))}</p>
     <h4>Learn and gear</h4><div class="links">${(P.sessionLinks?.[s.tag] || []).map(l => chip(l)).join('')}${gear.map(l => chip(l, 'gear')).join('')}</div>
     ${gear.length ? `<p class="note">${esc(P.gearNote || '')}</p>` : ''}`;
-  $('easyRule').innerHTML = `<b>${esc(ph.name)}:</b> ${esc(ph.easyRule)}<p class="note" style="margin:6px 0 0">Easy cap ${S.easyCap} · recovery cap ${S.recoveryCap} · max ${S.maxHR}. Progress shows as faster pace at the same heart rate, never as a higher cap.</p>`;
+  $('easyRule').innerHTML = `<b>${esc(ph.name)}:</b> ${esc(ph.easyRule)}<p class="note" style="margin:6px 0 0">Easy cap ${S.easyCap} · recovery cap ${S.recoveryCap} · max ${S.maxHR}. Garmin zones: ${hrZones()}. Progress shows as faster pace at the same heart rate, never as a higher cap.</p>`;
   $('strHead').textContent = 'Strength · 4 exercises · ' + ph.strength + ' · Mon + Thu';
   $('strList').innerHTML = (P.strength[ph.strength] || []).map(c => `<li><div>${esc(c[0])}${howTo(c[0])}</div><span>${esc(c[1])}</span></li>`).join('');
   $('drillList').innerHTML = (P.drills || []).map(d => `<li><div>${esc(d[0])}${howTo(d[0])}</div><span>${esc(d[1])}</span></li>`).join('');
