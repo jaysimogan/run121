@@ -125,12 +125,13 @@ function runs_() {
     const d = Utilities.formatDate(dt, TZ, 'd MMM');
     const km = Math.round((a.distance || 0) / 10) / 100, sec = Math.round(a.duration || a.movingDuration || 0); // total time, same as Garmin Connect's Avg Pace
     const pace = type === 'Ride' ? (km && sec ? (km / (sec / 3600)).toFixed(1) + ' km/h' : '') : (km ? mmss_(sec / km) + ' /km' : '');
-    const cad = ''; // Garmin list cadence differs from Strava's moving cadence; Strava stays the cadence source
+    let cad = ''; // running cadence, read from the watch file below (Garmin's list value also counts standing still)
     const hr = a.averageHR ? Math.round(a.averageHR) : '';
+    const detail = type === 'Run' && Object.keys(runs).length < 3;
+    let laps = [];
+    if (detail) { try { const w = fitRun_(a.activityId); laps = w.km.map(x => x.slice(0, 3)); cad = w.cad; } catch (e) { Logger.log('watch file ' + date + ': ' + e.message); } }
     acts.push([d, type, km, pace, hr, cad, sec, '', '', type === 'Run' ? date : '']);
-    if (type === 'Run' && Object.keys(runs).length < 3) {
-      let laps = [];
-      try { const sp = get_('/activity-service/activity/' + a.activityId + '/splits'); laps = ((sp && sp.lapDTOs) || []).filter(l => l.distance > 800).map(l => [Math.round(l.duration), Math.round(l.averageHR || 0), Math.round(l.averageRunCadence || 0)]); } catch (e) {}
+    if (detail) {
       runs[date] = {d: d, when: Utilities.formatDate(dt, TZ, 'h:mm a'), km: km, time: sec, pace: pace.replace(' /km', ''), hr: hr, max: a.maxHR ? Math.round(a.maxHR) : '', cad: cad, re: '', temp: '', feels: '', hum: '', laps: laps,
         read: 'Live from your Garmin (private). Coach read follows with the daily review.'};
     }
@@ -139,7 +140,7 @@ function runs_() {
   sh.getRange('A1:B1').setValues([['Updated ' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), JSON.stringify({acts: acts.slice(0, 9), runs: runs})]]);
 }
 
-/** Runs automatically at about 5:30 AM and 9:00 PM Manila time. */
+/** Runs automatically at about 5 AM, 7 AM, 9 AM, 7 PM and 9 PM Manila time (see setTriggers). */
 // Re-reads the last 4 days so late watch syncs fill in.
 function dailySync() { syncDays_(4); try { runs_(); } catch (e) { Logger.log('runs_: ' + e.message); } }
 
@@ -149,12 +150,17 @@ function refresh7() { syncDays_(7); try { runs_(); } catch (e) { Logger.log('run
 /** Fill the last 30 days (safe to run again). */
 function backfill30() { syncDays_(30); try { runs_(); } catch (e) { Logger.log('runs_: ' + e.message); } }
 
+/** Sync times (24 Dec: Jay runs at 5:30 AM). 5 AM = readiness before the run; 7 and 9 AM = the run itself. Safe to run again. */
+function setTriggers() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'dailySync') ScriptApp.deleteTrigger(t); });
+  [5, 7, 9, 19, 21].forEach(h => ScriptApp.newTrigger('dailySync').timeBased().atHour(h).nearMinute(0).everyDays(1).inTimezone(TZ).create());
+  Logger.log('Triggers now: ' + ScriptApp.getProjectTriggers().map(t => t.getHandlerFunction()).join(', '));
+}
+
 function setup() {
   props_().setProperty('SHEET_ID', SHEET);
   if (!props_().getProperty('APP_TOKEN')) props_().setProperty('APP_TOKEN', Utilities.getUuid());
-  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'dailySync') ScriptApp.deleteTrigger(t); });
-  ScriptApp.newTrigger('dailySync').timeBased().atHour(5).nearMinute(30).everyDays(1).inTimezone(TZ).create();
-  ScriptApp.newTrigger('dailySync').timeBased().atHour(21).nearMinute(0).everyDays(1).inTimezone(TZ).create();
+  setTriggers();
   sheet_();
   writeSyncLink();
   if (!props_().getProperty('GARMIN_API_KEY')) { Logger.log('Triggers ready. Last step: add GARMIN_API_KEY in Project Settings › Script properties, then run backfill30().'); return; }
@@ -169,8 +175,8 @@ function writeSyncLink() {
   const link = 'https://jaysimogan.github.io/run121/#sync=' + encodeURIComponent(url + '|' + props_().getProperty('APP_TOKEN'));
   const ss = book_();
   const mon = ss.getSheetByName('Monitor');
-  if (mon) mon.getRange('B33').setValue(link);
-  Logger.log('Sync link written to Monitor!B33');
+  if (mon) mon.getRange('B37').setValue(link);
+  Logger.log('Sync link written to Monitor!B37');
 }
 
 /** Web app: returns the last 14 days of readiness numbers to the app, only with the secret token. */
@@ -187,4 +193,48 @@ function doGet(e) {
   let R = {}; try { const rs = book_().getSheetByName('Garmin Runs'); if (rs) R = JSON.parse(rs.getRange('B1').getValue() || '{}'); } catch (e) {}
   return out({updated: Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm:ssXXX"), today: hist[0] || null, history: hist,
     acts: R.acts || [], runs: R.runs || {}, med: /^https:\/\//.test(MED) ? MED : ''});
+}
+
+/** Garmin's personal key has no splits address (404), so per-km splits and running cadence come from the original watch file. */
+function fitRun_(id) {
+  const res = UrlFetchApp.fetch(BASE + '/download-service/files/activity/' + id, {headers: {Authorization: 'Bearer ' + token_()}, muteHttpExceptions: true});
+  if (res.getResponseCode() !== 200) throw new Error('watch file HTTP ' + res.getResponseCode());
+  const f = Utilities.unzip(res.getBlob().setContentType('application/zip')).filter(x => /\.fit$/i.test(x.getName()))[0];
+  if (!f) throw new Error('no .fit in the watch file');
+  const b = f.getBytes(), u8 = i => b[i] & 255, defs = {}, recs = [], laps = [];
+  const num = (i, n, big) => { let v = 0, bad = true; for (let k = 0; k < n; k++) { const x = u8(big ? i + k : i + n - 1 - k); if (x !== 255) bad = false; v = v * 256 + x; } return bad ? null : v; };
+  let p = u8(0); const end = p + num(4, 4, false);
+  while (p < end) {
+    const h = u8(p++);
+    if (!(h & 128) && (h & 64)) {
+      const big = u8(p + 1) === 1, g = num(p + 2, 2, big), n = u8(p + 4), fl = []; p += 5; let size = 0;
+      for (let k = 0; k < n; k++, p += 3) { fl.push([u8(p), size, u8(p + 1)]); size += u8(p + 1); }
+      if (h & 32) { const m = u8(p++); for (let k = 0; k < m; k++, p += 3) size += u8(p + 1); }
+      defs[h & 15] = {g: g, big: big, size: size, fl: fl}; continue;
+    }
+    const d = defs[(h & 128) ? (h >> 5) & 3 : h & 15]; if (!d) throw new Error('watch file not readable at ' + p);
+    if (d.g === 20 || d.g === 19) {
+      const o = {}; d.fl.forEach(x => { if (x[2] <= 4) o[x[0]] = num(p + x[1], x[2], d.big); });
+      if (d.g === 20) recs.push([o[253], o[5] == null ? null : o[5] / 100, o[3], o[4] == null ? null : 2 * (o[4] + (o[53] || 0) / 128)]);
+      else laps.push([Math.round((o[8] || 0) / 1000), Math.round((o[9] || 0) / 100)]);
+    }
+    p += d.size;
+  }
+  const km = []; let t = 0, hs = 0, hn = 0, cs = 0, cn = 0, CS = 0, CN = 0, mark = 0, total = 0, prev = null;
+  const push = dist => { km.push([Math.round(t), hn ? Math.round(hs / hn) : 0, cn ? Math.round(cs / cn) : 0, Math.round(dist)]); t = hs = hn = cs = cn = 0; };
+  recs.forEach(r => {
+    if (r[0] == null) return;
+    const dt = prev ? r[0] - prev[0] : 0, live = dt > 0 && dt <= 10; // longer gap = watch paused
+    const dist = r[1] == null ? (prev ? prev[1] : 0) : r[1];
+    if (live) {
+      total += dt; let use = dt, next = mark + 1000;
+      if (dist >= next && dist > prev[1]) { const part = dt * (next - prev[1]) / (dist - prev[1]); t += part; push(1000); mark = next; use = dt - part; }
+      t += use;
+      if (r[2]) { hs += r[2] * dt; hn += dt; }
+      if (r[3] >= 60) { cs += r[3] * dt; cn += dt; CS += r[3] * dt; CN += dt; }
+    }
+    prev = [r[0], dist];
+  });
+  if (prev && prev[1] - mark > 800) push(prev[1] - mark);
+  return {km: km, cad: CN ? Math.round(CS / CN) : '', total: Math.round(total), laps: laps, n: recs.length};
 }
