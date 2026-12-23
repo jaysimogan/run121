@@ -986,7 +986,7 @@
    "a": [
     "Your max heart rate is 189 (your watch recorded it on 1 Dec) and your resting heart rate is 60. The gap between them, 129 beats, is your heart-rate reserve.",
     "145 = 60 + 66% of 129. Easy running is 60–70% of reserve (Karvonen method): 137–150 bpm. 145 sits in the middle.",
-    "Other methods agree or go lower: Strava Zone 2 is 124–153 (145 inside); Daniels easy pace is 123–149 (inside); the first breathing threshold for new runners is about 141; Maffetone's formula gives 126–140.",
+    "Other methods agree or go lower: on your Garmin, 145 is 77% of max, inside Zone 3 (132–150); Daniels easy pace is 123–149 (inside); the first breathing threshold for new runners is about 141; Maffetone's formula gives 126–140.",
     "So 145 is a ceiling, not a target. It is at the high edge of easy. The talk test overrules it: if you cannot speak a full sentence, slow down or walk, even below 145.",
     "Your last three runs averaged 164. Every method calls that moderate-to-hard, not easy. That is the weakness we are fixing.",
     "Full research report with sources: sent in chat on 4 Dec 2026."
@@ -1010,7 +1010,7 @@
     "You will see Zone 1, Zone 2… Scroll past the zones to the custom option (likely called \"Custom\"). Set High = 145 and Low = 130. Turn the alert on.",
     "It is a range alert: it buzzes when you go above 145 (walk) and again when you drop below 130 (run).",
     "Do not use \"Abnormal Heart Rate Alerts\" under Wrist Heart Rate. That is an all-day health alert, not a running alert.",
-    "If there is no custom option: in Garmin Connect change your Zone 2 to 130–145, then pick Zone 2 as the alert. Tell your coach first, because it changes your zone stats.",
+    "Planned runs already have the limit inside the workout. You need this alert only for a run without a workout. Keep your zones as they are.",
     "Test it: start a Run, jog until it buzzes."
    ],
    "eg": "A car's lane-keeping beep. You do not watch the lines all the time; the beep tells you when to correct."
@@ -1019,11 +1019,12 @@
    "q": "Heart rate zones: what are Zone 1, Zone 2 and the rest?",
    "a": [
     "Zones are bands of heart rate, from very easy (Zone 1) to all-out (Zone 5).",
-    "Your Strava zones: Z1 up to 123, Z2 124–153, Z3 154–168, Z4 169–183, Z5 184+.",
-    "Garmin's default zones use % of max heart rate and are narrower. There 145 shows as Zone 3. That is why the plan uses a custom alert at 145 instead of a zone.",
-    "To set zones on Garmin: Garmin Connect app › your watch › User Settings › Heart Rate Zones (menu names can differ). Max 189, resting 60. Basing zones on \"% Heart Rate Reserve\" fits our method best."
+    "Your zones, the same on your Garmin and in this app: Z1 95–112, Z2 113–131, Z3 132–150, Z4 151–169, Z5 170–189. They are 50, 60, 70, 80 and 90% of your max, 189.",
+    "Easy runs: Zone 2 and the lower part of Zone 3, up to 145. The watch may show Zone 3 on an easy run. That is fine while you are at 145 or less.",
+    "Recovery runs: 140 or less. Hard parts: 140–155 until the doctor's OK.",
+    "The limit is inside each workout on your watch, so start the run from the workout. You don't need to change your zones."
    ],
-   "eg": "The gears of a car. Zone 1–2 is cruising gear: you can drive all day. Zone 4–5 is overtaking gear: powerful but you burn fuel fast."
+   "eg": "The gears of a car. Zone 2 and low Zone 3 are cruising gear: you can drive all day. Zone 4–5 is overtaking gear: powerful but you burn fuel fast."
   },
   {
    "q": "What is cadence? What is a metronome?",
