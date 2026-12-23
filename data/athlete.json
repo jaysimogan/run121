@@ -594,6 +594,101 @@
     "Sweat test: weigh before and after, note water drunk."
    ]
   },
+  "2026-12-21": {
+   "tag": "Rest",
+   "title": "Strength A moved to Thu 24 Dec",
+   "body": "Week replanned on Wed 23 Dec.",
+   "fixes": [
+    "str"
+   ],
+   "steps": [
+    "Nothing to catch up today. See Thursday."
+   ]
+  },
+  "2026-12-22": {
+   "tag": "Rest",
+   "title": "Easy run moved to Wed 23 Dec",
+   "body": "Week replanned on Wed 23 Dec.",
+   "fixes": [
+    "easy"
+   ],
+   "steps": [
+    "Nothing to catch up today. See Wednesday."
+   ]
+  },
+  "2026-12-23": {
+   "tag": "Easy",
+   "title": "Easy run 2.5 km (moved from Tue)",
+   "body": "One run today, in the morning. Intervals move to Thursday.",
+   "fixes": [
+    "easy",
+    "sleep"
+   ],
+   "steps": [
+    "Heart rate ≤ 145. Walk at 145, run again at 130.",
+    "No second run today.",
+    "Lights out 9:15–9:30 PM."
+   ]
+  },
+  "2026-12-24": {
+   "tag": "Quality",
+   "title": "Intervals + Strength A light",
+   "body": "3 × 4 min at 140–155 bpm, 3 min walk between. About 41 min. Strength A light later the same day.",
+   "fixes": [
+    "vo2",
+    "vig",
+    "str"
+   ],
+   "steps": [
+    "Check first: slept 6 h or more and Body Battery 60+. If not, run 20–25 min easy.",
+    "Warm-up: 10 min brisk walk.",
+    "Main: 3 × 4 min at 140–155 bpm, 3 min walk after each.",
+    "Cool-down: 10 min easy walk.",
+    "Later today, Strength A light, 20–25 min: squat 2 × 12, reverse lunge 2 × 8 / leg, glute bridge 2 × 12, calf raise 2 × 15, side-lying hip abduction 1 × 15, plank 2 × 30 s, side plank 1 × 20 s / side.",
+    "Stop at once for chest pain, dizziness or palpitations."
+   ]
+  },
+  "2026-12-25": {
+   "tag": "Rest",
+   "title": "Rest. Christmas with the family.",
+   "body": "No run and no strength. Easy family walk if you want.",
+   "fixes": [
+    "sleep"
+   ],
+   "steps": [
+    "Eat well, drink water, sleep early if you can."
+   ]
+  },
+  "2026-12-26": {
+   "tag": "Recovery",
+   "title": "Recovery run 1.5 km (moved from Fri)",
+   "body": "Very easy. Heart rate ≤ 140. Walk whenever it climbs.",
+   "fixes": [
+    "easy",
+    "cad"
+   ],
+   "steps": [
+    "5 min walk before and after.",
+    "No strength today. Fresh legs for Sunday.",
+    "Lights out 9:15–9:30 PM."
+   ]
+  },
+  "2026-12-27": {
+   "tag": "Long",
+   "title": "Long run 7 km (moved from Sat)",
+   "body": "Easy run/walk, no pace work. About 60–65 min. Home before service.",
+   "fixes": [
+    "easy",
+    "fade",
+    "heat"
+   ],
+   "steps": [
+    "Out by 5:00 AM. Km 1 is the slowest km.",
+    "Heart rate ≤ 145. Walk at 145, run again at 130.",
+    "Over 60 min: carry water with electrolyte.",
+    "Calf raises after."
+   ]
+  },
   "2027-01-25": {
    "tag": "Strength",
    "title": "Strength A, light. Race week.",
