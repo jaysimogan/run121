@@ -235,13 +235,13 @@
    "date": "2027-01-17",
    "name": "tACbo 2027 5K · Ayala Triangle, Makati",
    "type": "Race",
-   "status": "Chosen · easy run",
+   "status": "REGISTERED ✓ · easy run",
    "note": "Sun. RUNRIO. 5K gun 5:00 AM, assembly 4:00 AM. Same venue as the goal race.",
    "url": "https://raceroster.com/events/2027/167060/tacbo-2027",
    "action": false,
    "mode": "On-site",
    "qual": true,
-   "why": "1-hour cut-off for the 5K. Your best is 34:16. Run it easy to learn the course for 21 March."
+   "why": "1-hour cut-off for the 5K. Your best is 34:16. Run it easy and learn the venue: your 10K on 4 April starts here too."
   },
   {
    "date": "2027-01-24",
@@ -283,10 +283,10 @@
    "date": "2027-02-07",
    "name": "ArmyNavy Run 10K · Makati",
    "type": "Race",
-   "status": "Skip (too close to the 5K)",
+   "status": "Skip · 5K races only until March",
    "note": "Rehearsal. HR under 150 to km 5.",
    "url": "https://raceroster.com/events/2027/141363/armynavy-run-2027",
-   "action": true,
+   "action": false,
    "mode": "On-site",
    "qual": true,
    "why": "10K open to all, but it is the Sunday after your 5K race week and plan week 9 (long run 9.5 km). Skip unless you feel fresh; Feb 20 is the better rehearsal."
@@ -317,39 +317,51 @@
   },
   {
    "date": "2027-02-20",
-   "name": "Pampanga Sunrise Run (Arayat Edition) · 10K dress rehearsal",
+   "name": "Pampanga Sunrise Run (Arayat Edition) · 10K",
    "type": "Race",
-   "status": "Recommended · verify organizer, then register",
+   "status": "Not in the plan · 5K races only until March",
    "note": "Sat, Cong Dadong Dam, Arayat. 3K / 5K / 10K. About 40 km from home.",
    "url": "https://www.pinoyfitness.com/event/pampanga-sunrise-run-arayat-edition-2027/?pf_source=calendar",
-   "action": true,
+   "action": false,
    "mode": "On-site",
    "qual": true,
-   "why": "Plan week 11: long run 11.5 km, so a 10K is inside your range. Run it at easy-to-steady effort, HR under 160 to km 7. Smaller local organizer: pay only through the official link."
+   "why": "Week 11 is a long run near home, 11.5 km, instead of a race."
   },
   {
    "date": "2027-02-20",
    "name": "Unilab x Watsons Share the Alaga Run · SM MOA (backup)",
    "type": "Race",
-   "status": "Backup for Feb 20",
+   "status": "Not in the plan",
    "note": "1K / 5K / 10K / 21K. HyveSports. Entry via Watsons purchase or registration portal.",
    "url": "https://www.pinoyfitness.com/event/unilab-x-watsons-share-the-alaga-run-year-2-2027/?pf_source=calendar",
-   "action": true,
+   "action": false,
    "mode": "On-site",
    "qual": true,
    "why": "Same day as Arayat. Bigger, well-run event (8,000 runners in 2026), but a 1.5–2 h drive."
   },
   {
    "date": "2027-03-21",
-   "name": "GCash Run 10K · Ayala Triangle, Makati · GOAL RACE",
-   "type": "Goal",
-   "status": "Register when entry opens",
-   "note": "Sun. RUNRIO. 3K / 5K / 10K. Target 65–70 min, even splits.",
+   "name": "GCash Run 5K · Ayala Triangle, Makati",
+   "type": "Race",
+   "status": "5K · register when entry opens",
+   "note": "Sun. RUNRIO. 3K / 5K / 10K. You run the 5K.",
    "url": "https://www.pinoyfitness.com/event/gcash-run-2027/?pf_source=calendar",
    "action": true,
    "mode": "On-site",
    "qual": true,
-   "why": "Lands on the last Sunday of the reset 15-week plan (week 15). Flat Ayala course; 2026 edition was well organized."
+   "why": "Third 5K, two weeks before your 10K. With 3 km before and 2 km after, it is the 10 km long run of week 15."
+  },
+  {
+   "date": "2027-04-04",
+   "name": "Ayala Philippine Marathon 10K · Makati · GOAL RACE",
+   "type": "Goal",
+   "status": "Not registered yet",
+   "note": "Sun. RUNRIO. 10K ₱1,800 until 21 March, ₱2,200 from 22 March to 4 April, plus fees.",
+   "url": "https://raceroster.com/events/2027/167164/ayala-philippine-marathon-2027",
+   "action": true,
+   "mode": "On-site",
+   "qual": true,
+   "why": "Ages 16+ can enter the 10K. The race cut-off time is not published yet. Target 65–70 min, even splits."
   },
   {
    "date": "2027-04-18",
@@ -800,6 +812,58 @@
     "Start mid-pack, not front. Km 1 is a warm-up.",
     "Win the second half: it must be equal or faster than the first.",
     "After: 2 km easy walk-jog cool-down. Hebrews 12:1."
+   ]
+  },
+  "2027-01-16": {
+   "tag": "Rest",
+   "title": "Rest. Lay out your kit.",
+   "body": "tACbo 5K tomorrow. The long run is tomorrow too.",
+   "fixes": [
+    "sleep"
+   ],
+   "steps": [
+    "Bib, shoes, watch charged, water plan.",
+    "Lights out 8:30 PM."
+   ]
+  },
+  "2027-01-17": {
+   "tag": "Long",
+   "title": "tACbo 5K, easy (8 km in all)",
+   "body": "2 km easy + the 5K easy + 1 km walk. This is training, not a race.",
+   "fixes": [
+    "easy",
+    "fade"
+   ],
+   "steps": [
+    "Assembly 4:00 AM, gun 5:00 AM.",
+    "Heart rate ≤ 145. Walk at 145, run again at 130.",
+    "Learn the parking, the start and the toilets for 4 April.",
+    "Calf raises after."
+   ]
+  },
+  "2027-03-20": {
+   "tag": "Rest",
+   "title": "Rest. Lay out your kit.",
+   "body": "5K tomorrow. The long run is tomorrow too.",
+   "fixes": [
+    "sleep"
+   ],
+   "steps": [
+    "Lights out 9 PM."
+   ]
+  },
+  "2027-03-21": {
+   "tag": "Long",
+   "title": "5K + easy km (10 km in all)",
+   "body": "3 km easy + 5K + 2 km easy. GCash Run 5K if entry opened, else a 5K near home.",
+   "fixes": [
+    "fade",
+    "easy"
+   ],
+   "steps": [
+    "5K: even splits. Km 1 is not the fastest.",
+    "Water with electrolyte.",
+    "Two weeks to the 10K."
    ]
   }
  },

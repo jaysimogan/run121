@@ -1,9 +1,9 @@
 {
- "version": "2026-12-14",
- "name": "RUN 12:1 · 10K in 15 weeks",
+ "version": "2026-12-23",
+ "name": "RUN 12:1 · 10K in 17 weeks",
  "defaults": {
-  "raceName": "10K · GCash Run (target)",
-  "raceDate": "2027-03-21",
+  "raceName": "10K · Ayala Philippine Marathon",
+  "raceDate": "2027-04-04",
   "startMonday": "2026-12-07",
   "maxHR": 189,
   "restHR": 60,
@@ -11,7 +11,8 @@
   "recoveryCap": 140,
   "goalPace": "6:45–6:50",
   "timeZone": "Asia/Manila",
-  "planReset": "2026-12-14"
+  "planReset": "2026-12-23",
+  "hardCap": 155
  },
  "weeks": [
   {
@@ -136,12 +137,30 @@
    "km": 18,
    "long": 8,
    "phase": 4,
+   "wed": "Lighter week: easy 30 min + 6 × 20 s strides",
+   "sat": "Easy, shorter. Recover.",
+   "cad": "No metronome"
+  },
+  {
+   "wk": 15,
+   "km": 22,
+   "long": 10,
+   "phase": 4,
+   "wed": "3 × 1 km at 10K race pace, 2 min walk between",
+   "sat": "Easy. In week 15 this moves to Sunday 21 March, around a 5K",
+   "cad": "No metronome"
+  },
+  {
+   "wk": 16,
+   "km": 17,
+   "long": 8,
+   "phase": 4,
    "wed": "Taper: 3 × 1 km at goal pace, 2 min walk",
    "sat": "Easy, no pace work",
    "cad": "No metronome"
   },
   {
-   "wk": 15,
+   "wk": 17,
    "km": 15,
    "long": "RACE",
    "phase": 4,
@@ -1216,6 +1235,12 @@
     "learn": [
      "Patellofemoral pain syndrome (AAOS OrthoInfo)",
      "https://www.orthoinfo.org/bodypart/kneelower-leg/patellofemoral-pain-syndrome/"
+    ],
+    "pics": [
+     [
+      "06",
+      "Runner's knee"
+     ]
     ]
    },
    {
@@ -1254,6 +1279,12 @@
     "learn": [
      "IT band syndrome (AAOS OrthoInfo)",
      "https://www.orthoinfo.org/diseases--conditions/sports-injuries/iliotibial-band-it-band-syndrome/"
+    ],
+    "pics": [
+     [
+      "07",
+      "ITB syndrome"
+     ]
     ]
    },
    {
@@ -1292,6 +1323,16 @@
     "learn": [
      "Shin splints (AAOS OrthoInfo)",
      "https://orthoinfo.aaos.org/en/diseases--conditions/shin-splints/"
+    ],
+    "pics": [
+     [
+      "03",
+      "Shin splints"
+     ],
+     [
+      "04",
+      "Shin stress fracture"
+     ]
     ]
    },
    {
@@ -1330,6 +1371,12 @@
     "learn": [
      "Achilles tendinitis (AAOS OrthoInfo)",
      "https://orthoinfo.aaos.org/en/diseases--conditions/achilles-tendinitis/"
+    ],
+    "pics": [
+     [
+      "02",
+      "Achilles tendinopathy"
+     ]
     ]
    },
    {
@@ -1368,6 +1415,12 @@
     "learn": [
      "Plantar fasciitis (AAOS OrthoInfo)",
      "https://www.orthoinfo.org/bodypart/foot-ankle/plantar-fasciitis-and-bone-spurs/"
+    ],
+    "pics": [
+     [
+      "01",
+      "Plantar fasciitis"
+     ]
     ]
    },
    {
@@ -1406,6 +1459,20 @@
     "learn": [
      "Gluteal tendinopathy leaflet (Cambridge University Hospitals NHS)",
      "https://www.cuh.nhs.uk/patient-information/gluteal-tendinopathy/"
+    ],
+    "pics": [
+     [
+      "09",
+      "Gluteal tendinopathy"
+     ],
+     [
+      "08",
+      "Hip impingement"
+     ],
+     [
+      "05",
+      "Hip stress fracture"
+     ]
     ]
    },
    {
@@ -1444,6 +1511,12 @@
     "learn": [
      "Sprains, strains and soft-tissue injuries (AAOS OrthoInfo)",
      "https://www.orthoinfo.org/diseases--conditions/sports-injuries/sprains-strains-and-other-soft-tissue-injuries/"
+    ],
+    "pics": [
+     [
+      "10",
+      "Hamstring tendinopathy"
+     ]
     ]
    },
    {
@@ -1482,6 +1555,12 @@
     "learn": [
      "Back pain: treatment and when to get help (NHS)",
      "https://www.nhs.uk/conditions/back-pain/treatment/"
+    ],
+    "pics": [
+     [
+      "11",
+      "Lower back strain"
+     ]
     ]
    }
   ],
