@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.5.3';
+const APP_VERSION = '1.5.4';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -79,8 +79,8 @@ function session(wk, d) {
   const w = P.weeks[wk - 1], ph = P.phases[w.phase], k = dist(w), raceWk = typeof w.long !== 'number';
   const circuit = P.strength[ph.strength] || [];
   const cad = w.cad.replace('Metronome', 'Phone metronome');
-  const str = lbl => ({tag: 'Strength', title: lbl + '. 30–40 min.', fixes: ['str'], body: ph.strength + '. No run today. Log it on the watch as Strength.',
-    steps: [P.warmup, ...circuit.map(c => c[0] + ': ' + c[1]), 'Calves first. Never skip them.']});
+  const str = lbl => ({tag: 'Strength', title: lbl + '. 4 exercises, 20 min.', fixes: ['str'], body: ph.strength + '. The 4 that matter most. No run today. Start Strength on your watch.',
+    steps: [P.warmup, ...circuit.map(c => c[0] + ': ' + c[1]), 'Pain above 2/10? Skip that exercise today.']});
   switch (d) {
     case 1: return str('Strength A');
     case 4: return str('Strength B');
@@ -297,7 +297,7 @@ async function renderHeat() {
 }
 
 /* ---------- HYDRATION ---------- */
-const sesMins = s => ({Strength: 40, Quality: 45, Easy: 40, Recovery: 30, Long: 75, Taper: 35, RACE: 75})[s.tag] || 0;
+const sesMins = s => ({Strength: 20, Quality: 45, Easy: 40, Recovery: 30, Long: 75, Taper: 35, RACE: 75})[s.tag] || 0;
 let lastSes = null;
 function renderWater(ses) {
   const H = P.hydration; if (!H) return; ses = ses || lastSes; lastSes = ses; if (!ses) return;
@@ -343,7 +343,7 @@ function renderWeek() {
     <h4>Learn and gear</h4><div class="links">${(P.sessionLinks?.[s.tag] || []).map(l => chip(l)).join('')}${gear.map(l => chip(l, 'gear')).join('')}</div>
     ${gear.length ? `<p class="note">${esc(P.gearNote || '')}</p>` : ''}`;
   $('easyRule').innerHTML = `<b>${esc(ph.name)}:</b> ${esc(ph.easyRule)}<p class="note" style="margin:6px 0 0">Easy cap ${S.easyCap} · recovery cap ${S.recoveryCap} · max ${S.maxHR}. Progress shows as faster pace at the same heart rate, never as a higher cap.</p>`;
-  $('strHead').textContent = 'Strength circuit · ' + ph.strength + ' · Mon + Thu';
+  $('strHead').textContent = 'Strength · 4 exercises · ' + ph.strength + ' · Mon + Thu';
   $('strList').innerHTML = (P.strength[ph.strength] || []).map(c => `<li><div>${esc(c[0])}${howTo(c[0])}</div><span>${esc(c[1])}</span></li>`).join('');
   $('drillList').innerHTML = (P.drills || []).map(d => `<li><div>${esc(d[0])}${howTo(d[0])}</div><span>${esc(d[1])}</span></li>`).join('');
   document.querySelectorAll('#wSeg button').forEach(b => b.setAttribute('aria-selected', b.dataset.w === wPane));
