@@ -206,7 +206,7 @@
    "status": "Red"
   },
   "vo2": {
-   "latest": "35",
+   "latest": "Shown when the private sync is on",
    "status": "Amber"
   },
   "cad": {
@@ -235,10 +235,10 @@
    "date": "2026-12-27",
    "name": "PRC Year-End Run 5K · Municipal Park, Pulilan",
    "type": "Fun run",
-   "status": "Joining · easy run",
+   "status": "REGISTERED ✓ · easy run",
    "note": "Sun. 5K gun 5:15 AM, assembly 4:00 AM. Free. Blue shirt. This is your 7 km long run: 1 km + 5K + 1 km.",
    "url": "https://www.facebook.com/pulilanrunningcommunity",
-   "action": true,
+   "action": false,
    "mode": "On-site",
    "qual": true,
    "why": "No cut-off time. Your best 5K is 34:16. Run this one easy, heart rate 145 or less. Not the 10K: your longest run in the last 30 days is 6.51 km."
@@ -471,7 +471,7 @@
    "https://www.runningstate.com/whats-a-good-vo2-max-for-your-age/",
    "Running State",
    "Running",
-   "Your 35 = top of 'Average' for men 40–49; Garmin says 'Poor' below 38.5. Target 38–40."
+   "See the ranges for your age. Your own live number is in the Data tab."
   ],
   [
    "Tips for running a half marathon without stopping",
