@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.5.6';
+const APP_VERSION = '1.6.0';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -122,6 +122,8 @@ function readinessToday() {
   if (L && (L.sleep || L.bb || L.rhr)) return {...L, src: 'manual'};
   return null;
 }
+/* Garmin shows sleep as 5h 12m, so the app does too. smin = exact minutes from Garmin; the decimal is only a fallback. */
+const hm = r => { const m = r?.smin > 0 ? r.smin : r?.sleep > 0 ? Math.round(r.sleep * 60) : 0; return m ? Math.floor(m / 60) + 'h ' + String(Math.round(m % 60)).padStart(2, '0') + 'm' : '—'; };
 function history() {
   const h = (G?.history || A?.readinessHistory || []).map(r => ({...r, src: 'Garmin'}));
   const have = new Set(h.map(r => r.date));
@@ -140,8 +142,8 @@ function flags(wi, ses) {
   const signs = [R.bb > 0 && R.bb < 50, (R.sleep > 0 && R.sleep < 6) || (R.sscore > 0 && R.sscore < 60), !!rhrUp, !!R.sore].filter(Boolean).length;
   if ((R.bb > 0 && R.bb < 40) || rhrRest) f.push(['battery', 'REST TODAY', (R.bb > 0 && R.bb < 40 ? 'Body Battery ' + R.bb + '. ' : '') + (rhrRest ? 'Resting HR up 2 days running. ' : '') + 'Walk only. Recovery is training.']);
   else if (signs >= 2) f.push(['battery', 'EASY ONLY', signs + ' warning signs. ' + (['Quality', 'Long'].includes(ses.tag) ? 'Swap today for an easy run ≤ ' + S.easyCap + '.' : 'Keep it very easy.')]);
-  if (R.sleep > 0 && R.sleep < 6) f.push(['sleep', 'SLEEP RED', 'Only ' + R.sleep + ' h. Nap 20 min if you can. Lights out 9:15 PM.']);
-  else if (R.sleep > 0 && R.sleep < 7) f.push(['sleep', 'SLEEP', 'Only ' + R.sleep + ' h. Goal is 7+. Lights out 9:15–9:30 PM before run days.']);
+  if (R.sleep > 0 && R.sleep < 6) f.push(['sleep', 'SLEEP RED', 'Only ' + hm(R) + '. Nap 20 min if you can. Lights out 9:15 PM.']);
+  else if (R.sleep > 0 && R.sleep < 7) f.push(['sleep', 'SLEEP', 'Only ' + hm(R) + '. Goal is 7+. Lights out 9:15–9:30 PM before run days.']);
   if (rhrUp && !rhrRest) f.push(['battery', 'RESTING HR UP', R.rhr + ' vs your 7-day ' + Math.round(avg) + '. Watch for illness or fatigue.']);
   const pk = [todayKey, ymd(new Date(today - DAY))].map(k => store.pain[k]).filter(x => x && x.level >= 2);
   if (pk.length) { const p = pk[0], nm = painArea(p.part)?.label || p.part, sc = p.score != null ? ' ' + p.score + '/10' : '';
@@ -182,7 +184,7 @@ function renderToday(wi) {
   $('revBar').style.width = Math.round(wi.wk / wi.n * 100) + '%';
   const R = readinessToday(), avg = rhrAvg(todayKey);
   $('ready').innerHTML = R
-    ? `<div class="ready"><div><b>${esc(R.sleep ?? '—')}</b><small>sleep h</small></div><div><b>${esc(R.sscore ?? '—')}</b><small>sleep score</small></div><div><b>${esc(R.bb ?? '—')}</b><small>Body Battery</small></div><div><b>${esc(R.rhr ?? '—')}</b><small>rest HR${avg ? ' (7d ' + Math.round(avg) + ')' : ''}</small></div></div><p class="note" style="margin:8px 0 0">Source: ${R.src === 'Garmin' ? 'Garmin, private sync' + (G?.updated ? ' · ' + new Date(G.updated).toLocaleTimeString('en-GB', {hour: 'numeric', minute: '2-digit'}) : '') : 'your manual log'}.</p>`
+    ? `<div class="ready"><div><b class="slp">${esc(hm(R))}</b><small>sleep</small></div><div><b>${esc(R.sscore ?? '—')}</b><small>sleep score</small></div><div><b>${esc(R.bb ?? '—')}</b><small>Body Battery at wake</small></div><div><b>${esc(R.rhr ?? '—')}</b><small>rest HR${avg ? ' (7d ' + Math.round(avg) + ')' : ''}</small></div></div><p class="note" style="margin:8px 0 0">Source: ${R.src === 'Garmin' ? 'Garmin, private sync' + (G?.updated ? ' · ' + new Date(G.updated).toLocaleTimeString('en-GB', {hour: 'numeric', minute: '2-digit'}) : '') : 'your manual log'}.</p>`
     : `<p style="margin:0">No Garmin readiness for today yet.</p><p class="note" style="margin:4px 0 0">${esc(A?.readinessSource || 'Auto-sync starts once the Garmin key is connected.')}</p>`;
   $('flags').innerHTML = (clear ? [['clear', 'CLEAR', R ? 'No flags. Execute.' : 'Waiting for readiness data. Run the plan as written.']] : f)
     .map(x => `<div class="flag ${clear ? 'ok' : ''}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join('');
@@ -206,6 +208,7 @@ function painVerdict(p) {
 }
 function painHistory(id) { return Object.keys(store.pain).sort().slice(-14).map(k => [k, store.pain[k]]).filter(x => x[1].part === id && x[1].score != null); }
 function renderPain() {
+  if (painDraw || document.activeElement?.matches?.('#pain textarea')) return; // never redraw while he draws or types
   const p = store.pain[todayKey] || {}, G = PG(), a = painArea(p.part);
   const chips = (arr, key, cur) => arr.map(x => { const [v, l] = Array.isArray(x) ? x : [x, x]; return `<button type="button" data-${key}="${esc(v)}" class="${String(cur) === String(v) ? 'on' : ''}">${esc(l)}</button>`; }).join('');
   let h = `<p class="note" style="margin:0 0 8px">Where does it hurt?</p><div class="chips">${chips(G.areas.map(x => [x.id, x.label]), 'part', a?.id)}${p.part ? '<button type="button" class="ghost" data-clear="1">No pain</button>' : ''}</div>`;
@@ -227,24 +230,89 @@ function renderPain() {
       <p class="note" style="margin:8px 0 0"><b>Trend:</b> ${esc(trend)}</p>
       <p class="note" style="margin:4px 0 0">${esc(G.seePT || '')}</p></div>
       <div class="photo"><p class="note" style="margin:8px 0 6px"><b style="color:#fff">Photo of the painful area</b> · ${esc(G.photoNote || '')}</p>
-      <label class="btn ghost" for="painCam">📷 Take or pick a photo</label><input id="painCam" type="file" accept="image/*" hidden>
-      ${painPhoto ? `<img src="${painPhoto.url}" alt="Pain area photo" class="pimg">` : ''}
+      <div class="picks"><label class="btn ghost" for="painCam">📷 Take or pick a photo</label><input id="painCam" type="file" accept="image/*" hidden>
+      ${(a.pics || []).map(x => `<button type="button" class="ghost" data-body="${esc(x[0])}">Use the body picture${a.pics.length > 1 ? ': ' + esc(x[1]) : ''}</button>`).join('')}</div>
+      ${painPhoto ? painMarkUI() : ''}
       <div class="row" style="margin-top:8px">${painLink() ? `<button type="button" id="painUp" ${painPhoto ? '' : 'disabled'}>Upload to my Drive</button>` : ''}<button type="button" id="painAsk" class="${painLink() ? 'ghost' : ''}">Ask Claude (PT read)</button></div>
       <p class="note" id="painUpMsg" role="status" style="margin:6px 0 0;color:#fff">${esc(painUpMsg)}</p>
-      <p class="note" style="margin:6px 0 0">${painLink() ? 'Upload saves the photo in your private Google Drive folder, then tell Claude “pain photo added”. ' : ''}Ask Claude opens your share sheet. The photo stays on your phone until you tap one of them. This app never keeps it.</p></div>`;
+      <p class="note" style="margin:6px 0 0">${painLink() ? 'Upload saves the photo in your private Google Drive folder, then tell Claude “pain photo added”. ' : ''}Ask Claude opens your share sheet. The photo stays on your phone until you tap one of them. This app never keeps it. If you talk, your phone's own speech service turns it into text.</p></div>`;
   }
   h += `<p class="note" style="margin:10px 0 0">${esc(G.note || '')} ${G.model ? `<a href="${esc(safeUrl(G.model[1]))}" target="_blank" rel="noopener">Why 5/10</a>` : ''}</p>`;
   $('pain').innerHTML = h;
+  drawMarks();
+}
+/* ---------- v1.6 mark-up: tap = a point, drag = a circle or line, one note per mark, typed or spoken ---------- */
+let painDraw = null, painRec = null;
+const MARK_MAX = 9, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const markNotes = () => (painPhoto?.marks || []).map((m, i) => (i + 1) + '. ' + (m.note.trim() || 'no note'));
+function painMarkUI() {
+  return `<p class="note" style="margin:10px 0 6px"><b style="color:#fff">Show where it hurts.</b> Tap to put a point. Drag to draw a circle.</p>
+    <canvas id="painCanvas" class="pcan" role="img" aria-label="Your photo. Tap to add a numbered point."></canvas>
+    ${painPhoto.marks.map((m, i) => `<div class="mk"><b>${i + 1}</b><textarea data-note="${i}" rows="2" maxlength="160" aria-label="Note for mark ${i + 1}" placeholder="What is it? Type or talk">${esc(m.note)}</textarea><button type="button" class="ghost${painRec?.i === i ? ' on' : ''}" data-mic="${i}" aria-label="Talk for mark ${i + 1}">${painRec?.i === i ? '■' : '🎤'}</button><button type="button" class="ghost" data-unmark="${i}" aria-label="Remove mark ${i + 1}">✕</button></div>`).join('')}
+    <p class="note" id="painMic" role="status" style="margin:6px 0 0;color:#fff"></p>`;
+}
+function paintMarks(x, W, H, marks) {
+  const r = Math.max(W, H) / 38;
+  x.lineCap = x.lineJoin = 'round'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  marks.forEach((m, i) => {
+    const q = m.pts.map(p => [p[0] * W, p[1] * H]);
+    if (q.length > 1) [['#fff', r * .5], ['#D40000', r * .28]].forEach(([c, w]) => { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); q.forEach((p, j) => j ? x.lineTo(...p) : x.moveTo(...p)); x.stroke(); });
+    const cx = Math.min(W - r * 1.2, Math.max(r * 1.2, q[0][0])), cy = Math.min(H - r * 1.2, Math.max(r * 1.2, q[0][1]));
+    x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fillStyle = '#D40000'; x.fill(); x.lineWidth = r * .18; x.strokeStyle = '#fff'; x.stroke();
+    x.fillStyle = '#fff'; x.font = `700 ${r * 1.25}px system-ui,sans-serif`; x.fillText(String(i + 1), cx, cy + r * .06);
+  });
+}
+function drawMarks() {
+  const c = $('painCanvas'); if (!c || !painPhoto) return;
+  const b = painPhoto.base; if (c.width !== b.width || c.height !== b.height) { c.width = b.width; c.height = b.height; }
+  const x = c.getContext('2d'); x.drawImage(b, 0, 0);
+  paintMarks(x, c.width, c.height, painDraw ? [...painPhoto.marks, painDraw] : painPhoto.marks);
+}
+/* One picture for Drive and for sharing: the photo, the marks, and the notes written under it. */
+function markedPicture() {
+  const b = painPhoto.base, ms = painPhoto.marks, p = store.pain[todayKey] || {}, a = painArea(p.part) || {}, c = document.createElement('canvas'), x = c.getContext('2d');
+  if (!ms.length) return b;
+  const W = b.width, fs = Math.round(Math.max(22, W / 36)), pad = fs, font = `${fs}px system-ui,sans-serif`, out = [];
+  x.font = font;
+  const wrap = t => { let l = ''; t.split(/\s+/).forEach(w => { while (x.measureText(w).width > W - 2 * pad) { let k = w.length; while (k > 1 && x.measureText(w.slice(0, k)).width > W - 2 * pad) k--; if (l) { out.push(l); l = ''; } out.push(w.slice(0, k)); w = w.slice(k); } const n = l ? l + ' ' + w : w; if (x.measureText(n).width > W - 2 * pad) { out.push(l); l = w; } else l = n; }); if (l) out.push(l); };
+  wrap([todayKey, a.label, 'Pain ' + p.score + '/10', p.type, p.when].filter(Boolean).join(' · ')); markNotes().forEach(wrap);
+  c.width = W; c.height = b.height + Math.round(out.length * fs * 1.4 + pad * 1.6);
+  x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0); paintMarks(x, W, b.height, ms);
+  x.font = font; x.textAlign = 'left'; x.textBaseline = 'top'; x.fillStyle = '#fff';
+  out.forEach((t, i) => x.fillText(t, pad, b.height + pad * .8 + i * fs * 1.4));
+  return c;
+}
+const pictureData = () => markedPicture().toDataURL('image/jpeg', .85).split(',')[1];
+const pictureFile = () => new File([Uint8Array.from(atob(pictureData()), ch => ch.charCodeAt(0))], 'pain-' + todayKey + '.jpg', {type: 'image/jpeg'});
+const micSay = t => { const e = $('painMic'); if (e) e.textContent = t; };
+function stopMic() { const r = painRec; painRec = null; if (r) { try { r.rec.stop(); } catch (e) {} } }
+function talk(i) {
+  const box = () => $('pain').querySelector(`textarea[data-note="${i}"]`);
+  const byKeyboard = () => { box()?.focus(); micSay('Tap the microphone on your keyboard, then talk. Wispr Flow works here too.'); };
+  if (painRec) { const same = painRec.i === i; stopMic(); renderPain(); if (same) return; }
+  if (!SR || navigator.standalone) return byKeyboard(); // iPhone home-screen apps: the keyboard microphone is the one that works
+  const m = painPhoto.marks[i], before = m.note.trim(), rec = new SR();
+  rec.lang = navigator.language || 'en-PH'; rec.interimResults = true; rec.continuous = false;
+  rec.onresult = e => { const said = [...e.results].map(x => x[0].transcript).join(' ').trim(); m.note = (before ? before + ' ' : '') + said; m.note = m.note.slice(0, 160); const t = box(); if (t && painPhoto?.marks[i] === m) t.value = m.note; };
+  rec.onerror = e => { if (painRec?.rec === rec) painRec = null; renderPain(); if (e.error === 'no-speech') micSay('I did not hear anything. Tap the microphone and try again.'); else if (e.error !== 'aborted') byKeyboard(); };
+  rec.onend = () => { if (painRec?.rec === rec) { painRec = null; renderPain(); } };
+  try { rec.start(); painRec = {i, rec}; renderPain(); micSay('Listening… tap ■ when done.'); } catch (e) { painRec = null; byKeyboard(); }
+}
+async function loadPainPicture(file) {
+  const prev = painPhoto;
+  try { stopMic(); painPhoto = {base: await photoCanvas(file), marks: []}; painUpMsg = ''; }
+  catch (e) { painPhoto = prev; painUpMsg = 'Could not open that picture. Try another one.'; }
+  renderPain();
 }
 /* The photo is redrawn smaller on the phone first: this also removes the hidden location data. */
-async function shrinkPhoto(file) {
+async function photoCanvas(file) {
   const url = URL.createObjectURL(file);
   try {
     const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
-    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    const big = Math.max(im.naturalWidth, im.naturalHeight), k = big < 1000 ? 1280 / big : Math.min(1, 1600 / big), c = document.createElement('canvas');
     c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+    const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    return c;
   } finally { URL.revokeObjectURL(url); }
 }
 async function uploadPain() {
@@ -252,7 +320,7 @@ async function uploadPain() {
   if (!up || !painPhoto || !a) return;
   painUpMsg = 'Uploading…'; renderPain();
   try {
-    const data = await shrinkPhoto(painPhoto.file);
+    const data = pictureData();
     const fl = PG().redFlags.filter(r => (p.flags || []).includes(r[0])).map(r => r[1]);
     const r = await fetch(up.url, {method: 'POST', body: JSON.stringify({t: up.token, date: todayKey, area: a.id, label: a.label, score: p.score, type: p.type || '', when: p.when || '', flags: fl, data})});
     const j = await r.json(); if (!j.ok) throw 0;
@@ -266,6 +334,7 @@ function painPrompt() {
   const hist = painHistory(a.id).map(x => x[0] + ': ' + x[1].score + '/10').join(', ');
   return `Act as a sports physiotherapist for a 40+ recreational runner training for a 10K (RUN 12:1 plan, week ${weekInfo().wk}).\n` +
     `Area: ${a.label || p.part}. Pain ${p.score}/10. Feels: ${p.type || 'not said'}. Worst: ${p.when || 'not said'}.\n` +
+    (painPhoto?.marks.length ? `Marks on the photo: ${markNotes().join(' ')}\n` : '') +
     `Warning signs: ${fl.length ? fl.join('; ') : 'none ticked'}. Recent scores: ${hist || 'first check'}.\n` +
     `App verdict: ${v.t}. Today's session: ${lastSes ? lastSes.title : 'see plan'}.\n` +
     `Please: 1) what this most likely is and what else to rule out, 2) what the photo shows (swelling, bruising, blister, shoe wear) if attached, 3) run / easy / rest for the next 3 days, 4) 3 exercises with sets, reps and a video link each, 5) exact signs that mean see a doctor or PT now.`;
@@ -343,7 +412,7 @@ function renderWeek() {
   const R = history().find(r => r.date === ymd(dt));
   const gear = P.gear?.[s.tag] || [];
   $('dayDetail').innerHTML = `<div class="when">${esc(when)}</div><h3>${esc(DOWL[selDay] + ': ' + s.title)}</h3><p>${s.coach ? '<b style="color:var(--red)">Coach change:</b> ' : ''}${esc(s.body)}</p>
-    ${dt <= today ? `<div class="act">${acts.length ? acts.map(a => `<b>${esc(a[1])} ${Number(a[2]).toFixed(2)} km</b> · ${esc(a[3])}${a[4] ? ' · HR <b style="color:' + (a[4] > S.easyCap ? 'var(--red)' : '#fff') + '">' + esc(a[4]) + '</b>' : ''}`).join('<br>') : 'No watch activity recorded' + (dt < today ? '.' : ' yet.')}${R ? `<br>Readiness: sleep ${esc(R.sleep ?? '—')} h · BB ${esc(R.bb ?? '—')} · RHR ${esc(R.rhr ?? '—')}` : ''}</div>` : ''}
+    ${dt <= today ? `<div class="act">${acts.length ? acts.map(a => `<b>${esc(a[1])} ${Number(a[2]).toFixed(2)} km</b> · ${esc(a[3])}${a[4] ? ' · HR <b style="color:' + (a[4] > S.easyCap ? 'var(--red)' : '#fff') + '">' + esc(a[4]) + '</b>' : ''}`).join('<br>') : 'No watch activity recorded' + (dt < today ? '.' : ' yet.')}${R ? `<br>Readiness: sleep ${esc(hm(R))} · BB at wake ${esc(R.bb ?? '—')} · RHR ${esc(R.rhr ?? '—')}` : ''}</div>` : ''}
     <h4>How</h4><ul>${s.steps.map(stepLi).join('')}</ul>
     <h4>Fixes</h4><p class="note" style="margin:0">${esc(fixNames(s.fixes))}</p>
     <h4>Learn and gear</h4><div class="links">${(P.sessionLinks?.[s.tag] || []).map(l => chip(l)).join('')}${gear.map(l => chip(l, 'gear')).join('')}</div>
@@ -387,6 +456,7 @@ function renderData() {
   $('liveTxt').textContent = g && g.date === todayKey ? 'Live · Garmin readiness synced ' + upd2.toLocaleTimeString('en-GB', {hour: 'numeric', minute: '2-digit'}) : store.settings.sync ? 'Garmin link saved · waiting for first sync' : 'Runs: updated by your coach · Garmin readiness: not connected yet';
   const upd = A.updated ? new Date(A.updated) : null;
   $('dataNote').textContent = (A.source || 'Coach data') + (upd ? ' · updated ' + upd.toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}) : '') + '.';
+  if (G?.acts?.length && upd2) $('dataNote').textContent = 'Live from Garmin, private sync · ' + upd2.toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}) + '. Blank HR = recorded without the watch.';
   const F = A.fiveK || [];
   if (F.length) { const mx = Math.max(...F.map(f => f[1])); $('fiveK').innerHTML = F.map(f => `<div class="hbar" data-run="${esc(runKey(f[0]))}"><span>${esc(f[0])}</span><div class="tr"><i style="width:${Math.round(f[1] / mx * 100)}%"></i></div><span>${mmss(f[1])}</span></div>`).join('') + '<div class="note">Shorter bar = faster.</div>'; }
   const SP = A.splits?.laps || [];
@@ -408,10 +478,49 @@ function renderData() {
   };
   if (!hrObs && window.ResizeObserver) { hrObs = new ResizeObserver(() => hrDraw && hrDraw()); hrObs.observe(hs); }
   hrDraw();
+  renderVo2();
   const h = history().slice(0, 14);
-  $('hist').innerHTML = h.length ? h.map(r => `<tr><td>${fmtShort(parseDay(r.date))}${r.src === 'manual' ? ' ✎' : ''}</td><td class="n">${esc(r.sleep ?? '—')}</td><td class="n">${esc(r.sscore ?? '—')}</td><td class="n">${esc(r.bb ?? '—')}</td><td class="n">${esc(r.rhr ?? '—')}</td></tr>`).join('') : '<tr><td colspan="5" class="note">Fills automatically once Garmin is connected.</td></tr>';
+  $('hist').innerHTML = h.length ? h.map(r => `<tr><td>${fmtShort(parseDay(r.date))}${r.src === 'manual' ? ' ✎' : ''}</td><td class="n">${esc(hm(r))}</td><td class="n">${esc(r.sscore ?? '—')}</td><td class="n">${esc(r.bb ?? '—')}</td><td class="n">${esc(r.bbh ?? '—')}</td><td class="n">${esc(r.rhr ?? '—')}</td><td class="n vo">${esc(r.vo2 ?? '·')}</td></tr>`).join('') : '<tr><td colspan="7" class="note">Fills automatically once Garmin is connected.</td></tr>';
 }
 
+/* VO2 max comes only through the private sync. Garmin gives a new number only on days with a run it can use. */
+const vo2List = () => (G?.vo2s?.length ? G.vo2s : (G?.history || []).filter(r => r.vo2 > 0).map(r => [r.date, r.vo2])).slice().sort((a, b) => a[0] < b[0] ? -1 : 1);
+function renderVo2() {
+  const L = vo2List(), goals = [37, 38.5];
+  if (!L.length) { $('vo2').innerHTML = '<p class="note" style="margin:0">Your VO₂ max shows here once the private Garmin sync is on.</p>'; return; }
+  const last = L[L.length - 1], first = L[0], dif = last[1] - first[1], W = 340, H = 150, Lm = 34, Rm = 40, T = 14, B = 26;
+  const v = L.map(p => p[1]).concat(goals), lo = Math.floor(Math.min(...v) - .5), hi = Math.ceil(Math.max(...v) + .5), t0 = +parseDay(first[0]), t1 = Math.max(t0 + DAY, +parseDay(last[0]));
+  const x = d => Lm + (parseDay(d) - t0) / (t1 - t0) * (W - Lm - Rm), y = n => T + (hi - n) / (hi - lo) * (H - T - B);
+  const txt = (a, c, t, e, f) => `<text x="${a}" y="${c}" fill="${f || '#8b8b8b'}" font-size="11" text-anchor="${e}">${t}</text>`;
+  $('vo2').innerHTML = `<div class="vo2h"><div><b>${last[1]}</b><small>${fmtShort(parseDay(last[0]))} · Garmin shows it rounded: ${Math.round(last[1])}</small></div><span>${dif >= 0 ? '▲ +' : '▼ '}${dif.toFixed(1)}<small>since ${fmtShort(parseDay(first[0]))}</small></span></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="VO2 max from ${first[1]} on ${fmtShort(parseDay(first[0]))} to ${last[1]} on ${fmtShort(parseDay(last[0]))}">
+    ${goals.map(g => `<line x1="${Lm}" x2="${W - Rm}" y1="${y(g)}" y2="${y(g)}" stroke="#5f5f5f" stroke-dasharray="4 4"/>${txt(Lm - 6, y(g) + 4, g, 'end')}`).join('')}
+    <polyline fill="none" stroke="#F9C80E" stroke-width="2" stroke-linejoin="round" points="${L.map(p => x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ')}"/>
+    ${L.map(p => `<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="4" fill="#F9C80E" stroke="#0b0b0b" stroke-width="2"><title>${fmtShort(parseDay(p[0]))}: ${p[1]}</title></circle>`).join('')}
+    ${txt(x(last[0]) + 8, y(last[1]) + 4, last[1], 'start', '#fff')}${txt(x(first[0]), y(first[1]) - 10, first[1], 'start', '#fff')}
+    ${txt(Lm, H - 6, fmtShort(parseDay(first[0])), 'start')}${txt(W - Rm, H - 6, fmtShort(parseDay(last[0])), 'end')}</svg>
+    <p class="note" style="margin:6px 0 0">Dashed lines are your goals: 37 by 24 Jan and 38.5 by 7 Mar.${last[1] >= 38.5 ? ' Both reached early.' : last[1] >= 37 ? ' The first one is reached.' : ''} It is an estimate from your watch, so look at the trend, not one day.</p>`;
+}
+/* v1.6: the Fix tab, heart-rate chart and splits use the private Garmin feed when it is there, so they can never sit on old numbers. */
+function liveNumbers() {
+  if (!A) return;
+  const w = A.weakness = {...(A.weakness || {})}, asOf = A.updated ? ' · as of ' + fmtShort(new Date(A.updated)) : '', live = new Set();
+  const set = (id, latest, status) => { w[id] = {...w[id], latest, status}; live.add(id); };
+  const rk = Object.keys(G?.runs || {}).sort().slice(-3), runs = rk.map(k => G.runs[k]), lap = r => (r.laps || []).filter(l => l[1] > 0);
+  const H = (G?.history || []).filter(r => r.date > ymd(new Date(today - 7 * DAY)) && r.date <= todayKey), mean = f => { const v = H.map(f).filter(n => n > 0); return v.length >= 3 ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const V = vo2List(); if (V.length) { const l = V[V.length - 1]; set('vo2', l[1] + ' on ' + fmtShort(parseDay(l[0])), l[1] >= 38.5 ? 'Green' : l[1] >= 37 ? 'Amber' : 'Red'); }
+  const sl = mean(r => r.smin > 0 ? r.smin : r.sleep * 60), bb = mean(r => r.bb);
+  if (sl) set('sleep', hm({smin: Math.round(sl)}) + (bb ? ' · Body Battery at wake ' + Math.round(bb) : '') + ' (7-day average)', sl >= 420 && bb >= 70 ? 'Green' : sl >= 390 ? 'Amber' : 'Red');
+  if (H.length >= 5) { const m = H.reduce((a, r) => a + (r.vig || 0), 0), d = H.filter(r => r.vig > 0).length; set('vig', m + ' min on ' + d + ' day' + (d === 1 ? '' : 's') + ' (last 7 days)', m >= 75 && d >= 2 ? 'Green' : m >= 40 ? 'Amber' : 'Red'); }
+  if (runs.length === 3) {
+    const hr = Math.round(runs.reduce((a, r) => a + r.hr, 0) / runs.length), c = runs.filter(r => r.cad > 0), cad = c.length ? Math.round(c.reduce((a, r) => a + r.cad, 0) / c.length) : 0;
+    set('easy', hr + ' bpm, last 3 runs (' + runs.map(r => r.hr).join(', ') + ')', hr <= S.easyCap ? 'Green' : hr <= S.easyCap + 5 ? 'Amber' : 'Red');
+    if (cad) set('cad', cad + ' spm, last 3 runs', cad >= 158 ? 'Green' : cad >= 152 ? 'Amber' : 'Red');
+    const ok = runs.filter(r => lap(r).length > 1);
+    if (ok.length) { A.runsHR = ok.map(r => ({d: r.d, hr: lap(r).map(l => l[1])})); const n = ok[ok.length - 1]; A.splits = {d: n.d, laps: lap(n).map((l, i) => [i + 1, l[0], l[1]])}; }
+  }
+  Object.keys(w).forEach(id => { if (!live.has(id) && w[id].latest) w[id] = {...w[id], latest: w[id].latest + asOf}; });
+}
 const runKey = d => Object.keys(A?.runs || {}).find(k => A.runs[k].d === d) || '';
 function openSheet(html) { $('sheetBody').innerHTML = html; const d = $('sheet'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
 function showRun(k) {
@@ -477,11 +586,17 @@ function bind() {
   $('wNext').addEventListener('click', () => { viewWk = Math.min(P.weeks.length, weekInfo(viewWk).wk + 1); selDay = 1; renderWeek(); });
   $('plan').addEventListener('click', e => { const r = e.target.closest('[data-wk]'); if (!r) return; viewWk = +r.dataset.wk; selDay = 1; wPane = 'plan'; renderWeek(); window.scrollTo({top: 0, behavior: 'smooth'}); });
   $('pain').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return;
+    if (document.activeElement?.matches?.('#pain textarea')) document.activeElement.blur();
+    if (b.dataset.mic != null) { talk(+b.dataset.mic); return; }
+    if (b.dataset.unmark != null) { stopMic(); painPhoto.marks.splice(+b.dataset.unmark, 1); painUpMsg = ''; renderPain(); return; }
+    if (b.dataset.body) { try { const r = await fetch('icons/injury-' + b.dataset.body + '.png'); if (!r.ok) throw 0; loadPainPicture(await r.blob()); } catch (err) { toast('Could not open the body picture.'); } return; }
+    stopMic();
     if (b.id === 'painUp') { uploadPain(); return; }
     if (b.id === 'painAsk') {
       const text = painPrompt();
       try {
-        if (painPhoto && navigator.canShare && navigator.canShare({files: [painPhoto.file]})) { await navigator.share({title: 'Pain check', text, files: [painPhoto.file]}); return; }
+        const pic = painPhoto ? pictureFile() : null;
+        if (pic && navigator.canShare && navigator.canShare({files: [pic]})) { await navigator.share({title: 'Pain check', text, files: [pic]}); return; }
         if (navigator.share) { await navigator.share({title: 'Pain check', text}); return; }
       } catch (err) { if (err && err.name === 'AbortError') return; }
       try { await navigator.clipboard.writeText(text); toast('Copied. Paste it in Claude and attach the photo.'); } catch (err) { toast('Could not open sharing on this device.'); }
@@ -499,7 +614,16 @@ function bind() {
       store.pain[todayKey] = p;
     }
     Object.keys(store.pain).filter(k => k < ymd(new Date(today - 60 * DAY))).forEach(k => delete store.pain[k]); save(); renderToday(weekInfo()); });
-  $('pain').addEventListener('change', e => { if (e.target.id !== 'painCam' || !e.target.files[0]) return; if (painPhoto) URL.revokeObjectURL(painPhoto.url); const f = e.target.files[0]; painPhoto = {file: f, url: URL.createObjectURL(f)}; painUpMsg = ''; renderPain(); });
+  $('pain').addEventListener('change', e => { if (e.target.id === 'painCam' && e.target.files[0]) loadPainPicture(e.target.files[0]); });
+  $('pain').addEventListener('input', e => { const i = e.target.dataset?.note; if (i != null && painPhoto?.marks[i]) painPhoto.marks[i].note = e.target.value; });
+  const at = e => { const r = $('painCanvas').getBoundingClientRect(), f = v => Math.min(1, Math.max(0, v)); return [f((e.clientX - r.left) / r.width), f((e.clientY - r.top) / r.height), e.clientX, e.clientY]; };
+  $('pain').addEventListener('pointerdown', e => { if (e.target.id !== 'painCanvas' || painDraw || e.button > 0) return; e.preventDefault();
+    if (document.activeElement?.matches?.('#pain textarea')) document.activeElement.blur();
+    if (painPhoto.marks.length >= MARK_MAX) { micSay('9 marks is the limit. Remove one first.'); return; }
+    const q = at(e); painDraw = {pts: [q.slice(0, 2)], note: '', sx: q[2], sy: q[3], id: e.pointerId}; try { e.target.setPointerCapture(e.pointerId); } catch (err) {} drawMarks(); });
+  $('pain').addEventListener('pointermove', e => { if (!painDraw || e.pointerId !== painDraw.id) return; const q = at(e); if (painDraw.pts.length === 1 && Math.hypot(q[2] - painDraw.sx, q[3] - painDraw.sy) < 12) return; painDraw.pts.push(q.slice(0, 2)); drawMarks(); });
+  const endDraw = keep => e => { if (!painDraw || e.pointerId !== painDraw.id) return; const m = painDraw; painDraw = null; if (keep) { painPhoto.marks.push({pts: m.pts, note: ''}); painUpMsg = ''; } renderPain(); };
+  $('pain').addEventListener('pointerup', endDraw(true)); $('pain').addEventListener('pointercancel', endDraw(false));
   $('wSeg').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; wPane = b.dataset.w; renderWeek(); });
   $('wordRib').addEventListener('click', () => showTab('word'));
   $('water').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; store.water[todayKey] = Math.max(0, (store.water[todayKey] || 0) + +b.dataset.w);
@@ -566,7 +690,7 @@ async function boot(first) {
   S = settings();
   A = S.dataUrl ? await getJSON(S.dataUrl, 'run121.athlete') : null;
   G = await getGarmin();
-  mergeGarminRuns(); weekKpi();
+  mergeGarminRuns(); weekKpi(); liveNumbers();
   renderAll();
   if (first) { bind(); let t = 'today'; try { t = sessionStorage.getItem('run121.tab') || 'today'; } catch (e) {} if (!document.getElementById('t-' + t)) t = 'today'; showTab(t); }
 }

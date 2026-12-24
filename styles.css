@@ -239,3 +239,21 @@ button.kpi.tap{display:block;text-align:left;color:inherit;font-weight:400;width
 .ppics .ppic:not(:only-child){flex-basis:86%}
 .ppic img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:12px;border:1px solid var(--line)}
 #painUp:disabled{opacity:.45}
+
+/* v1.6 pain mark-up */
+.pain .picks{display:flex;flex-wrap:wrap;gap:8px}.pain .picks>*{margin:0;min-height:44px;font-size:14px;color:#ddd;border-radius:10px;padding:0 12px}
+.pcan{display:block;max-width:100%;max-height:68vh;margin:0 auto;border-radius:10px;border:1px solid var(--line);touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.mk{display:flex;gap:8px;align-items:center;margin-top:8px}
+.mk>b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:14px}
+.mk textarea{flex:1;font:400 16px/1.35 "Titillium Web",system-ui;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#000;color:var(--ink);resize:none}
+.mk button{flex:none;width:44px;padding:0;justify-content:center;color:#ddd}
+.mk button.on{background:var(--red);border-color:var(--red);color:#fff}
+
+/* v1.6 readiness table + VO2 max */
+.rt{font-size:14px}.rt th,.rt td{padding-left:4px;padding-right:4px;white-space:nowrap}.rt th{font-size:12px;white-space:normal;vertical-align:bottom;line-height:1.15}.rt .vo{color:var(--gold)}
+.ready b.slp{font-size:20px;white-space:nowrap}
+.vo2h{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:8px}
+.vo2h b{display:block;font-size:40px;font-weight:900;line-height:1}
+.vo2h small{display:block;font-size:12px;color:var(--mut);font-weight:300}
+.vo2h span{text-align:right;font-weight:700;color:var(--ink)}
+#vo2 svg{display:block;width:100%;height:auto}
