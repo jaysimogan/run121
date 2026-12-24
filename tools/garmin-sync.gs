@@ -117,7 +117,7 @@ const mmss_ = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStar
 
 /** Decision 13: last runs, walks and rides from Garmin, stored privately in the 'Garmin Runs' tab. */
 function runs_() {
-  const L = get_('/activitylist-service/activities/search/activities?start=0&limit=20') || [];
+  const all = get_('/activitylist-service/activities/search/activities?start=0&limit=100') || [], L = all.slice(0, 20);
   const acts = [], runs = {};
   L.forEach(a => {
     const t = ((a.activityType && a.activityType.typeKey) || '').toLowerCase();
@@ -139,7 +139,26 @@ function runs_() {
     }
   });
   const ss = book_(); let sh = ss.getSheetByName('Garmin Runs'); if (!sh) sh = ss.insertSheet('Garmin Runs');
-  sh.getRange('A1:B1').setValues([['Updated ' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), JSON.stringify({acts: acts.slice(0, 9), runs: runs})]]);
+  sh.getRange('A1:B1').setValues([['Updated ' + Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), JSON.stringify({acts: acts.slice(0, 9), runs: runs, vo2a: vo2Tab_(all)})]]);
+}
+
+/** 24 Dec: Garmin keeps a VO2 max (whole number) on every run and walk. All of them go to the 'VO2 Max' tab; the app gets those since 19 Nov 2026. */
+function vo2Tab_(all) {
+  const rows = [], feed = [], day = {}, d = book_().getSheetByName(TAB);
+  if (d && d.getLastRow() > 1) d.getRange(2, 1, d.getLastRow() - 1, 16).getDisplayValues().forEach(r => { if (Number(r[15]) > 0) day[r[0]] = Number(r[15]); });
+  all.forEach(a => {
+    const t = ((a.activityType && a.activityType.typeKey) || '').toLowerCase(), s = String(a.startTimeLocal || '');
+    const type = /treadmill/.test(t) ? 'Treadmill run' : /run/.test(t) ? 'Run' : /walk|hik/.test(t) ? 'Walk' : ''; if (!type || !s) return;
+    const date = s.slice(0, 10), km = Math.round((a.distance || 0) / 10) / 100, hr = a.averageHR ? Math.round(a.averageHR) : '', v = a.vO2MaxValue || '';
+    rows.push([date, s.slice(11, 16), type, km, Math.round((a.duration || 0) / 60), hr, a.maxHR ? Math.round(a.maxHR) : '', v, day[date] || '', v ? '' : 'Garmin gave no number for this one']);
+    if (date >= '2026-11-19') feed.push([date, type, km, hr, v]);
+  });
+  const sh = book_().getSheetByName('VO2 Max');
+  if (sh && rows.length) {
+    const old = Math.max(sh.getLastRow() - 3, 0); if (old > rows.length) sh.getRange(4 + rows.length, 1, old - rows.length, 10).clearContent();
+    sh.getRange(4, 1, rows.length, 2).setNumberFormat('@'); sh.getRange(4, 1, rows.length, 10).setValues(rows);
+  }
+  return feed.slice(0, 150);
 }
 
 /** Runs automatically at about 5 AM, 7 AM, 9 AM, 7 PM and 9 PM Manila time (see setTriggers). */
@@ -209,7 +228,7 @@ function doGet(e) {
   const vo2s = rows.filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && Number(r[15]) > 0).map(r => [r[0], Number(r[15])]).reverse();
   let R = {}; try { const rs = book_().getSheetByName('Garmin Runs'); if (rs) R = JSON.parse(rs.getRange('B1').getValue() || '{}'); } catch (e) {}
   return out({updated: Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm:ssXXX"), today: hist[0] || null, history: hist, vo2s: vo2s,
-    acts: R.acts || [], runs: R.runs || {}, painUp: painUp_(), med: /^https:\/\//.test(MED) ? MED : ''});
+    acts: R.acts || [], runs: R.runs || {}, vo2a: R.vo2a || [], painUp: painUp_(), med: /^https:\/\//.test(MED) ? MED : ''});
 }
 
 /** Garmin's personal key has no splits address (404), so per-km splits and running cadence come from the original watch file. */
