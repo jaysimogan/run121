@@ -232,6 +232,18 @@
  },
  "events": [
   {
+   "date": "2026-12-27",
+   "name": "PRC Year-End Run 5K · Municipal Park, Pulilan",
+   "type": "Fun run",
+   "status": "Joining · easy run",
+   "note": "Sun. 5K gun 5:15 AM, assembly 4:00 AM. Free. Blue shirt. This is your 7 km long run: 1 km + 5K + 1 km.",
+   "url": "https://www.facebook.com/pulilanrunningcommunity",
+   "action": true,
+   "mode": "On-site",
+   "qual": true,
+   "why": "No cut-off time. Your best 5K is 34:16. Run this one easy, heart rate 145 or less. Not the 10K: your longest run in the last 30 days is 6.51 km."
+  },
+  {
    "date": "2027-01-17",
    "name": "tACbo 2027 5K · Ayala Triangle, Makati",
    "type": "Race",
@@ -693,24 +705,28 @@
    ],
    "steps": [
     "Out by 5:30 AM. 5 min walk before and after.",
-    "No strength today. Fresh legs for Sunday.",
-    "Lights out 9:15–9:30 PM."
+    "No strength today. Fresh legs for the 5K event on Sunday.",
+    "Lights out by 9:00 PM. Tomorrow you wake at 3:15 AM."
    ]
   },
   "2026-12-27": {
    "tag": "Long",
-   "title": "Long run 7 km (moved from Sat)",
-   "body": "Easy run/walk, no pace work. About 60–65 min. Home before service.",
+   "title": "PRC Year-End Run 5K, easy (7 km in total)",
+   "body": "Municipal Park, Pulilan. 1 km easy + the 5K event + 1 km easy = your 7 km long run. Heart rate ≤ 145. This is not a race.",
    "fixes": [
     "easy",
     "fade",
     "heat"
    ],
    "steps": [
-    "Out by 5:30 AM. Km 1 is the slowest km.",
-    "Heart rate ≤ 145. Walk at 145, run again at 130.",
-    "Over 60 min: carry water with electrolyte.",
-    "Calf raises after."
+    "Wake 3:15 AM. Water and a light snack you already know. Blue shirt, shoes you trained in.",
+    "Assembly 4:00 AM. At 4:50, start the Long run workout on the watch and jog 1 km very easy.",
+    "Press pause at the start line. Press start again at the 5:15 AM gun. (10K starts at 5:00. That is not yours.)",
+    "Start at the back. Km 1 is the slowest km, about 8:00 or slower.",
+    "Walk at 145, run again at 130. Drink at the water stations.",
+    "After the finish: 1 km easy, then walk 5 min. Calf raises at home.",
+    "Slept under 5 h, or pain above 2? Walk the 5K or stay home.",
+    "Stop at once for chest pain, dizziness or palpitations."
    ]
   },
   "2027-01-25": {
