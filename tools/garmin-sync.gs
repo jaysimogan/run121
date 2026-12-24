@@ -18,7 +18,7 @@ const BASE = 'https://personal.connectapi.garmin.com';
 const EXEC = 'PASTE_YOUR_WEB_APP_EXEC_URL'; // set in the live script only
 const HEAD = ['Date', 'Sleep h', 'Sleep score', 'Deep h', 'REM h', 'Awake min', 'BB at wake', 'BB high', 'BB low',
   'Resting HR', 'RHR 7d avg', 'Avg stress', 'Steps', 'Moderate min', 'Vigorous min', 'VO2 max', 'SpO2 sleep avg', 'Synced at', 'Status',
-  'Water ml', 'Water goal ml', 'Sweat loss ml'];
+  'Water ml', 'Water goal ml', 'Sweat loss ml', 'Sleep min'];
 
 function props_() { return PropertiesService.getScriptProperties(); }
 
@@ -67,10 +67,10 @@ function fetchDay_(d) {
   return [d, r1_((sl.sleepTimeSeconds || 0) / 3600) || '', score, r1_((sl.deepSleepSeconds || 0) / 3600) || '', r1_((sl.remSleepSeconds || 0) / 3600) || '',
     sl.awakeSleepSeconds != null ? Math.round(sl.awakeSleepSeconds / 60) : '',
     us.bodyBatteryAtWakeTime ?? '', us.bodyBatteryHighestValue ?? '', us.bodyBatteryLowestValue ?? '',
-    us.restingHeartRate ?? '', us.lastSevenDaysAvgRestingHeartRate ?? '', us.averageStressLevel ?? '',
+    us.restingHeartRate ?? '', us.lastSevenDaysAvgRestingHeartRate ?? '', us.averageStressLevel >= 0 ? us.averageStressLevel : '',
     us.totalSteps ?? '', us.moderateIntensityMinutes ?? '', us.vigorousIntensityMinutes ?? '', r1_(vo2), r1_(sl.averageSpO2Value),
     Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), 'OK',
-    hy.valueInML != null ? Math.round(hy.valueInML) : '', hy.goalInML != null ? Math.round(hy.goalInML) : '', hy.sweatLossInML != null ? Math.round(hy.sweatLossInML) : ''];
+    hy.valueInML != null ? Math.round(hy.valueInML) : '', hy.goalInML != null ? Math.round(hy.goalInML) : '', hy.sweatLossInML != null ? Math.round(hy.sweatLossInML) : '', sl.sleepTimeSeconds ? Math.round(sl.sleepTimeSeconds / 60) : ''];
 }
 
 function sheet_() {
@@ -91,8 +91,9 @@ function upsert_(row) {
   const i = dates.indexOf(row[0]);
   const target = i >= 0 ? i + 2 : n + 1;
   // 14 Dec fix: never wipe a good day with blanks when the watch has not synced yet.
-  if (!hasData_(row) && String(row[18]).indexOf('ERROR') !== 0) {
-    row[18] = 'WAITING: watch not synced yet';
+  // 23 Dec fix: a Garmin server error must not wipe a good day either (13 Dec was lost this way).
+  if (!hasData_(row)) {
+    if (String(row[18]).indexOf('ERROR') !== 0) row[18] = 'WAITING: watch not synced yet';
     if (i >= 0) { const old = sh.getRange(target, 1, 1, HEAD.length).getDisplayValues()[0]; if (hasData_(old)) return; }
   }
   sh.getRange(target, 1).setNumberFormat('@');
@@ -103,8 +104,9 @@ function syncDays_(days) {
   const now = new Date();
   for (let k = days - 1; k >= 0; k--) {
     const d = ymd_(new Date(now.getTime() - k * 864e5));
+    if (days > 7) Utilities.sleep(2500); // Garmin allows about 100 requests a minute
     try { upsert_(fetchDay_(d)); }
-    catch (e) { upsert_([d].concat(new Array(16).fill('')).concat([Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), 'ERROR: ' + String(e.message).slice(0, 180), '', '', ''])); }
+    catch (e) { upsert_([d].concat(new Array(16).fill('')).concat([Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), 'ERROR: ' + String(e.message).slice(0, 180), '', '', '', ''])); }
   }
   const sh = sheet_();
   if (sh.getLastRow() > 2) sh.getRange(2, 1, sh.getLastRow() - 1, HEAD.length).sort({column: 1, ascending: false});
@@ -150,6 +152,9 @@ function refresh7() { syncDays_(7); try { runs_(); } catch (e) { Logger.log('run
 /** Fill the last 30 days (safe to run again). */
 function backfill30() { syncDays_(30); try { runs_(); } catch (e) { Logger.log('runs_: ' + e.message); } }
 
+/** Re-read every day since the first record, 4 Nov 2026 (safe to run again; good days are never wiped). */
+function refreshAll() { syncDays_(Math.floor((Date.now() - new Date('2026-11-04T00:00:00+08:00').getTime()) / 864e5) + 1); try { runs_(); } catch (e) { Logger.log('runs_: ' + e.message); } }
+
 /** Sync times (24 Dec: Jay runs at 5:30 AM). 5 AM = readiness before the run; 7 and 9 AM = the run itself. Safe to run again. */
 function setTriggers() {
   ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'dailySync') ScriptApp.deleteTrigger(t); });
@@ -179,20 +184,32 @@ function writeSyncLink() {
   Logger.log('Sync link written to Monitor!B37');
 }
 
+/** Pain photo upload: run pairPain once, within 1 hour of setup() in the pain photo script. The code goes straight into Script properties and is never shown. */
+function pairPain() {
+  const url = 'PASTE_THE_PAIN_PHOTO_WEB_APP_URL'; // set in the live script only
+  const r = UrlFetchApp.fetch(url, {method: 'post', contentType: 'application/json', payload: JSON.stringify({pair: true}), muteHttpExceptions: true});
+  let o = {}; try { o = JSON.parse(r.getContentText()); } catch (e) {}
+  if (!o.ok || !o.token) throw new Error('Not paired (HTTP ' + r.getResponseCode() + '). Run setup() in the pain photo script, then pairPain again.');
+  props_().setProperties({PAIN_URL: url, PAIN_TOKEN: o.token});
+  Logger.log('Paired: true');
+}
+function painUp_() { const u = props_().getProperty('PAIN_URL'), t = props_().getProperty('PAIN_TOKEN'); return u && t ? {url: u, token: t} : null; }
+
 /** Web app: returns the last 14 days of readiness numbers to the app, only with the secret token. */
 function doGet(e) {
   const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
   if (!e || !e.parameter || e.parameter.t !== props_().getProperty('APP_TOKEN')) return out({error: 'unauthorized'});
   const sh = book_().getSheetByName(TAB);
   const n = sh.getLastRow();
-  const rows = n > 1 ? sh.getRange(2, 1, Math.min(n - 1, 40), Math.min(HEAD.length, sh.getLastColumn())).getDisplayValues() : [];
+  const rows = n > 1 ? sh.getRange(2, 1, Math.min(n - 1, 180), Math.min(HEAD.length, sh.getLastColumn())).getDisplayValues() : [];
   const num = v => v === '' ? null : Number(v);
   const hist = rows.filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && r[18] === 'OK').slice(0, 14)
     .map(r => ({date: r[0], sleep: num(r[1]), sscore: num(r[2]), bb: num(r[6]), rhr: num(r[9]), rhr7: num(r[10]), stress: num(r[11]), vig: num(r[14]), vo2: num(r[15]),
-      water: num(r[19] ?? ''), wgoal: num(r[20] ?? ''), sweat: num(r[21] ?? '')}));
+      water: num(r[19] ?? ''), wgoal: num(r[20] ?? ''), sweat: num(r[21] ?? ''), smin: num(r[22] ?? ''), bbh: num(r[7])}));
+  const vo2s = rows.filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r[0]) && Number(r[15]) > 0).map(r => [r[0], Number(r[15])]).reverse();
   let R = {}; try { const rs = book_().getSheetByName('Garmin Runs'); if (rs) R = JSON.parse(rs.getRange('B1').getValue() || '{}'); } catch (e) {}
-  return out({updated: Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm:ssXXX"), today: hist[0] || null, history: hist,
-    acts: R.acts || [], runs: R.runs || {}, med: /^https:\/\//.test(MED) ? MED : ''});
+  return out({updated: Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd'T'HH:mm:ssXXX"), today: hist[0] || null, history: hist, vo2s: vo2s,
+    acts: R.acts || [], runs: R.runs || {}, painUp: painUp_(), med: /^https:\/\//.test(MED) ? MED : ''});
 }
 
 /** Garmin's personal key has no splits address (404), so per-km splits and running cadence come from the original watch file. */
