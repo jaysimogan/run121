@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.6.2';
+const APP_VERSION = '1.7.0';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -481,11 +481,20 @@ function renderData() {
   hrDraw();
   renderVo2();
   const h = history().slice(0, 14);
-  $('hist').innerHTML = h.length ? h.map(r => `<tr><td>${fmtShort(parseDay(r.date))}${r.src === 'manual' ? ' ✎' : ''}</td><td class="n">${esc(hm(r))}</td><td class="n">${esc(r.sscore ?? '—')}</td><td class="n">${esc(r.bb ?? '—')}</td><td class="n">${esc(r.bbh ?? '—')}</td><td class="n">${esc(r.rhr ?? '—')}</td><td class="n vo">${esc(r.vo2 ?? '·')}</td></tr>`).join('') : '<tr><td colspan="7" class="note">Fills automatically once Garmin is connected.</td></tr>';
+  $('hist').innerHTML = h.length ? h.map(r => `<tr><td>${fmtShort(parseDay(r.date))}${r.src === 'manual' ? ' ✎' : ''}</td><td class="n">${esc(hm(r))}</td><td class="n">${esc(r.sscore ?? '—')}</td><td class="n">${esc(r.bb ?? '—')}</td><td class="n">${esc(r.bbh ?? '—')}</td><td class="n">${esc(r.rhr ?? '—')}</td><td class="n vo${r.vo2 > 0 ? '' : ' kept'}">${esc(vo2On(r) || '—')}</td></tr>`).join('') : '<tr><td colspan="7" class="note">Fills automatically once Garmin is connected.</td></tr>';
 }
 
 /* VO2 max comes only through the private sync. Garmin gives a new number only on days with a run it can use. */
 const vo2List = () => (G?.vo2s?.length ? G.vo2s : (G?.history || []).filter(r => r.vo2 > 0).map(r => [r.date, r.vo2])).slice().sort((a, b) => a[0] < b[0] ? -1 : 1);
+/* Every day has a VO2 max: the new number if Garmin gave one that day, else the last one before it (shown grey), the same way Garmin keeps it. */
+const vo2On = r => { if (r.vo2 > 0) return r.vo2; const p = vo2List().filter(x => x[0] <= r.date); return p.length ? p[p.length - 1][1] : null; };
+/* Every run and walk since 19 Nov with the whole number Garmin keeps on that activity. */
+let vo2Open = false;
+function vo2Acts() {
+  const L = G?.vo2a || []; if (!L.length) return '';
+  const got = L.filter(a => a[4] > 0).length, show = vo2Open ? L : L.slice(0, 6);
+  return `<h3 class="vo2t">Every run and walk <small>${got} of ${L.length} have a VO₂ max</small></h3><table class="rt"><thead><tr><th>Date</th><th>Type</th><th class="n">km</th><th class="n">Avg HR</th><th class="n">VO₂</th></tr></thead><tbody>${show.map(a => `<tr><td>${fmtShort(parseDay(a[0]))}</td><td>${esc(a[1])}</td><td class="n">${(+a[2]).toFixed(2)}</td><td class="n">${esc(a[3] || '—')}</td><td class="n vo">${esc(a[4] || '—')}</td></tr>`).join('')}</tbody></table>${L.length > 6 ? `<button type="button" class="ghost sm2" id="vo2More">${vo2Open ? 'Show fewer' : 'Show all ' + L.length}</button>` : ''}<p class="note" style="margin:6px 0 0">Garmin keeps a whole number on each activity (38) and one exact number per day (38.9).${got < L.length ? ' — means Garmin gave no number for that one.' : ''}</p>`;
+}
 function renderVo2() {
   const L = vo2List(), goals = [37, 38.5];
   if (!L.length) { $('vo2').innerHTML = '<p class="note" style="margin:0">Your VO₂ max shows here once the private Garmin sync is on.</p>'; return; }
@@ -500,7 +509,8 @@ function renderVo2() {
     ${L.map(p => `<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="4" fill="#F9C80E" stroke="#0b0b0b" stroke-width="2"><title>${fmtShort(parseDay(p[0]))}: ${p[1]}</title></circle>`).join('')}
     ${txt(x(last[0]) + 8, y(last[1]) + 4, last[1], 'start', '#fff')}${txt(x(first[0]), y(first[1]) - 10, first[1], 'start', '#fff')}
     ${txt(Lm, H - 6, fmtShort(parseDay(first[0])), 'start')}${txt(W - Rm, H - 6, fmtShort(parseDay(last[0])), 'end')}</svg>
-    <p class="note" style="margin:6px 0 0">Dashed lines are your goals: 37 by 24 Jan and 38.5 by 7 Mar.${last[1] >= 38.5 ? ' Both reached early.' : last[1] >= 37 ? ' The first one is reached.' : ''} It is an estimate from your watch, so look at the trend, not one day.</p>`;
+    <p class="note" style="margin:6px 0 0">Dashed lines are your goals: 37 by 24 Jan and 38.5 by 7 Mar.${last[1] >= 38.5 ? ' Both reached early.' : last[1] >= 37 ? ' The first one is reached.' : ''} It is an estimate from your watch, so look at the trend, not one day.</p>${vo2Acts()}`;
+  const more = $('vo2More'); if (more) more.addEventListener('click', () => { vo2Open = !vo2Open; renderVo2(); });
 }
 /* v1.6: the Fix tab, heart-rate chart and splits use the private Garmin feed when it is there, so they can never sit on old numbers. */
 function liveNumbers() {
