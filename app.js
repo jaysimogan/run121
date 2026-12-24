@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.6.1';
+const APP_VERSION = '1.6.2';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -59,8 +59,9 @@ async function getGarmin() {
   const s = store.settings.sync; if (!s || !s.url) return null;
   try { const r = await fetch(s.url + (s.url.includes('?') ? '&' : '?') + 't=' + encodeURIComponent(s.token), {cache: 'no-store'});
     const j = await r.json(); if (j.error) throw 0; try { localStorage.setItem('run121.garmin', JSON.stringify(j)); } catch (e) {} return j; }
-  catch (e) { try { return JSON.parse(localStorage.getItem('run121.garmin') || 'null'); } catch (_) { return null; } }
+  catch (e) { return savedGarmin(); }
 }
+function savedGarmin() { if (!store.settings.sync) return null; try { return JSON.parse(localStorage.getItem('run121.garmin') || 'null'); } catch (_) { return null; } }
 
 /* ---------- plan engine ---------- */
 function weekInfo(wkOverride) {
@@ -689,10 +690,22 @@ async function boot(first) {
   if (!P) { $('oTitle').textContent = 'Open once online to load your plan.'; return; }
   S = settings();
   A = S.dataUrl ? await getJSON(S.dataUrl, 'run121.athlete') : null;
-  G = await getGarmin();
+  /* First open: show the last numbers at once, then swap in the fresh ones when Garmin answers (about 9 seconds). */
+  const plain = JSON.stringify(A), saved = first ? savedGarmin() : null;
+  G = saved || await getGarmin();
   mergeGarminRuns(); weekKpi(); liveNumbers();
   renderAll();
   if (first) { bind(); let t = 'today'; try { t = sessionStorage.getItem('run121.tab') || 'today'; } catch (e) {} if (!document.getElementById('t-' + t)) t = 'today'; showTab(t); }
+  if (saved) {
+    let typed = false; const mark = () => { typed = true; }; document.addEventListener('input', mark);
+    getGarmin().then(g => {
+      document.removeEventListener('input', mark);
+      if (!g || g.updated === saved.updated) return;
+      G = g; A = JSON.parse(plain); mergeGarminRuns(); weekKpi(); liveNumbers();
+      if (typed || painPhoto) { renderWeek(); renderFix(); if (!$('t-data').hidden) renderData(); } /* never wipe what is being typed or drawn */
+      else renderAll();
+    });
+  }
 }
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
