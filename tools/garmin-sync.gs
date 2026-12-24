@@ -70,7 +70,7 @@ function fetchDay_(d) {
     us.restingHeartRate ?? '', us.lastSevenDaysAvgRestingHeartRate ?? '', us.averageStressLevel >= 0 ? us.averageStressLevel : '',
     us.totalSteps ?? '', us.moderateIntensityMinutes ?? '', us.vigorousIntensityMinutes ?? '', r1_(vo2), r1_(sl.averageSpO2Value),
     Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), 'OK',
-    hy.valueInML != null ? Math.round(hy.valueInML) : '', hy.goalInML != null ? Math.round(hy.goalInML) : '', hy.sweatLossInML != null ? Math.round(hy.sweatLossInML) : '', sl.sleepTimeSeconds ? Math.round(sl.sleepTimeSeconds / 60) : ''];
+    hy.valueInML != null ? Math.round(hy.valueInML) : '', hy.goalInML != null ? Math.round(hy.goalInML) : '', hy.sweatLossInML != null ? Math.round(hy.sweatLossInML) : '', sl.sleepTimeSeconds ? Math.floor(sl.sleepTimeSeconds / 60) : ''];
 }
 
 function sheet_() {
