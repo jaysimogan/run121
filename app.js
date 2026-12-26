@@ -3,7 +3,7 @@
    Settings and manual logs stay only on this phone (localStorage). */
 (() => {
 'use strict';
-const APP_VERSION = '1.7.1';
+const APP_VERSION = '1.7.2';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
@@ -76,6 +76,8 @@ function dist(w) {
   const wed = round5(Math.max(3, r * 0.4)), tue = round5(Math.max(2, r * 0.33));
   return {tue, wed, fri: round5(Math.max(1.5, r - wed - tue)), long: w.long};
 }
+/* 26 Dec, Jay #72: the watch records the RUN only. Easy, recovery and long runs: walks stay off the recording. Speed days: jog warm-up and jog cooldown are recorded. */
+const WALK5 = 'Walk 5 min first, watch not started. Press Start when you begin to run. After the last step press Stop and Save, then walk 5 min.';
 function session(wk, d) {
   const w = P.weeks[wk - 1], ph = P.phases[w.phase], k = dist(w), raceWk = typeof w.long !== 'number';
   const circuit = P.strength[ph.strength] || [];
@@ -86,16 +88,16 @@ function session(wk, d) {
     case 1: return str('Strength A');
     case 4: return str('Strength B');
     case 2: return {tag: 'Easy', title: 'Easy run ' + k.tue + ' km', fixes: ['easy', 'cad', 'heat'], body: 'Heart rate ≤ ' + S.easyCap + '. ' + ph.easyRule,
-      steps: ['Water 300–500 ml on waking. Out the door 5:30 AM.', '5–10 min brisk walk first. Km 1 is the slowest km.', 'Cadence: ' + cad + '.', wk >= 4 ? 'Finish: 4–6 × 20 s strides, walk back between.' : 'No strides yet. Just quick, light feet.']};
+      steps: ['Water 300–500 ml on waking. Out the door 5:30 AM.', WALK5, 'Km 1 is the slowest km.', 'Cadence: ' + cad + '.', wk >= 4 ? 'Finish: 4–6 × 20 s strides, walk back between.' : 'No strides yet. Just quick, light feet.']};
     case 3: return {tag: raceWk ? 'Taper' : 'Quality', title: raceWk ? 'Taper run' : 'Intervals', fixes: ['vo2', 'vig', 'fade'], body: w.wed + '. About ' + k.wed + ' km total.',
-      steps: [...(P.defaults.hardCap ? ['Until the doctor’s OK: every hard part at ' + P.defaults.hardCap + ' bpm or less. This beats any higher number in this session. Slept under 6 h? Easy run instead.'] : []), 'Warm-up: 10 min easy + A-skips.', 'Main: ' + w.wed + '.', 'Cool-down: 10 min easy jog or walk.', 'Stop at once for chest pain, dizziness or palpitations.']};
+      steps: [...(P.defaults.hardCap ? ['Until the doctor’s OK: every hard part at ' + P.defaults.hardCap + ' bpm or less. This beats any higher number in this session. Slept under 6 h? Easy run instead.'] : []), ...(/easy \d+ min/i.test(w.wed) ? [WALK5, 'Main: ' + w.wed + '.'] : ['Warm-up, watch on: 10 min slow JOG at ' + S.recoveryCap + ' or less, then A-skips.', 'Main: ' + w.wed + '.', 'Cooldown, 10 min: 5 min slow JOG, then press Stop and Save. Walk the last 5 min.']), 'Stop at once for chest pain, dizziness or palpitations.']};
     case 5: return raceWk ? {tag: 'Rest', title: 'Rest or 20 min walk', fixes: ['sleep'], body: 'Race in 2 days. Legs up. Hydrate.', steps: ['Lights out 9:15 PM.']}
-      : {tag: 'Recovery', title: 'Recovery run ' + k.fri + ' km', fixes: ['easy', 'cad'], body: 'Very easy. Heart rate ≤ ' + S.recoveryCap + '. Walk whenever it climbs.', steps: ['Km 1 slowest.', 'Cadence: ' + cad + '.', 'Done when you feel better than when you started.']};
+      : {tag: 'Recovery', title: 'Recovery run ' + k.fri + ' km', fixes: ['easy', 'cad'], body: 'Very easy. Heart rate ≤ ' + S.recoveryCap + '. Walk whenever it climbs.', steps: [WALK5, 'Km 1 slowest.', 'Cadence: ' + cad + '.', 'Done when you feel better than when you started.']};
     case 6: {
       if (raceWk) return {tag: 'Rest', title: 'Rest. Lay out your kit.', fixes: ['sleep'], body: w.sat, steps: ['Bib, shoes, watch charged, water plan.', 'Lights out 9 PM.']};
       const mins = Math.round(k.long * 8.5);
       return {tag: 'Long', title: 'Long run ' + k.long + ' km', fixes: ['easy', 'fade', 'heat'], body: w.sat + '. About ' + mins + ' min.',
-        steps: ['Out by 5:30 AM. First third ≤ ' + S.easyCap + '.', w.sat + '.', mins > 60 ? 'Over 60 min: carry water with electrolyte (0.5–0.7 g sodium per litre).' : 'Water before and after.', (wk === 2 || wk === 10) ? 'Sweat test: weigh before and after, note water drunk.' : 'Finish easy. Calf raises after.']};
+        steps: [WALK5, 'Out by 5:30 AM. First third ≤ ' + S.easyCap + '.', w.sat + '.', mins > 60 ? 'Over 60 min: carry water with electrolyte (0.5–0.7 g sodium per litre).' : 'Water before and after.', (wk === 2 || wk === 10) ? 'Sweat test: weigh before and after, note water drunk.' : 'Finish easy. Calf raises after.']};
     }
     default: return raceWk
       ? {tag: 'RACE', title: 'RACE DAY: ' + S.raceName, fixes: ['fade'], body: 'Km 1–2 at 7:00–7:10. Then goal pace ' + S.goalPace + '/km. HR ≤ 170 to km 5. Then empty the tank.', steps: ['Wake 3:30 AM. Eat what you tested.', 'Warm up 10 min walk + 4 strides.', 'Second half within 2% of the first.', 'Hebrews 12:1. Run your race.']}
@@ -151,8 +153,8 @@ function flags(wi, ses) {
     f.unshift(['battery', p.level >= 3 ? 'PAIN · NO RUN' : 'PAIN · EASY ONLY', esc(nm) + sc + (p.level >= 3 ? '. No running today; pain-free walking or cycling only. Open the pain check for your fix plan.' : '. Easy or walk-run only for 2 days, no intervals. Pain must settle by next morning.')]); }
   const last = Object.keys(store.log).sort().slice(-2).map(k => store.log[k].done);
   if (last.length === 2 && last.every(x => x === 'n')) f.push(['missed', 'MISSED TWICE', 'Never miss three. Next session is locked.']);
-  const runHR = (A?.activities || []).filter(a => a[1] === 'Run' && a[4]).slice(0, 3).map(a => +a[4]);
-  if (runHR.length) { const m = runHR.reduce((s, v) => s + v, 0) / runHR.length; if (m > S.easyCap) f.push(['volume', 'TOO HARD', 'Last ' + runHR.length + ' runs averaged ' + Math.round(m) + ' bpm. Easy cap is ' + S.easyCap + '.']); }
+  const runHR = (A?.activities || []).filter(a => a[1] === 'Run' && a[4] && !a[10]?.q).slice(0, 3).map(a => +core(a).hr);
+  if (runHR.length) { const m = runHR.reduce((s, v) => s + v, 0) / runHR.length; if (m > S.easyCap) f.push(['volume', 'TOO HARD', 'Last ' + runHR.length + ' easy runs averaged ' + Math.round(m) + ' bpm. Easy cap is ' + S.easyCap + '.']); }
   const K = P.weeks.map(w => w.km), i = wi.wk - 1;
   if (i > 0 && K[i] > Math.max(K[i - 1], K[i - 2] || 0) * 1.1) f.push(['volume', 'VOLUME', 'Plan jumps over 10% this week. Hold last week\'s km if legs are heavy.']);
   return f;
@@ -413,7 +415,7 @@ function renderWeek() {
   const R = history().find(r => r.date === ymd(dt));
   const gear = P.gear?.[s.tag] || [];
   $('dayDetail').innerHTML = `<div class="when">${esc(when)}</div><h3>${esc(DOWL[selDay] + ': ' + s.title)}</h3><p>${s.coach ? '<b style="color:var(--red)">Coach change:</b> ' : ''}${esc(s.body)}</p>
-    ${dt <= today ? `<div class="act">${acts.length ? acts.map(a => `<b>${esc(a[1])} ${Number(a[2]).toFixed(2)} km</b> · ${esc(a[3])}${a[4] ? ' · HR <b style="color:' + (a[4] > S.easyCap ? 'var(--red)' : '#fff') + '">' + esc(a[4]) + '</b>' : ''}`).join('<br>') : 'No watch activity recorded' + (dt < today ? '.' : ' yet.')}${R ? `<br>Readiness: sleep ${esc(hm(R))} · BB at wake ${esc(R.bb ?? '—')} · RHR ${esc(R.rhr ?? '—')}` : ''}</div>` : ''}
+    ${dt <= today ? `<div class="act">${acts.length ? acts.map(a => { const c = core(a), cap = a[10]?.q ? S.hardCap || 155 : S.easyCap; return `<b>${esc(a[1])}${c.cut ? ' part' : ''} ${Number(c.km).toFixed(2)} km</b> · ${esc(c.pace)}${c.hr ? ' · HR <b style="color:' + (c.hr > cap ? 'var(--red)' : '#fff') + '">' + esc(c.hr) + '</b>' : ''}${c.cut ? `<br><small>Whole recording ${Number(a[2]).toFixed(2)} km, with warm-up and cooldown</small>` : ''}`; }).join('<br>') : 'No watch activity recorded' + (dt < today ? '.' : ' yet.')}${R ? `<br>Readiness: sleep ${esc(hm(R))} · BB at wake ${esc(R.bb ?? '—')} · RHR ${esc(R.rhr ?? '—')}` : ''}</div>` : ''}
     <h4>How</h4><ul>${s.steps.map(stepLi).join('')}</ul>
     <h4>Fixes</h4><p class="note" style="margin:0">${esc(fixNames(s.fixes))}</p>
     <h4>Learn and gear</h4><div class="links">${(P.sessionLinks?.[s.tag] || []).map(l => chip(l)).join('')}${gear.map(l => chip(l, 'gear')).join('')}</div>
@@ -451,13 +453,13 @@ function renderData() {
   $('kHR').textContent = k.avgRunHR ?? '—'; $('kHR').style.color = k.avgRunHR > S.easyCap ? 'var(--red)' : ''; $('kHRL').textContent = 'avg run HR (cap ' + S.easyCap + ')';
   const sh = A.shoes;
   $('shoes').innerHTML = sh && sh.km != null ? `<div class="card" style="margin-top:18px"><b>${esc(sh.name)}</b> · ${Math.round(sh.km)} km of ${sh.limit || 600}<div class="wbar"><i style="width:${Math.min(100, Math.round(sh.km / (sh.limit || 600) * 100))}%;background:${sh.km > (sh.limit || 600) * .9 ? 'var(--red)' : 'var(--gold)'}"></i></div><p class="note" style="margin:0">${sh.km > (sh.limit || 600) ? 'Replace now: worn shoes raise injury risk.' : 'Counted by Strava gear. Plan new shoes at ' + (sh.limit || 600) + ' km.'}</p></div>` : `<div class="card" style="margin-top:18px"><b>Shoe mileage</b><p class="note" style="margin:4px 0 0">Tell your coach your running-shoe model. It goes into Strava gear and the km count shows here.</p></div>`;
-  $('acts').innerHTML = (A.activities || []).map((a, i) => `<tr data-i="${i}"><td>${esc(a[0])}</td><td>${esc(a[1])}</td><td class="n">${Number(a[2]).toFixed(2)}</td><td class="n">${esc(a[3])}</td><td class="n" style="${a[4] > S.easyCap ? 'color:var(--red)' : ''}">${esc(a[4])}</td><td class="go">›</td></tr>`).join('');
+  $('acts').innerHTML = (A.activities || []).map((a, i) => { const c = core(a), cap = a[10]?.q ? S.hardCap || 155 : S.easyCap; return `<tr data-i="${i}"><td>${esc(a[0])}</td><td>${esc(a[1])}</td><td class="n">${Number(a[2]).toFixed(2)}</td><td class="n">${esc(c.pace)}</td><td class="n" style="${c.hr > cap ? 'color:var(--red)' : ''}">${esc(c.hr)}</td><td class="go">›</td></tr>`; }).join('');
   const g = G?.today, upd2 = G?.updated ? new Date(G.updated) : null;
   $('liveDot').className = 'dot ' + (g && g.date === todayKey ? 'on' : store.settings.sync ? 'wait' : '');
   $('liveTxt').textContent = g && g.date === todayKey ? 'Live · Garmin readiness synced ' + upd2.toLocaleTimeString('en-GB', {hour: 'numeric', minute: '2-digit'}) : store.settings.sync ? 'Garmin link saved · waiting for first sync' : 'Runs: updated by your coach · Garmin readiness: not connected yet';
   const upd = A.updated ? new Date(A.updated) : null;
   $('dataNote').textContent = (A.source || 'Coach data') + (upd ? ' · updated ' + upd.toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}) : '') + '.';
-  if (G?.acts?.length && upd2) $('dataNote').textContent = 'Live from Garmin, private sync · ' + upd2.toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}) + '. Blank HR = recorded without the watch.';
+  if (G?.acts?.length && upd2) $('dataNote').textContent = 'Live from Garmin, private sync · ' + upd2.toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}) + '. km = everything recorded. Pace and HR = the run part only, without warm-up and cooldown (last 3 runs). Blank HR = recorded without the watch.';
   const F = A.fiveK || [];
   if (F.length) { const mx = Math.max(...F.map(f => f[1])); $('fiveK').innerHTML = F.map(f => `<div class="hbar" data-run="${esc(runKey(f[0]))}"><span>${esc(f[0])}</span><div class="tr"><i style="width:${Math.round(f[1] / mx * 100)}%"></i></div><span>${mmss(f[1])}</span></div>`).join('') + '<div class="note">Shorter bar = faster.</div>'; }
   const SP = A.splits?.laps || [];
@@ -524,21 +526,23 @@ function liveNumbers() {
   if (sl) set('sleep', hm({smin: Math.round(sl)}) + (bb ? ' · Body Battery at wake ' + Math.round(bb) : '') + ' (7-day average)', sl >= 420 && bb >= 70 ? 'Green' : sl >= 390 ? 'Amber' : 'Red');
   if (H.length >= 5) { const m = H.reduce((a, r) => a + (r.vig || 0), 0), d = H.filter(r => r.vig > 0).length; set('vig', m + ' min on ' + d + ' day' + (d === 1 ? '' : 's') + ' (last 7 days)', m >= 75 && d >= 2 ? 'Green' : m >= 40 ? 'Amber' : 'Red'); }
   if (runs.length === 3) {
-    const hr = Math.round(runs.reduce((a, r) => a + r.hr, 0) / runs.length), c = runs.filter(r => r.cad > 0), cad = c.length ? Math.round(c.reduce((a, r) => a + r.cad, 0) / c.length) : 0;
-    set('easy', hr + ' bpm, last 3 runs (' + runs.map(r => r.hr).join(', ') + ')', hr <= S.easyCap ? 'Green' : hr <= S.easyCap + 5 ? 'Amber' : 'Red');
+    const E = runs.filter(r => !r.q), eh = E.map(r => (r.main || r).hr), hr = E.length ? Math.round(eh.reduce((a, v) => a + v, 0) / E.length) : 0, c = runs.filter(r => r.cad > 0), cad = c.length ? Math.round(c.reduce((a, r) => a + r.cad, 0) / c.length) : 0;
+    if (hr) set('easy', hr + ' bpm, last ' + E.length + ' easy run' + (E.length === 1 ? '' : 's') + ' (' + eh.join(', ') + ')', hr <= S.easyCap ? 'Green' : hr <= S.easyCap + 5 ? 'Amber' : 'Red');
     if (cad) set('cad', cad + ' spm, last 3 runs', cad >= 158 ? 'Green' : cad >= 152 ? 'Amber' : 'Red');
     const ok = runs.filter(r => lap(r).length > 1);
     if (ok.length) { A.runsHR = ok.map(r => ({d: r.d, hr: lap(r).map(l => l[1])})); const n = ok[ok.length - 1]; A.splits = {d: n.d, laps: lap(n).map((l, i) => [i + 1, l[0], l[1]])}; }
   }
   Object.keys(w).forEach(id => { if (!live.has(id) && w[id].latest) w[id] = {...w[id], latest: w[id].latest + asOf}; });
 }
+/* v1.7.2: a workout's warm-up and cooldown are not part of the run's pace and heart rate. */
+function core(a) { const m = a[10]?.m; return m ? {km: m.km, pace: m.pace + ' /km', hr: m.hr, cut: true} : {km: a[2], pace: a[3], hr: a[4], cut: false}; }
 const runKey = d => Object.keys(A?.runs || {}).find(k => A.runs[k].d === d) || '';
 function openSheet(html) { $('sheetBody').innerHTML = html; const d = $('sheet'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
 function showRun(k) {
   const r = (A?.runs || {})[k]; if (!r) return;
-  const L = r.laps || [], mx = Math.max(0, ...L.map(l => l[0]));
-  openSheet(`<div class="when">${esc(r.d)} · ${esc(r.when)}${r.feels !== '' && r.feels != null ? ' · feels like ' + Math.round(r.feels) + '°C' : ''}</div><h3>Run ${r.km.toFixed(2)} km in ${mmss(r.time)}</h3>
-    <div class="sg"><div><b>${esc(r.pace)}</b><small>avg /km</small></div><div><b style="color:${r.hr > S.easyCap ? 'var(--red)' : '#fff'}">${r.hr}</b><small>avg HR (max ${r.max})</small></div><div><b style="color:${r.cad && r.cad < 155 ? 'var(--red)' : '#fff'}">${esc(r.cad || '—')}</b><small>cadence</small></div><div><b>${esc(r.re || '—')}</b><small>effort</small></div></div>
+  const L = r.laps || [], mx = Math.max(0, ...L.map(l => l[0])), m = r.main || r, cap = r.q ? S.hardCap || 155 : S.easyCap;
+  openSheet(`<div class="when">${esc(r.d)} · ${esc(r.when)}${r.feels !== '' && r.feels != null ? ' · feels like ' + Math.round(r.feels) + '°C' : ''}</div><h3>Run${r.main ? ' part' : ''} ${m.km.toFixed(2)} km in ${mmss(m.time)}</h3>${r.main ? `<p class="note" style="margin:0 0 8px">Whole recording: ${r.km.toFixed(2)} km in ${mmss(r.time)}, HR ${esc(r.hr)}. Warm-up and cooldown are not counted below.</p>` : ''}
+    <div class="sg"><div><b>${esc(m.pace)}</b><small>avg /km</small></div><div><b style="color:${m.hr > cap ? 'var(--red)' : '#fff'}">${m.hr}</b><small>avg HR (max ${m.max})</small></div><div><b style="color:${r.cad && r.cad < 155 ? 'var(--red)' : '#fff'}">${esc(r.cad || '—')}</b><small>cadence</small></div><div><b>${esc(r.re || '—')}</b><small>effort</small></div></div>
     ${L.length ? `<div class="lap"><span class="h">km</span><span class="h">pace</span><span class="h"></span><span class="h">HR</span><span class="h">spm</span></div>
     ${L.map((l, i) => `<div class="lap"><span>km ${i + 1}</span><div class="tr"><i class="${l[1] > S.easyCap ? 'hot' : ''}" style="width:${Math.round(l[0] / mx * 100)}%"></i></div><span>${mmss(l[0])}</span><span style="color:${l[1] > S.easyCap ? 'var(--red)' : '#fff'}">${l[1]}</span><span>${l[2]}</span></div>`).join('')}
     <p class="note">Red bar = HR over your easy cap ${S.easyCap}. Fade km 1 → slowest: ${mmss(mx - L[0][0])} (goal under 0:20).</p>` : '<p class="note">No per-km laps for this run yet.</p>'}
@@ -683,8 +687,8 @@ function weekKpi() {
   if (!A) return;
   const mon = new Date(today - ((dow + 6) % 7) * DAY); mon.setHours(0, 0, 0, 0);
   const wk = (A.activities || []).filter(a => a[1] === 'Run' && actDate(a[0]) >= mon && actDate(a[0]) <= today), hr = wk.filter(a => +a[4]);
-  const km = hr.reduce((s, a) => s + +a[2], 0);
-  A.kpi = {...(A.kpi || {}), runKmWeek: +wk.reduce((s, a) => s + +a[2], 0).toFixed(2), avgRunHR: km ? Math.round(hr.reduce((s, a) => s + a[4] * a[2], 0) / km) : null};
+  const km = hr.reduce((s, a) => s + +core(a).km, 0);
+  A.kpi = {...(A.kpi || {}), runKmWeek: +wk.reduce((s, a) => s + +a[2], 0).toFixed(2), avgRunHR: km ? Math.round(hr.reduce((s, a) => s + core(a).hr * core(a).km, 0) / km) : null};
 }
 function mergeGarminRuns() {
   if (!A || !G?.acts?.length) return;
