@@ -130,11 +130,11 @@ function runs_() {
     let cad = ''; // running cadence, read from the watch file below (Garmin's list value also counts standing still)
     const hr = a.averageHR ? Math.round(a.averageHR) : '';
     const detail = type === 'Run' && Object.keys(runs).length < 3;
-    let laps = [];
-    if (detail) { try { const w = fitRun_(a.activityId); laps = w.km.map(x => x.slice(0, 3)); cad = w.cad; } catch (e) { Logger.log('watch file ' + date + ': ' + e.message); } }
-    acts.push([d, type, km, pace, hr, cad, sec, '', '', type === 'Run' ? date : '']);
+    let laps = [], main = null, q = false; // main = run part only; q = speed session (it has recovery laps)
+    if (detail) { try { const w = fitRun_(a.activityId); laps = w.km.map(x => x.slice(0, 3)); cad = w.cad; main = w.main; q = w.q; } catch (e) { Logger.log('watch file ' + date + ': ' + e.message); } }
+    acts.push([d, type, km, pace, hr, cad, sec, '', '', type === 'Run' ? date : ''].concat(main || q ? [{m: main, q: q}] : []));
     if (detail) {
-      runs[date] = {d: d, when: Utilities.formatDate(dt, TZ, 'h:mm a'), km: km, time: sec, pace: pace.replace(' /km', ''), hr: hr, max: a.maxHR ? Math.round(a.maxHR) : '', cad: cad, re: '', temp: '', feels: '', hum: '', laps: laps,
+      runs[date] = {d: d, when: Utilities.formatDate(dt, TZ, 'h:mm a'), km: km, time: sec, pace: pace.replace(' /km', ''), hr: hr, max: a.maxHR ? Math.round(a.maxHR) : '', cad: cad, re: '', temp: '', feels: '', hum: '', laps: laps, main: main, q: q,
         read: 'Live from your Garmin (private). Coach read follows with the daily review.'};
     }
   });
@@ -237,7 +237,7 @@ function fitRun_(id) {
   if (res.getResponseCode() !== 200) throw new Error('watch file HTTP ' + res.getResponseCode());
   const f = Utilities.unzip(res.getBlob().setContentType('application/zip')).filter(x => /\.fit$/i.test(x.getName()))[0];
   if (!f) throw new Error('no .fit in the watch file');
-  const b = f.getBytes(), u8 = i => b[i] & 255, defs = {}, recs = [], laps = [];
+  const b = f.getBytes(), u8 = i => b[i] & 255, defs = {}, recs = [], laps = [], steps = {}; // steps: kind of each workout step (0 run, 2 warm-up, 3 cooldown, 4 recovery)
   const num = (i, n, big) => { let v = 0, bad = true; for (let k = 0; k < n; k++) { const x = u8(big ? i + k : i + n - 1 - k); if (x !== 255) bad = false; v = v * 256 + x; } return bad ? null : v; };
   let p = u8(0); const end = p + num(4, 4, false);
   while (p < end) {
@@ -249,28 +249,35 @@ function fitRun_(id) {
       defs[h & 15] = {g: g, big: big, size: size, fl: fl}; continue;
     }
     const d = defs[(h & 128) ? (h >> 5) & 3 : h & 15]; if (!d) throw new Error('watch file not readable at ' + p);
+    if (d.g === 27) { const z = {}; d.fl.forEach(x => { if (x[2] <= 4) z[x[0]] = num(p + x[1], x[2], d.big); }); steps[z[254]] = z[7]; }
     if (d.g === 20 || d.g === 19) {
       const o = {}; d.fl.forEach(x => { if (x[2] <= 4) o[x[0]] = num(p + x[1], x[2], d.big); });
       if (d.g === 20) recs.push([o[253], o[5] == null ? null : o[5] / 100, o[3], o[4] == null ? null : 2 * (o[4] + (o[53] || 0) / 128)]);
-      else laps.push([Math.round((o[8] || 0) / 1000), Math.round((o[9] || 0) / 100)]);
+      else laps.push([Math.round((o[8] || 0) / 1000), Math.round((o[9] || 0) / 100), steps[o[71]], o[2], o[253]]);
     }
     p += d.size;
   }
-  const km = []; let t = 0, hs = 0, hn = 0, cs = 0, cn = 0, CS = 0, CN = 0, mark = 0, total = 0, prev = null;
+  // 26 Dec: a workout's warm-up (2) and cooldown (3) laps are left out, so pace, heart rate and cadence are the run part only.
+  const wu = laps.filter(l => l[2] === 2), cd = laps.filter(l => l[2] === 3), cut = wu.length + cd.length > 0;
+  const from = wu.length ? Math.max.apply(null, wu.map(l => l[4])) : 0, to = cd.length ? Math.min.apply(null, cd.map(l => l[3])) : Infinity;
+  const part = cut ? recs.filter(r => r[0] != null && r[1] != null && r[0] >= from && r[0] <= to).map(r => [r[0], r[1], r[2], r[3]]) : recs;
+  if (cut && part.length) { const base = part[0][1]; part.forEach(r => { r[1] -= base; }); }
+  const km = []; let t = 0, hs = 0, hn = 0, cs = 0, cn = 0, CS = 0, CN = 0, HS = 0, HN = 0, top = 0, mark = 0, total = 0, prev = null;
   const push = dist => { km.push([Math.round(t), hn ? Math.round(hs / hn) : 0, cn ? Math.round(cs / cn) : 0, Math.round(dist)]); t = hs = hn = cs = cn = 0; };
-  recs.forEach(r => {
+  part.forEach(r => {
     if (r[0] == null) return;
     const dt = prev ? r[0] - prev[0] : 0, live = dt > 0 && dt <= 10; // longer gap = watch paused
     const dist = r[1] == null ? (prev ? prev[1] : 0) : r[1];
     if (live) {
       total += dt; let use = dt, next = mark + 1000;
-      if (dist >= next && dist > prev[1]) { const part = dt * (next - prev[1]) / (dist - prev[1]); t += part; push(1000); mark = next; use = dt - part; }
+      if (dist >= next && dist > prev[1]) { const bit = dt * (next - prev[1]) / (dist - prev[1]); t += bit; push(1000); mark = next; use = dt - bit; }
       t += use;
-      if (r[2]) { hs += r[2] * dt; hn += dt; }
+      if (r[2]) { hs += r[2] * dt; hn += dt; HS += r[2] * dt; HN += dt; top = Math.max(top, r[2]); }
       if (r[3] >= 60) { cs += r[3] * dt; cn += dt; CS += r[3] * dt; CN += dt; }
     }
     prev = [r[0], dist];
   });
   if (prev && prev[1] - mark > 800) push(prev[1] - mark);
-  return {km: km, cad: CN ? Math.round(CS / CN) : '', total: Math.round(total), laps: laps, n: recs.length};
+  const D = prev ? prev[1] / 1000 : 0, main = cut && D > 0.2 && HN ? {km: Math.round(D * 100) / 100, time: Math.round(total), pace: mmss_(total / D), hr: Math.round(HS / HN), max: top} : null;
+  return {km: km, cad: CN ? Math.round(CS / CN) : '', total: Math.round(total), laps: laps, n: recs.length, main: main, q: laps.some(l => l[2] === 1 || l[2] === 4)};
 }
