@@ -236,7 +236,7 @@
    "name": "PRC Year-End Run 5K · Municipal Park, Pulilan",
    "type": "Fun run",
    "status": "REGISTERED ✓ · easy run",
-   "note": "Sun. 5K gun 5:15 AM, assembly 4:00 AM. Free. Blue shirt. This is your 7 km long run: 1 km + 5K + 1 km.",
+   "note": "Sun. 5K gun 5:15 AM, assembly 4:00 AM. Free. Blue shirt. Only the 5K: walk and moving stretches before, walk after. No extra km.",
    "url": "https://www.facebook.com/pulilanrunningcommunity",
    "action": false,
    "mode": "On-site",
@@ -711,8 +711,8 @@
   },
   "2026-12-27": {
    "tag": "Long",
-   "title": "PRC Year-End Run 5K, easy (7 km in total)",
-   "body": "Municipal Park, Pulilan. 1 km easy + the 5K event + 1 km easy = your 7 km long run. Heart rate ≤ 145. This is not a race.",
+   "title": "PRC Year-End Run 5K, easy (5K only)",
+   "body": "Municipal Park, Pulilan. Warm up with a walk and moving stretches, no jogging. Heart rate ≤ 145. This is not a race.",
    "fixes": [
     "easy",
     "fade",
@@ -720,11 +720,11 @@
    ],
    "steps": [
     "Wake 3:15 AM. Water and a light snack you already know. Blue shirt, shoes you trained in.",
-    "Assembly 4:00 AM. At 4:50, start the Long run workout on the watch and jog 1 km very easy.",
-    "Press pause at the start line. Press start again at the 5:15 AM gun. (10K starts at 5:00. That is not yours.)",
+    "Assembly 4:00 AM. 4:50: walk 5 min. 4:55: moving stretches 5 min (10 each leg): leg swings front and side, high knees, heel kicks, ankle circles, calf raises. No long holds.",
+    "5:05: on the watch open Run › Workouts › RUN121 W3 Sun 5K EVENT. Wait for GPS. Press Start only at the 5:15 AM gun. (10K starts at 5:00. That is not yours.)",
     "Start at the back. Km 1 is the slowest km, about 8:00 or slower.",
     "Walk at 145, run again at 130. Drink at the water stations.",
-    "After the finish: 1 km easy, then walk 5 min. Calf raises at home.",
+    "The watch buzzes at 5.00 km. If the finish line is further, keep going. Then walk 5 min, press Stop and Save. Hold your stretches now, not before.",
     "Slept under 5 h, or pain above 2? Walk the 5K or stay home.",
     "Stop at once for chest pain, dizziness or palpitations."
    ]
