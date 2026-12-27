@@ -235,20 +235,20 @@
    "date": "2026-12-27",
    "name": "PRC Year-End Run 5K · Municipal Park, Pulilan",
    "type": "Fun run",
-   "status": "REGISTERED ✓ · easy run",
-   "note": "Sun. 5K gun 5:15 AM, assembly 4:00 AM. Free. Blue shirt. Only the 5K: walk and moving stretches before, walk after. No extra km.",
+   "status": "DONE ✓",
+   "note": "Sun. 5K, Pulilan. Finished.",
    "url": "https://www.facebook.com/pulilanrunningcommunity",
    "action": false,
    "mode": "On-site",
    "qual": true,
-   "why": "No cut-off time. Your best 5K is 34:16. Run this one easy, heart rate 145 or less. Not the 10K: your longest run in the last 30 days is 6.51 km."
+   "why": "Your first event is done."
   },
   {
    "date": "2027-01-17",
    "name": "tACbo 2027 5K · Ayala Triangle, Makati",
    "type": "Race",
-   "status": "REGISTERED ✓ · easy run",
-   "note": "Sun. RUNRIO. 5K gun 5:00 AM, assembly 4:00 AM. Same venue as the goal race.",
+   "status": "COMMIT · REGISTERED ✓",
+   "note": "Sun. RUNRIO. 5K gun 5:00 AM, assembly 4:00 AM. Run it easy, the 5K only, no extra km. Same venue as your 10K.",
    "url": "https://raceroster.com/events/2027/167060/tacbo-2027",
    "action": false,
    "mode": "On-site",
@@ -256,106 +256,46 @@
    "why": "1-hour cut-off for the 5K. Your best is 34:16. Run it easy and learn the venue: your 10K on 4 April starts here too."
   },
   {
-   "date": "2027-01-24",
-   "name": "Great UP Run · UP Diliman",
-   "type": "Race",
-   "status": "Declined",
-   "note": "Declined. Run & Walk for a Cause is the first major event.",
-   "url": "https://raceroster.com/events/2027/141802/the-great-up-run-2027",
-   "action": false,
-   "mode": "On-site",
-   "qual": false,
-   "why": "5K and 10K open to all. Your 5K 34:16 fits; run the 5K as a time test."
-  },
-  {
    "date": "2027-01-25",
-   "name": "Kasumigaura 5K entry closes",
-   "type": "Deadline",
-   "status": "Register now",
-   "note": "¥6,000. First come, 1,000 slots.",
+   "name": "Kasumigaura 5K, Japan · decide by 25 Jan",
+   "type": "Decision",
+   "status": "SKIP suggested · your call",
+   "note": "Race is Sun 18 Apr, two weeks after your 10K. ¥6,000 plus the trip. 1,000 slots, first come.",
    "url": "https://runjapan.jp/entry/runtes/smp/competitiondetail.do?raceId=E339710&div=1",
    "action": true,
    "mode": "On-site",
    "qual": true,
-   "why": "40-min cut-off. Your best 5K is 34:16, a 5:44 buffer."
+   "why": "40-min cut-off, your best is 34:16. Skip is suggested because of the flight and hotel cost. Go only if the family trip is happening."
   },
   {
    "date": "2027-01-31",
    "name": "Run & Walk for a Cause 5K · Rotary End Polio",
    "type": "Race",
-   "status": "REGISTERED ✓ · first major event",
-   "note": "Sun 31 Jan, 4:00 AM start. Plan week 8 (lighter week) = fresh legs. Target 33:00–34:00, even splits (6:36–6:48/km).",
+   "status": "COMMIT · REGISTERED ✓",
+   "note": "Sun 31 Jan, 4:00 AM start, arrive 3:15 AM. Plan week 8 (lighter week) = fresh legs. Easy, heart rate 155 or less, unless you are cleared for more.",
    "url": "https://forms.gle/JoiFEegM4Jg7Tr4G6",
    "action": false,
    "mode": "On-site",
    "qual": true,
-   "why": "You are registered. 5K is inside your fitness (best 34:16). Race-week plan: Wed 3 × 1 km at 6:40/km, Fri rest, Sat 15 min easy + 4 strides, Sun race. Arrive 3:15 AM."
+   "why": "You are registered. 5K is inside your fitness (best 34:16)."
   },
   {
-   "date": "2027-02-07",
-   "name": "ArmyNavy Run 10K · Makati",
-   "type": "Race",
-   "status": "Skip · 5K races only until March",
-   "note": "Rehearsal. HR under 150 to km 5.",
-   "url": "https://raceroster.com/events/2027/141363/armynavy-run-2027",
-   "action": false,
-   "mode": "On-site",
-   "qual": true,
-   "why": "10K open to all, but it is the Sunday after your 5K race week and plan week 9 (long run 9.5 km). Skip unless you feel fresh; Feb 20 is the better rehearsal."
-  },
-  {
-   "date": "2027-02-08",
-   "name": "Virtual Tokyo Marathon window opens",
-   "type": "Virtual",
-   "status": "Not registered",
-   "note": "42.2 km total by 7 Mar.",
-   "url": "https://runentry.onetokyo.org/en/event/schedule/01kgetzyv9sypyhj0qxr652g8r",
+   "date": "2027-01-31",
+   "name": "Virtual Tokyo Marathon · decide by 31 Jan",
+   "type": "Decision",
+   "status": "SKIP suggested · your call",
+   "note": "42.2 km total, 8 Feb to 7 Mar. ¥3,500, credit card, no refund. Needs the Runkeeper app.",
+   "url": "https://tmf-virtualrun.jp/en/event/0000000131",
    "action": true,
    "mode": "Virtual",
    "qual": true,
-   "why": "42.2 km total in 28 days. Plan weeks 11–14 give you about 80 km, so it completes itself."
-  },
-  {
-   "date": "2027-02-14",
-   "name": "MARVEL The Unrivaled Run · SM MOA (family option)",
-   "type": "Race",
-   "status": "Optional · family",
-   "note": "3K / 5K / 10K. RUNRIO. Valentine's Sunday.",
-   "url": "https://www.pinoyfitness.com/event/marvel-the-unrivaled-run-philippines-2027/?pf_source=calendar",
-   "action": true,
-   "mode": "On-site",
-   "qual": true,
-   "why": "Only if the family wants a fun day: 3K for the kids, you run 5K easy. Not needed for the plan."
-  },
-  {
-   "date": "2027-02-20",
-   "name": "Pampanga Sunrise Run (Arayat Edition) · 10K",
-   "type": "Race",
-   "status": "Not in the plan · 5K races only until March",
-   "note": "Sat, Cong Dadong Dam, Arayat. 3K / 5K / 10K. About 40 km from home.",
-   "url": "https://www.pinoyfitness.com/event/pampanga-sunrise-run-arayat-edition-2027/?pf_source=calendar",
-   "action": false,
-   "mode": "On-site",
-   "qual": true,
-   "why": "Week 11 is a long run near home, 11.5 km, instead of a race."
-  },
-  {
-   "date": "2027-02-20",
-   "name": "Unilab x Watsons Share the Alaga Run · SM MOA (backup)",
-   "type": "Race",
-   "status": "Not in the plan",
-   "note": "1K / 5K / 10K / 21K. HyveSports. Entry via Watsons purchase or registration portal.",
-   "url": "https://www.pinoyfitness.com/event/unilab-x-watsons-share-the-alaga-run-year-2-2027/?pf_source=calendar",
-   "action": false,
-   "mode": "On-site",
-   "qual": true,
-   "why": "Same day as Arayat. Bigger, well-run event (8,000 runners in 2026), but a 1.5–2 h drive."
+   "why": "Age 19+, any country. Skip is suggested because your own 60 days cover the same weeks, on Garmin only."
   },
   {
    "date": "2027-03-21",
    "name": "GCash Run 5K · Ayala Triangle, Makati",
    "type": "Race",
-   "status": "5K · register when entry opens",
+   "status": "COMMIT · entry not open yet",
    "note": "Sun. RUNRIO. 3K / 5K / 10K. You run the 5K.",
    "url": "https://www.pinoyfitness.com/event/gcash-run-2027/?pf_source=calendar",
    "action": true,
@@ -367,25 +307,13 @@
    "date": "2027-04-04",
    "name": "Ayala Philippine Marathon 10K · Makati · GOAL RACE",
    "type": "Goal",
-   "status": "Not registered yet",
+   "status": "COMMIT · register by 21 March",
    "note": "Sun. RUNRIO. 10K ₱1,800 until 21 March, ₱2,200 from 22 March to 4 April, plus fees.",
    "url": "https://raceroster.com/events/2027/167164/ayala-philippine-marathon-2027",
    "action": true,
    "mode": "On-site",
    "qual": true,
-   "why": "Ages 16+ can enter the 10K. The race cut-off time is not published yet. Target 65–70 min, even splits."
-  },
-  {
-   "date": "2027-04-18",
-   "name": "Kasumigaura 5K · Tsuchiura, Japan",
-   "type": "Race",
-   "status": "Not registered",
-   "note": "10:30 JST start, 40-min cut-off.",
-   "url": "https://runjapan.jp/entry/runtes/smp/competitiondetail.do?raceId=E339710&div=1",
-   "action": true,
-   "mode": "On-site",
-   "qual": true,
-   "why": "40-min cut-off. Your best 5K is 34:16, a 5:44 buffer. Heat in April Japan ~15°C helps."
+   "why": "Your first 10K. By then the plan has 10.5, 11.5 and 12 km long runs. No refund, so register once you are cleared. Target 67–72 min, even splits."
   }
  ],
  "readiness": null,
@@ -817,7 +745,7 @@
   "2027-01-31": {
    "tag": "RACE",
    "title": "RACE: Run & Walk for a Cause 5K",
-   "body": "Km 1 at 6:45. Km 2–4 at 6:30–6:35. Km 5: empty the tank. HR ≤ 170 until km 4.",
+   "body": "Easy, heart rate 155 or less. If you are cleared to race: km 1 at 6:45, km 2–4 at 6:30–6:35, km 5 strong.",
    "fixes": [
     "fade",
     "easy"
@@ -833,7 +761,7 @@
   "2027-01-16": {
    "tag": "Rest",
    "title": "Rest. Lay out your kit.",
-   "body": "tACbo 5K tomorrow. The long run is tomorrow too.",
+   "body": "tACbo 5K tomorrow. Easy 30 min walk today.",
    "fixes": [
     "sleep"
    ],
@@ -844,8 +772,8 @@
   },
   "2027-01-17": {
    "tag": "Long",
-   "title": "tACbo 5K, easy (8 km in all)",
-   "body": "2 km easy + the 5K easy + 1 km walk. This is training, not a race.",
+   "title": "tACbo 5K, easy. The 5K only.",
+   "body": "No extra km. Walk before and after. This is training, not a race.",
    "fixes": [
     "easy",
     "fade"
