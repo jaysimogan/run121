@@ -244,28 +244,40 @@
    "why": "Your first event is done."
   },
   {
+   "date": "2027-01-03",
+   "name": "Balik Alindog Virtual Run · decide by 3 Jan",
+   "type": "Decision",
+   "status": "YOUR PICK · go suggested",
+   "note": "Virtual, 3 to 17 Jan, 5 km in total. Free.",
+   "url": "https://www.pinoyfitness.com/event/balik-alindog-virtual-run-free-2027/",
+   "action": true,
+   "mode": "Virtual",
+   "qual": true,
+   "why": "Free, no travel, and your normal easy runs are enough."
+  },
+  {
    "date": "2027-01-17",
    "name": "tACbo 2027 5K · Ayala Triangle, Makati",
    "type": "Race",
    "status": "COMMIT · REGISTERED ✓",
-   "note": "Sun. RUNRIO. 5K gun 5:00 AM, assembly 4:00 AM. Run it easy, the 5K only, no extra km. Same venue as your 10K.",
+   "note": "Sun. RUNRIO. 5K gun 5:00 AM, assembly 4:00 AM. Run it easy, the 5K only, no extra km.",
    "url": "https://raceroster.com/events/2027/167060/tacbo-2027",
    "action": false,
    "mode": "On-site",
    "qual": true,
-   "why": "1-hour cut-off for the 5K. Your best is 34:16. Run it easy and learn the venue: your 10K on 4 April starts here too."
+   "why": "1-hour cut-off for the 5K, so there is no hurry. Run it easy and learn how a big event works."
   },
   {
    "date": "2027-01-25",
    "name": "Kasumigaura 5K, Japan · decide by 25 Jan",
    "type": "Decision",
-   "status": "SKIP suggested · your call",
-   "note": "Race is Sun 18 Apr, two weeks after your 10K. ¥6,000 plus the trip. 1,000 slots, first come.",
+   "status": "OPTION · your call",
+   "note": "Race is Sun 18 Apr. ¥6,000 plus the trip. 1,000 slots, first come.",
    "url": "https://runjapan.jp/entry/runtes/smp/competitiondetail.do?raceId=E339710&div=1",
    "action": true,
    "mode": "On-site",
    "qual": true,
-   "why": "40-min cut-off, your best is 34:16. Skip is suggested because of the flight and hotel cost. Go only if the family trip is happening."
+   "why": "Kept as an option. 40-min cut-off. Go only if the family trip is happening, because of the flight and hotel cost."
   },
   {
    "date": "2027-01-31",
@@ -283,37 +295,49 @@
    "date": "2027-01-31",
    "name": "Virtual Tokyo Marathon · decide by 31 Jan",
    "type": "Decision",
-   "status": "SKIP suggested · your call",
-   "note": "42.2 km total, 8 Feb to 7 Mar. ¥3,500, credit card, no refund. Needs the Runkeeper app.",
+   "status": "YOUR PICK · your call",
+   "note": "42.2 km total, 8 Feb to 7 Mar. Runs, walks and hikes count. ¥3,500, credit card, no refund. Needs Runkeeper, a free app.",
    "url": "https://tmf-virtualrun.jp/en/event/0000000131",
    "action": true,
    "mode": "Virtual",
    "qual": true,
-   "why": "Age 19+, any country. Skip is suggested because your own 60 days cover the same weeks, on Garmin only."
+   "why": "Age 19+, any country. Your own 60 days already cover the distance. The cost is ¥3,500 and one more app."
   },
   {
    "date": "2027-03-21",
    "name": "GCash Run 5K · Ayala Triangle, Makati",
    "type": "Race",
    "status": "COMMIT · entry not open yet",
-   "note": "Sun. RUNRIO. 3K / 5K / 10K. You run the 5K.",
+   "note": "Sun. RUNRIO. 3K / 5K / 10K. You run the 5K. Backup if entry does not open: AmCham Super ScholaRUN 5K, Sun 14 Mar, ₱1,050.",
    "url": "https://www.pinoyfitness.com/event/gcash-run-2027/?pf_source=calendar",
    "action": true,
    "mode": "On-site",
    "qual": true,
-   "why": "Third 5K, two weeks before your 10K. With 3 km before and 2 km after, it is the 10 km long run of week 15."
+   "why": "Your last 5K before a 10K. With 3 km before and 2 km after, it is the 10 km long run of week 15."
   },
   {
    "date": "2027-04-04",
-   "name": "Ayala Philippine Marathon 10K · Makati · GOAL RACE",
-   "type": "Goal",
-   "status": "COMMIT · register by 21 March",
+   "name": "Ayala Philippine Marathon 10K · Makati",
+   "type": "Race",
+   "status": "OPTION · most likely skip",
    "note": "Sun. RUNRIO. 10K ₱1,800 until 21 March, ₱2,200 from 22 March to 4 April, plus fees.",
    "url": "https://raceroster.com/events/2027/167164/ayala-philippine-marathon-2027",
-   "action": true,
+   "action": false,
    "mode": "On-site",
    "qual": true,
-   "why": "Your first 10K. By then the plan has 10.5, 11.5 and 12 km long runs. No refund, so register once you are cleared. Target 67–72 min, even splits."
+   "why": "Kept as an option in case you change your mind. No refund, so register only once you are cleared."
+  },
+  {
+   "date": "2027-04-11",
+   "name": "Malolos City Half Marathon 10K · Bulacan",
+   "type": "Race",
+   "status": "OPTION · suggested first 10K",
+   "note": "Sun. 10K ₱1,299. Decide after your first 10 km in training.",
+   "url": "https://www.pinoyfitness.com/event/malolos-city-half-marathon-2027/",
+   "action": false,
+   "mode": "On-site",
+   "qual": true,
+   "why": "Nearer and ₱501 cheaper than Ayala, with one more week to prepare. By then the plan has 10.5, 11.5 and 12 km long runs."
   }
  ],
  "readiness": null,
